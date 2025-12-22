@@ -18,6 +18,7 @@ This research is preserved for reference. Active project docs are in the parent 
 
 | Document | What It Contains |
 |----------|------------------|
+| [FRAMEWORK-COMPARISON.md](./FRAMEWORK-COMPARISON.md) | **NEW** — Assessment vs Rails, Spring Boot, LAMP, Django. Hits, misses, and gaps. |
 | [RED-TEAM-ANALYSIS.md](./RED-TEAM-ANALYSIS.md) | Layer-by-layer gaps: Go vs Elixir, AG-UI vs A2UI, Svelte vs Web Components, EdgeDB vs Turso, MCP security issues |
 | [AI-NATIVE-WEB-THESIS.md](./AI-NATIVE-WEB-THESIS.md) | Why React is wrong for agentic coding, what AI-friendly code looks like |
 | [STACK-COMPARISON.md](./STACK-COMPARISON.md) | Decision matrices for framework/database/deploy choices |

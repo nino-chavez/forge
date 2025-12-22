@@ -480,6 +480,7 @@ async function readDocFiles(): Promise<DocFile[]> {
     { file: 'RED-TEAM-ANALYSIS.md', id: 'red-team', desc: 'Layer-by-layer gap analysis' },
     { file: 'OPPORTUNITIES.md', id: 'opportunities', desc: 'Four buildable opportunities' },
     { file: 'AGENTIC-WEB-STANDARD.md', id: 'agentic-standard', desc: 'Original specification-first approach' },
+    { file: 'FRAMEWORK-COMPARISON.md', id: 'framework-comparison', desc: 'Assessment vs Rails, Spring Boot, LAMP, Django' },
   ];
 
   for (const { file, id, desc } of researchDocs) {

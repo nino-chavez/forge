@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forge Framework Comparison Matrix | Forge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg-primary: #0d0a14;
+    --bg-secondary: #1a1625;
+    --bg-tertiary: #252033;
+    --text-primary: #f9fafb;
+    --text-secondary: #9ca3af;
+    --text-muted: #6b7280;
+    --accent-purple: #a78bfa;
+    --accent-orange: #f97316;
+    --accent-green: #34d399;
+    --accent-cyan: #00D4D7;
+    --accent-blue: #60a5fa;
+    --accent-red: #f87171;
+    --accent-yellow: #fbbf24;
+    --border-color: #2d2640;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.6;
+}
+
+.layout { display: flex; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar {
+    width: 280px;
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border-color);
+    position: fixed;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 24px 0;
+}
+
+.sidebar-header {
+    padding: 0 24px 24px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.sidebar-header h1 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--accent-purple);
+    margin-bottom: 4px;
+}
+
+.sidebar-header a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+.sidebar-header a:hover {
+    text-decoration: underline;
+}
+
+.sidebar-header .doc-type {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-section {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.nav-section:last-child { border-bottom: none; }
+
+.nav-section-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 0 24px 8px;
+}
+
+.nav-link {
+    display: block;
+    padding: 8px 24px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s ease;
+}
+
+.nav-link:hover {
+    color: var(--text-primary);
+    background: rgba(167, 139, 250, 0.05);
+}
+
+.nav-link.active {
+    color: var(--accent-purple);
+    background: rgba(167, 139, 250, 0.1);
+    border-right: 2px solid var(--accent-purple);
+}
+
+/* Main Content */
+.main-content {
+    flex: 1;
+    margin-left: 280px;
+    padding: 48px 64px;
+    max-width: 1000px;
+}
+
+.doc-header {
+    margin-bottom: 48px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.classification {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(167, 139, 250, 0.1);
+    color: var(--accent-purple);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+}
+
+.doc-header h1 {
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 12px;
+}
+
+.doc-subtitle {
+    font-size: 18px;
+    color: var(--text-secondary);
+    margin-bottom: 24px;
+}
+
+.doc-meta {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+.meta-item {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.meta-item strong { color: var(--text-secondary); }
+
+.meta-item a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+.meta-item a:hover {
+    text-decoration: underline;
+}
+
+/* Sections */
+section { margin-bottom: 48px; }
+
+h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 24px;
+}
+
+h2 {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--accent-purple);
+    margin-bottom: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color);
+}
+
+h3 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 24px 0 16px;
+}
+
+h4 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin: 20px 0 12px;
+}
+
+p {
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+}
+
+/* Data Tables */
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 24px;
+    font-size: 14px;
+}
+
+.data-table th {
+    text-align: left;
+    padding: 12px 16px;
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    font-weight: 600;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-secondary);
+}
+
+.data-table tr:hover td {
+    background: rgba(167, 139, 250, 0.03);
+}
+
+.data-table code {
+    background: var(--bg-tertiary);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--accent-purple);
+}
+
+/* Code blocks */
+pre {
+    padding: 16px;
+    overflow-x: auto;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    margin-bottom: 24px;
+}
+
+pre code { background: none; padding: 0; }
+
+/* Inline code */
+code {
+    background: var(--bg-tertiary);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--accent-purple);
+}
+
+/* Lists */
+ul {
+    list-style: none;
+    margin-bottom: 16px;
+}
+
+ul li {
+    padding-left: 20px;
+    position: relative;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+ul li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 10px;
+    width: 6px;
+    height: 6px;
+    background: var(--accent-purple);
+    border-radius: 50%;
+}
+
+ol {
+    margin-bottom: 16px;
+    padding-left: 24px;
+    color: var(--text-secondary);
+}
+
+ol li {
+    margin-bottom: 8px;
+}
+
+/* Blockquote */
+blockquote {
+    border-left: 3px solid var(--accent-purple);
+    padding-left: 20px;
+    margin: 20px 0;
+    font-style: italic;
+    color: var(--text-secondary);
+}
+
+/* Links */
+a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* HR */
+hr {
+    border: none;
+    border-top: 1px solid var(--border-color);
+    margin: 32px 0;
+}
+
+/* Index page specific */
+.doc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px;
+    margin-bottom: 48px;
+}
+
+.doc-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 24px;
+    transition: all 0.15s ease;
+}
+
+.doc-card:hover {
+    border-color: var(--accent-purple);
+    transform: translateY(-2px);
+}
+
+.doc-card h3 {
+    margin: 0 0 8px;
+    color: var(--text-primary);
+}
+
+.doc-card p {
+    margin: 0 0 16px;
+    font-size: 14px;
+}
+
+.doc-card .links {
+    display: flex;
+    gap: 16px;
+    font-size: 13px;
+}
+
+.doc-card .links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.section-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .sidebar { display: none; }
+    .main-content { margin-left: 0; padding: 32px 24px; }
+}
+
+@media print {
+    .sidebar { display: none; }
+    .main-content { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+    <div class="layout">
+        
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h1><a href="../../INDEX.html">Forge</a></h1>
+            <div class="doc-type">Documentation</div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Project</div>
+            
+                <a href="../overview.html" class="nav-link">Forge</a>
+            
+                <a href="../architecture.html" class="nav-link">Forge Architecture: Go + HTMX + Svelte Islands</a>
+            
+                <a href="../rally-hq.html" class="nav-link">rally-hq Specification</a>
+            
+                <a href="../scope.html" class="nav-link">Scope</a>
+            
+                <a href="../decisions.html" class="nav-link">Stack Decisions</a>
+            
+                <a href="../decision-log.html" class="nav-link">Decision Log</a>
+            
+                <a href="../progress.html" class="nav-link">Progress</a>
+            
+                <a href="../learnings.html" class="nav-link">Learnings</a>
+            
+                <a href="../audit.html" class="nav-link">Engineering Audit</a>
+            
+                <a href="../12-factor-agents.html" class="nav-link">12-Factor Agents</a>
+            
+                <a href="../build-time-agents.html" class="nav-link">Build-Time Agent Stack</a>
+            
+                <a href="../runtime-agents.html" class="nav-link">Runtime Agent Stack</a>
+            
+                <a href="../ai-integration-levels.html" class="nav-link">AI Integration Levels</a>
+            
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Research (Archived)</div>
+            
+                <a href="thesis.html" class="nav-link">The AI-Native Web Framework Thesis</a>
+            
+                <a href="stack-comparison.html" class="nav-link">Stack Comparison Matrix</a>
+            
+                <a href="red-team.html" class="nav-link">Red Team Analysis: AI-Native Stack</a>
+            
+                <a href="opportunities.html" class="nav-link">Opportunities: What You Could Build</a>
+            
+                <a href="agentic-standard.html" class="nav-link">The Agentic Web Standard</a>
+            
+                <a href="framework-comparison.html" class="nav-link active">Forge Framework Comparison Matrix</a>
+            
+        </div>
+    </nav>
+  
+
+        <main class="main-content">
+            <div class="doc-header">
+                <span class="classification">Research Archive</span>
+                <h1>Forge Framework Comparison Matrix</h1>
+                <p class="doc-subtitle">Assessment vs Rails, Spring Boot, LAMP, Django</p>
+                <div class="doc-meta">
+                    <span class="meta-item"><strong>Updated:</strong> December 2025</span>
+                    <span class="meta-item"><strong>Source:</strong> <a href="../../research/FRAMEWORK-COMPARISON.md">research/FRAMEWORK-COMPARISON.md</a></span>
+                </div>
+            </div>
+
+            <article>
+                <h1>Forge Framework Comparison Matrix</h1>
+<blockquote>
+<p><strong>Purpose:</strong> Assess how Forge compares to established frameworks (Rails, Spring Boot, LAMP, Django)
+<strong>Status:</strong> Draft for external review
+<strong>Date:</strong> December 2025</p>
+</blockquote>
+<hr>
+<h2>Executive Summary</h2>
+<p>Forge is an <strong>opinionated toolchain for AI-assisted development</strong>, not a traditional web framework. This document assesses where Forge <strong>hits</strong> and <strong>misses</strong> the mark compared to frameworks that achieved industry adoption.</p>
+<h3>Quick Verdict</h3>
+<table class="data-table">
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Rails</th>
+<th>Spring Boot</th>
+<th>LAMP</th>
+<th>Django</th>
+<th><strong>Forge</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Convention Strength</td>
+<td>A</td>
+<td>B</td>
+<td>C</td>
+<td>A</td>
+<td><strong>A</strong></td>
+</tr>
+<tr>
+<td>Scaffolding/Generators</td>
+<td>A</td>
+<td>B+</td>
+<td>D</td>
+<td>A</td>
+<td><strong>D</strong> (planned)</td>
+</tr>
+<tr>
+<td>Learning Curve</td>
+<td>B</td>
+<td>C</td>
+<td>A</td>
+<td>B</td>
+<td><strong>B-</strong></td>
+</tr>
+<tr>
+<td>Community/Ecosystem</td>
+<td>A</td>
+<td>A</td>
+<td>A</td>
+<td>A</td>
+<td><strong>F</strong> (new)</td>
+</tr>
+<tr>
+<td>Production Readiness</td>
+<td>A</td>
+<td>A</td>
+<td>A</td>
+<td>A</td>
+<td><strong>D</strong> (unproven)</td>
+</tr>
+<tr>
+<td>AI-Friendliness</td>
+<td>C</td>
+<td>C</td>
+<td>B</td>
+<td>C</td>
+<td><strong>A</strong> (core thesis)</td>
+</tr>
+<tr>
+<td>Documentation</td>
+<td>A</td>
+<td>A</td>
+<td>B</td>
+<td>A</td>
+<td><strong>B+</strong></td>
+</tr>
+</tbody></table>
+<p><strong>Bottom line:</strong> Forge has strong conventions and AI-alignment but lacks the tooling, ecosystem, and production track record that made Rails/Spring successful.</p>
+<hr>
+<h2>Dimension 1: Convention over Configuration</h2>
+<h3>What Made Rails Successful</h3>
+<p>Rails defined the &quot;convention over configuration&quot; paradigm:</p>
+<ul>
+<li>File placement determines behavior (<code>app/models/user.rb</code> → <code>User</code> model)</li>
+<li>Naming conventions auto-wire components (<code>UsersController</code> → <code>users</code> table)</li>
+<li>Generators enforce conventions (<code>rails g scaffold User</code>)</li>
+<li>&quot;The Rails Way&quot; is documented and enforced</li>
+</ul>
+<h3>How Forge Compares</h3>
+<table class="data-table">
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Rails</th>
+<th>Forge</th>
+<th>Assessment</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>File-based routing</td>
+<td>Yes (<code>config/routes.rb</code> + conventions)</td>
+<td>Partial (Go handlers, manual wiring)</td>
+<td><strong>MISS</strong> - No auto-discovery</td>
+</tr>
+<tr>
+<td>Naming conventions</td>
+<td>Strong (<code>User</code> → <code>users</code> table)</td>
+<td>Weak (sqlc requires explicit mapping)</td>
+<td><strong>MISS</strong> - Manual mapping</td>
+</tr>
+<tr>
+<td>Configuration defaults</td>
+<td>Zero-config start</td>
+<td>Zero-config start</td>
+<td><strong>HIT</strong> - Similar philosophy</td>
+</tr>
+<tr>
+<td>&quot;One way to do it&quot;</td>
+<td>Strong opinion</td>
+<td>Strong opinion</td>
+<td><strong>HIT</strong> - Clear stack choices</td>
+</tr>
+<tr>
+<td>Convention documentation</td>
+<td>Extensive</td>
+<td>Growing</td>
+<td><strong>PARTIAL</strong> - Needs more examples</td>
+</tr>
+</tbody></table>
+<h3>Gap Analysis</h3>
+<pre><code>FORGE CONVENTION GAPS:
+┌────────────────────────────────────────────────────────────────┐
+│ 1. No automatic route generation from file structure           │
+│ 2. No model-to-table naming convention (sqlc is explicit)     │
+│ 3. No automatic handler-to-template wiring                    │
+│ 4. No &quot;forge convention&quot; documentation equivalent to Rails    │
+└────────────────────────────────────────────────────────────────┘
+</code></pre>
+<h3>Recommendations</h3>
+<ol>
+<li><strong>Define explicit naming conventions</strong> (e.g., <code>handlers/tournament.go</code> → <code>templates/pages/tournament.templ</code>)</li>
+<li><strong>Create convention validation tool</strong> (<code>forge lint</code> checks convention compliance)</li>
+<li><strong>Document &quot;The Forge Way&quot;</strong> as comprehensively as Rails Guides</li>
+</ol>
+<hr>
+<h2>Dimension 2: Scaffolding &amp; Generators</h2>
+<h3>What Made Frameworks Successful</h3>
+<table class="data-table">
+<thead>
+<tr>
+<th>Framework</th>
+<th>Generator Command</th>
+<th>What It Creates</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Rails</td>
+<td><code>rails g scaffold Post title:string body:text</code></td>
+<td>Model, migration, controller, views, routes, tests</td>
+</tr>
+<tr>
+<td>Django</td>
+<td><code>python manage.py startapp blog</code></td>
+<td>App structure, admin, views, models</td>
+</tr>
+<tr>
+<td>Spring Boot</td>
+<td>Spring Initializr</td>
+<td>Project with dependencies, structure</td>
+</tr>
+<tr>
+<td>Laravel</td>
+<td><code>php artisan make:model Post -mcr</code></td>
+<td>Model, migration, controller, resource</td>
+</tr>
+</tbody></table>
+<h3>How Forge Compares</h3>
+<table class="data-table">
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Rails</th>
+<th>Forge</th>
+<th>Assessment</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Project scaffolding</td>
+<td><code>rails new</code></td>
+<td><code>forge new</code> (planned)</td>
+<td><strong>MISS</strong> - Not implemented</td>
+</tr>
+<tr>
+<td>Resource generation</td>
+<td><code>rails g scaffold</code></td>
+<td>None</td>
+<td><strong>MISS</strong> - Critical gap</td>
+</tr>
+<tr>
+<td>Migration generation</td>
+<td><code>rails g migration</code></td>
+<td>None (manual SQL)</td>
+<td><strong>MISS</strong> - No automation</td>
+</tr>
+<tr>
+<td>Test generation</td>
+<td>Automatic with scaffold</td>
+<td>None</td>
+<td><strong>MISS</strong> - No test scaffolding</td>
+</tr>
+</tbody></table>
+<h3>Gap Analysis</h3>
+<pre><code>FORGE SCAFFOLDING GAPS:
+┌────────────────────────────────────────────────────────────────┐
+│ CRITICAL - Must have for adoption:                             │
+│ • forge new &lt;app&gt;           - Project scaffolding              │
+│ • forge g resource &lt;name&gt;   - Handler + template + SQL + test  │
+│ • forge g migration &lt;name&gt;  - SQL migration file               │
+│ • forge g island &lt;name&gt;     - Svelte island boilerplate        │
+│                                                                │
+│ NICE TO HAVE:                                                  │
+│ • forge g handler &lt;name&gt;    - HTTP handler only                │
+│ • forge g templ &lt;name&gt;      - Template only                    │
+│ • forge g query &lt;name&gt;      - SQL query only                   │
+└────────────────────────────────────────────────────────────────┘
+</code></pre>
+<h3>Recommendations</h3>
+<ol>
+<li><strong>Implement <code>forge new</code></strong> as Phase 3 priority</li>
+<li><strong>Design generator output</strong> before implementing (what files, what content)</li>
+<li><strong>Use Go templates</strong> for generation (not AI) - deterministic scaffolding</li>
+</ol>
+<hr>
+<h2>Dimension 3: Developer Experience (DX)</h2>
+<h3>What Made Frameworks Successful</h3>
+<table class="data-table">
+<thead>
+<tr>
+<th>Framework</th>
+<th>DX Highlights</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Rails</td>
+<td>Console, hot reload, error pages, migrations</td>
+</tr>
+<tr>
+<td>Django</td>
+<td>Admin panel, shell, debug toolbar</td>
+</tr>
+<tr>
+<td>Laravel</td>
+<td>Artisan CLI, Tinker REPL, Telescope</td>
+</tr>
+<tr>
+<td>Spring Boot</td>
+<td>DevTools, Actuator, starter dependencies</td>
+</tr>
+</tbody></table>
+<h3>How Forge Compares</h3>
+<table class="data-table">
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Industry Standard</th>
+<th>Forge</th>
+<th>Assessment</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>REPL/Console</td>
+<td>Rails console, Django shell</td>
+<td>None</td>
+<td><strong>MISS</strong></td>
+</tr>
+<tr>
+<td>Hot reload</td>
+<td>Built-in</td>
+<td>Air (external tool)</td>
+<td><strong>PARTIAL</strong></td>
+</tr>
+<tr>
+<td>Error pages</td>
+<td>Framework-provided</td>
+<td>Manual</td>
+<td><strong>MISS</strong></td>
+</tr>
+<tr>
+<td>Debug tools</td>
+<td>Framework-provided</td>
+<td>Manual</td>
+<td><strong>MISS</strong></td>
+</tr>
+<tr>
+<td>CLI</td>
+<td>Comprehensive</td>
+<td>Planned</td>
+<td><strong>MISS</strong></td>
+</tr>
+<tr>
+<td>Admin panel</td>
+<td>Django admin</td>
+<td>None</td>
+<td><strong>MISS</strong> (not in scope)</td>
+</tr>
+</tbody></table>
+<h3>Gap Analysis</h3>
+<pre><code>FORGE DX GAPS:
+┌────────────────────────────────────────────────────────────────┐
+│ HIGH IMPACT:                                                   │
+│ • No REPL for testing queries/handlers interactively          │
+│ • No development error pages with stack traces                 │
+│ • No built-in request logging/debugging                        │
+│                                                                │
+│ MEDIUM IMPACT:                                                 │
+│ • No forge CLI (currently using make/scripts)                 │
+│ • No database console integration                              │
+│ • No visual route inspection                                   │
+│                                                                │
+│ LOW IMPACT (OK to skip):                                       │
+│ • No admin panel (not Forge&#39;s focus)                          │
+│ • No visual query builder                                      │
+└────────────────────────────────────────────────────────────────┘
+</code></pre>
+<h3>Recommendations</h3>
+<ol>
+<li><strong>Development error middleware</strong> - Catch panics, show formatted errors</li>
+<li><strong>Request logger middleware</strong> - Log all requests with timing</li>
+<li><strong>Implement <code>forge</code> CLI</strong> - Even if just wrapping make commands initially</li>
+</ol>
+<hr>
+<h2>Dimension 4: Learning Curve</h2>
+<h3>Framework Learning Curve Comparison</h3>
+<table class="data-table">
+<thead>
+<tr>
+<th>Framework</th>
+<th>Time to Hello World</th>
+<th>Time to CRUD App</th>
+<th>Time to Production</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>LAMP</td>
+<td>30 min</td>
+<td>2 hours</td>
+<td>1 week</td>
+</tr>
+<tr>
+<td>Rails</td>
+<td>15 min</td>
+<td>1 hour</td>
+<td>1-2 weeks</td>
+</tr>
+<tr>
+<td>Django</td>
+<td>20 min</td>
+<td>1.5 hours</td>
+<td>1-2 weeks</td>
+</tr>
+<tr>
+<td>Spring Boot</td>
+<td>30 min</td>
+<td>3 hours</td>
+<td>2-3 weeks</td>
+</tr>
+<tr>
+<td><strong>Forge</strong></td>
+<td>?</td>
+<td>?</td>
+<td>?</td>
+</tr>
+</tbody></table>
+<h3>Forge Learning Prerequisites</h3>
+<pre><code>FORGE LEARNING REQUIREMENTS:
+┌────────────────────────────────────────────────────────────────┐
+│ MUST KNOW:                                                     │
+│ • Go basics (functions, structs, interfaces)                   │
+│ • SQL (not an ORM - you write real queries)                   │
+│ • HTML (templates are HTML, not JSX)                          │
+│ • HTTP fundamentals (methods, status codes, headers)          │
+│                                                                │
+│ SHOULD KNOW:                                                   │
+│ • HTMX concepts (hx-* attributes)                             │
+│ • Templ syntax (Go-flavored templates)                        │
+│ • Svelte basics (for islands)                                 │
+│                                                                │
+│ CAN LEARN AS YOU GO:                                          │
+│ • sqlc specifics                                               │
+│ • SSE patterns                                                 │
+│ • Island mounting                                              │
+└────────────────────────────────────────────────────────────────┘
+</code></pre>
+<h3>Assessment</h3>
+<table class="data-table">
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Rails</th>
+<th>Forge</th>
+<th>Assessment</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Language barrier</td>
+<td>Ruby (new for many)</td>
+<td>Go (growing adoption)</td>
+<td><strong>SIMILAR</strong></td>
+</tr>
+<tr>
+<td>Prerequisite knowledge</td>
+<td>Lower (Rails teaches patterns)</td>
+<td>Higher (assumes SQL, HTTP)</td>
+<td><strong>MISS</strong></td>
+</tr>
+<tr>
+<td>&quot;Magic&quot; to understand</td>
+<td>High (must learn Rails way)</td>
+<td>Low (explicit patterns)</td>
+<td><strong>HIT</strong></td>
+</tr>
+<tr>
+<td>Getting started guide</td>
+<td>Excellent</td>
+<td>None</td>
+<td><strong>MISS</strong></td>
+</tr>
+<tr>
+<td>Tutorial quality</td>
+<td>Industry best</td>
+<td>Not started</td>
+<td><strong>MISS</strong></td>
+</tr>
+</tbody></table>
+<h3>Recommendations</h3>
+<ol>
+<li><strong>Create &quot;Forge in 15 Minutes&quot; tutorial</strong></li>
+<li><strong>Provide pre-built example app</strong> (rally-hq serves this purpose)</li>
+<li><strong>Document prerequisite knowledge</strong> explicitly</li>
+</ol>
+<hr>
+<h2>Dimension 5: Community &amp; Ecosystem</h2>
+<h3>Framework Ecosystem Comparison</h3>
+<table class="data-table">
+<thead>
+<tr>
+<th>Framework</th>
+<th>Age</th>
+<th>GitHub Stars</th>
+<th>Packages/Gems</th>
+<th>Books</th>
+<th>Courses</th>
+<th>Jobs</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Rails</td>
+<td>20 years</td>
+<td>55k+</td>
+<td>170k+ gems</td>
+<td>100+</td>
+<td>500+</td>
+<td>High</td>
+</tr>
+<tr>
+<td>Django</td>
+<td>19 years</td>
+<td>75k+</td>
+<td>4k+ packages</td>
+<td>50+</td>
+<td>300+</td>
+<td>High</td>
+</tr>
+<tr>
+<td>Spring</td>
+<td>20+ years</td>
+<td>70k+</td>
+<td>Maven central</td>
+<td>100+</td>
+<td>500+</td>
+<td>Very High</td>
+</tr>
+<tr>
+<td>Laravel</td>
+<td>13 years</td>
+<td>75k+</td>
+<td>30k+ packages</td>
+<td>30+</td>
+<td>200+</td>
+<td>High</td>
+</tr>
+<tr>
+<td><strong>Forge</strong></td>
+<td>0 years</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody></table>
+<h3>Assessment</h3>
+<p><strong>Forge is at T=0.</strong> This is expected for a new framework. The question is: does Forge have the characteristics that enabled other frameworks to build communities?</p>
+<table class="data-table">
+<thead>
+<tr>
+<th>Success Factor</th>
+<th>Rails Had It</th>
+<th>Forge Has It?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Clear value proposition</td>
+<td>Yes (10x productivity)</td>
+<td><strong>Yes</strong> (AI-friendly)</td>
+</tr>
+<tr>
+<td>Charismatic creator</td>
+<td>Yes (DHH)</td>
+<td><strong>No</strong> (personal experiment)</td>
+</tr>
+<tr>
+<td>Early adopter showcase</td>
+<td>Yes (Basecamp)</td>
+<td><strong>Partial</strong> (rally-hq)</td>
+</tr>
+<tr>
+<td>Compelling demo</td>
+<td>Yes (blog in 15 min)</td>
+<td><strong>No</strong></td>
+</tr>
+<tr>
+<td>Corporate backing</td>
+<td>Later (37signals)</td>
+<td><strong>No</strong></td>
+</tr>
+<tr>
+<td>Solves real pain</td>
+<td>Yes (Java/PHP complexity)</td>
+<td><strong>Yes</strong> (AI code quality)</td>
+</tr>
+</tbody></table>
+<h3>Recommendations</h3>
+<ol>
+<li><strong>Don&#39;t try to build community yet</strong> - Forge is Phase 1-2 (validation)</li>
+<li><strong>Focus on rally-hq as proof</strong> - One working app &gt; marketing</li>
+<li><strong>Document learnings publicly</strong> - Attract early interest</li>
+</ol>
+<hr>
+<h2>Dimension 6: Production Readiness</h2>
+<h3>Framework Maturity Assessment</h3>
+<table class="data-table">
+<thead>
+<tr>
+<th>Framework</th>
+<th>Fortune 500 Usage</th>
+<th>Known Scale</th>
+<th>Security Track Record</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Rails</td>
+<td>GitHub, Shopify, Airbnb</td>
+<td>Millions of users</td>
+<td>Established</td>
+</tr>
+<tr>
+<td>Django</td>
+<td>Instagram, Mozilla</td>
+<td>Billions of requests</td>
+<td>Established</td>
+</tr>
+<tr>
+<td>Spring</td>
+<td>Most enterprises</td>
+<td>Enterprise scale</td>
+<td>Established</td>
+</tr>
+<tr>
+<td>LAMP</td>
+<td>Facebook (originally)</td>
+<td>Web scale</td>
+<td>Established</td>
+</tr>
+<tr>
+<td><strong>Forge</strong></td>
+<td>None</td>
+<td>Untested</td>
+<td>Untested</td>
+</tr>
+</tbody></table>
+<h3>Forge Production Readiness Assessment</h3>
+<table class="data-table">
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Status</th>
+<th>Assessment</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Core stack (Go + Postgres)</td>
+<td>Battle-tested</td>
+<td><strong>HIT</strong> - Proven technologies</td>
+</tr>
+<tr>
+<td>HTMX at scale</td>
+<td>Growing adoption</td>
+<td><strong>PARTIAL</strong> - Fewer case studies</td>
+</tr>
+<tr>
+<td>Templ maturity</td>
+<td>Young but stable</td>
+<td><strong>PARTIAL</strong> - Limited production use</td>
+</tr>
+<tr>
+<td>sqlc maturity</td>
+<td>Well-established</td>
+<td><strong>HIT</strong> - Used in production</td>
+</tr>
+<tr>
+<td>Forge conventions</td>
+<td>Unproven</td>
+<td><strong>MISS</strong> - No production validation</td>
+</tr>
+<tr>
+<td>Error handling</td>
+<td>Not standardized</td>
+<td><strong>MISS</strong> - Needs definition</td>
+</tr>
+<tr>
+<td>Monitoring/observability</td>
+<td>Not defined</td>
+<td><strong>MISS</strong> - Needs definition</td>
+</tr>
+<tr>
+<td>Security patterns</td>
+<td>Not documented</td>
+<td><strong>MISS</strong> - Critical gap</td>
+</tr>
+</tbody></table>
+<h3>Recommendations</h3>
+<ol>
+<li><strong>Rally-hq IS the production test</strong> - Document everything</li>
+<li><strong>Define security patterns</strong> before production use</li>
+<li><strong>Add observability guidance</strong> (structured logging, metrics)</li>
+</ol>
+<hr>
+<h2>Dimension 7: AI-Friendliness (Forge&#39;s Unique Value)</h2>
+<h3>This Is Where Forge Should Excel</h3>
+<table class="data-table">
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Traditional Frameworks</th>
+<th>Forge</th>
+<th>Assessment</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Code generation predictability</td>
+<td>Low (complex patterns)</td>
+<td>High (simple patterns)</td>
+<td><strong>HIT</strong></td>
+</tr>
+<tr>
+<td>Context window efficiency</td>
+<td>Poor (large codebases)</td>
+<td>Good (repo maps)</td>
+<td><strong>HIT</strong></td>
+</tr>
+<tr>
+<td>Pattern consistency</td>
+<td>Varies</td>
+<td>Enforced by convention</td>
+<td><strong>HIT</strong></td>
+</tr>
+<tr>
+<td>Type safety</td>
+<td>Varies</td>
+<td>Strong (Go + Templ + sqlc)</td>
+<td><strong>HIT</strong></td>
+</tr>
+<tr>
+<td>Client state complexity</td>
+<td>Often high</td>
+<td>Minimal (server-first)</td>
+<td><strong>HIT</strong></td>
+</tr>
+<tr>
+<td>Security vulnerability rate</td>
+<td>~45% AI-generated code</td>
+<td>Target: &lt;10%</td>
+<td><strong>UNPROVEN</strong></td>
+</tr>
+</tbody></table>
+<h3>AI-Friendliness Comparison</h3>
+<pre><code>AI CODE GENERATION SUCCESS RATES (HYPOTHESIZED):
+┌────────────────────────────────────────────────────────────────┐
+│ Framework          │ Compile │ Runtime │ Security │ Overall   │
+│────────────────────┼─────────┼─────────┼──────────┼───────────│
+│ React/Next.js      │   70%   │   50%   │   55%    │   ~45%    │
+│ Rails              │   80%   │   70%   │   60%    │   ~55%    │
+│ Django             │   80%   │   70%   │   65%    │   ~55%    │
+│ Go + HTMX (Forge)  │   90%   │   85%   │   80%    │   ~75%*   │
+└────────────────────────────────────────────────────────────────┘
+* Target, unproven
+</code></pre>
+<h3>Recommendations</h3>
+<ol>
+<li><strong>This is Forge&#39;s differentiation</strong> - Lean into it</li>
+<li><strong>Measure AI success rates</strong> with rally-hq development</li>
+<li><strong>Publish results</strong> regardless of outcome</li>
+</ol>
+<hr>
+<h2>Overall Assessment: Hits and Misses</h2>
+<h3>Where Forge HITS the Mark</h3>
+<table class="data-table">
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Why It Works</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Clear opinion</strong></td>
+<td>&quot;Go + HTMX + Svelte islands&quot; is unambiguous</td>
+</tr>
+<tr>
+<td><strong>Simple mental model</strong></td>
+<td>Request → Handler → HTML → Browser</td>
+</tr>
+<tr>
+<td><strong>Type safety throughout</strong></td>
+<td>Go + Templ + sqlc = end-to-end types</td>
+</tr>
+<tr>
+<td><strong>Minimal client JS</strong></td>
+<td>~25kb baseline is excellent</td>
+</tr>
+<tr>
+<td><strong>AI-first design</strong></td>
+<td>Conventions optimize for AI code gen</td>
+</tr>
+<tr>
+<td><strong>Good documentation structure</strong></td>
+<td>12-Factor Agents, BUILD-TIME, RUNTIME</td>
+</tr>
+<tr>
+<td><strong>Escape hatch</strong></td>
+<td>Islands for when HTMX isn&#39;t enough</td>
+</tr>
+</tbody></table>
+<h3>Where Forge MISSES the Mark</h3>
+<table class="data-table">
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Gap</th>
+<th>Severity</th>
+<th>Fix Effort</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>No generators/scaffolding</strong></td>
+<td>Can&#39;t <code>forge new</code> or <code>forge g</code></td>
+<td>Critical</td>
+<td>High</td>
+</tr>
+<tr>
+<td><strong>No CLI</strong></td>
+<td>Using make/scripts</td>
+<td>High</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td><strong>No getting started guide</strong></td>
+<td>Hard to adopt</td>
+<td>High</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td><strong>No community</strong></td>
+<td>Expected at T=0</td>
+<td>Medium</td>
+<td>Time</td>
+</tr>
+<tr>
+<td><strong>No production validation</strong></td>
+<td>Unproven at scale</td>
+<td>Medium</td>
+<td>Time</td>
+</tr>
+<tr>
+<td><strong>No REPL</strong></td>
+<td>DX gap vs Rails</td>
+<td>Low</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td><strong>No admin panel</strong></td>
+<td>DX gap vs Django</td>
+<td>Low</td>
+<td>N/A (out of scope)</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Comparison to LAMP (The Original Stack)</h2>
+<p>LAMP became ubiquitous because:</p>
+<ol>
+<li><strong>Zero cost</strong> - All components free</li>
+<li><strong>Zero barrier</strong> - Shared hosting everywhere</li>
+<li><strong>Zero complexity</strong> - Just files in a folder</li>
+<li><strong>Immediate gratification</strong> - Edit PHP, refresh browser</li>
+</ol>
+<h3>Forge vs LAMP Philosophy</h3>
+<table class="data-table">
+<thead>
+<tr>
+<th>LAMP</th>
+<th>Forge</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Files in folders</td>
+<td>Files in folders</td>
+</tr>
+<tr>
+<td>Edit, refresh</td>
+<td>Edit, hot reload</td>
+</tr>
+<tr>
+<td>PHP as templating</td>
+<td>Templ as templating</td>
+</tr>
+<tr>
+<td>MySQL queries inline</td>
+<td>sqlc queries in files</td>
+</tr>
+<tr>
+<td>No build step</td>
+<td>Build step (Go compile, Svelte)</td>
+</tr>
+</tbody></table>
+<p><strong>Key difference:</strong> Forge has a build step. This is acceptable for the AI-friendliness benefits but raises the barrier vs LAMP&#39;s simplicity.</p>
+<hr>
+<h2>Comparison to Rails (&quot;Convention over Configuration&quot;)</h2>
+<p>Rails succeeded because:</p>
+<ol>
+<li><strong>10x productivity</strong> - Build apps faster than Java/PHP</li>
+<li><strong>Integrated stack</strong> - Everything works together</li>
+<li><strong>Strong defaults</strong> - Don&#39;t configure, just use</li>
+<li><strong>Generators</strong> - Scaffold entire features</li>
+</ol>
+<h3>Forge vs Rails Philosophy</h3>
+<table class="data-table">
+<thead>
+<tr>
+<th>Rails</th>
+<th>Forge</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Full-stack framework</td>
+<td>Stack definition + conventions</td>
+</tr>
+<tr>
+<td>Ruby (flexible)</td>
+<td>Go (rigid, typed)</td>
+</tr>
+<tr>
+<td>ActiveRecord (ORM)</td>
+<td>sqlc (SQL-first)</td>
+</tr>
+<tr>
+<td>ERB templates</td>
+<td>Templ (typed HTML)</td>
+</tr>
+<tr>
+<td>Turbo/Stimulus (modern)</td>
+<td>HTMX + Svelte islands</td>
+</tr>
+<tr>
+<td>Magic (auto-discovery)</td>
+<td>Explicit (manual wiring)</td>
+</tr>
+</tbody></table>
+<p><strong>Key difference:</strong> Rails embraces &quot;magic&quot; that just works. Forge is more explicit—this helps AI but may frustrate developers expecting Rails-like DX.</p>
+<hr>
+<h2>Recommendations for External Assessment</h2>
+<h3>Phase 1: Self-Assessment (This Document)</h3>
+<ul>
+<li><input checked="" disabled="" type="checkbox"> Compare against established frameworks</li>
+<li><input checked="" disabled="" type="checkbox"> Identify hits and misses</li>
+<li><input checked="" disabled="" type="checkbox"> Document gaps with severity</li>
+</ul>
+<h3>Phase 2: ThoughtWorks Radar Preparation</h3>
+<p><strong>Steps:</strong></p>
+<ol>
+<li>Create public comparison matrix (this document, published)</li>
+<li>Build demo video showing AI code generation with Forge</li>
+<li>Reach out to ThoughtWorks via their submission process</li>
+<li>Prepare &quot;blip&quot; description focusing on AI-friendliness angle</li>
+</ol>
+<p><strong>Timeline:</strong> After rally-hq MVP demonstrates thesis</p>
+<h3>Phase 3: Community Peer Review</h3>
+<p><strong>Steps:</strong></p>
+<ol>
+<li>Post to AI Native Dev community for feedback</li>
+<li>Share on Hacker News (Show HN) for developer feedback</li>
+<li>Gather feedback, iterate on conventions</li>
+<li>Document feedback in LEARNINGS.md</li>
+</ol>
+<p><strong>Timeline:</strong> After Phase 2 data collected</p>
+<h3>Phase 4: Formal Architecture Review (Optional)</h3>
+<p><strong>When:</strong> Only if enterprise adoption becomes a goal</p>
+<p><strong>Steps:</strong></p>
+<ol>
+<li>Engage consultancy (VITech, DevCom, or similar)</li>
+<li>Provide all documentation + rally-hq codebase</li>
+<li>Request formal assessment against enterprise criteria</li>
+<li>Incorporate findings</li>
+</ol>
+<hr>
+<h2>Conclusion</h2>
+<p>Forge is <strong>conceptually strong but tooling-incomplete</strong>. It has the right ideas (AI-friendliness, server-first, typed throughout) but lacks the implementation that made Rails/Django successful (generators, DX tools, tutorials).</p>
+<p><strong>The honest assessment:</strong></p>
+<pre><code>FORGE TODAY:
+┌────────────────────────────────────────────────────────────────┐
+│ ✓ Strong conventions and clear opinions                        │
+│ ✓ AI-friendly architecture (unique value)                      │
+│ ✓ Good documentation structure                                 │
+│ ✓ Solid technology choices (Go, HTMX, sqlc)                   │
+│                                                                │
+│ ✗ No tooling (`forge` CLI, generators)                        │
+│ ✗ No getting started experience                               │
+│ ✗ No production validation                                    │
+│ ✗ No community                                                │
+└────────────────────────────────────────────────────────────────┘
+
+RECOMMENDATION: Forge should NOT seek external validation yet.
+               Complete rally-hq, extract tooling, then reassess.
+</code></pre>
+<hr>
+<h2>References</h2>
+<ul>
+<li><a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a></li>
+<li><a href="https://docs.djangoproject.com/">Django Documentation</a></li>
+<li><a href="https://docs.spring.io/spring-boot/docs/current/reference/html/">Spring Boot Reference</a></li>
+<li><a href="https://www.thoughtworks.com/radar">ThoughtWorks Technology Radar</a></li>
+<li><a href="https://12factor.net/">12-Factor App</a></li>
+<li><a href="https://www.humanlayer.dev/12-factor-agents">12-Factor Agents</a></li>
+</ul>
+
+            </article>
+        </main>
+    </div>
+</body>
+</html>
