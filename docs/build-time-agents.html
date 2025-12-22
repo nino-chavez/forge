@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Build-Time Agent Stack | Forge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg-primary: #0d0a14;
+    --bg-secondary: #1a1625;
+    --bg-tertiary: #252033;
+    --text-primary: #f9fafb;
+    --text-secondary: #9ca3af;
+    --text-muted: #6b7280;
+    --accent-purple: #a78bfa;
+    --accent-orange: #f97316;
+    --accent-green: #34d399;
+    --accent-cyan: #00D4D7;
+    --accent-blue: #60a5fa;
+    --accent-red: #f87171;
+    --accent-yellow: #fbbf24;
+    --border-color: #2d2640;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.6;
+}
+
+.layout { display: flex; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar {
+    width: 280px;
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border-color);
+    position: fixed;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 24px 0;
+}
+
+.sidebar-header {
+    padding: 0 24px 24px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.sidebar-header h1 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--accent-purple);
+    margin-bottom: 4px;
+}
+
+.sidebar-header a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+.sidebar-header a:hover {
+    text-decoration: underline;
+}
+
+.sidebar-header .doc-type {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-section {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.nav-section:last-child { border-bottom: none; }
+
+.nav-section-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 0 24px 8px;
+}
+
+.nav-link {
+    display: block;
+    padding: 8px 24px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s ease;
+}
+
+.nav-link:hover {
+    color: var(--text-primary);
+    background: rgba(167, 139, 250, 0.05);
+}
+
+.nav-link.active {
+    color: var(--accent-purple);
+    background: rgba(167, 139, 250, 0.1);
+    border-right: 2px solid var(--accent-purple);
+}
+
+/* Main Content */
+.main-content {
+    flex: 1;
+    margin-left: 280px;
+    padding: 48px 64px;
+    max-width: 1000px;
+}
+
+.doc-header {
+    margin-bottom: 48px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.classification {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(167, 139, 250, 0.1);
+    color: var(--accent-purple);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+}
+
+.doc-header h1 {
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 12px;
+}
+
+.doc-subtitle {
+    font-size: 18px;
+    color: var(--text-secondary);
+    margin-bottom: 24px;
+}
+
+.doc-meta {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+.meta-item {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.meta-item strong { color: var(--text-secondary); }
+
+.meta-item a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+.meta-item a:hover {
+    text-decoration: underline;
+}
+
+/* Sections */
+section { margin-bottom: 48px; }
+
+h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 24px;
+}
+
+h2 {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--accent-purple);
+    margin-bottom: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color);
+}
+
+h3 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 24px 0 16px;
+}
+
+h4 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin: 20px 0 12px;
+}
+
+p {
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+}
+
+/* Data Tables */
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 24px;
+    font-size: 14px;
+}
+
+.data-table th {
+    text-align: left;
+    padding: 12px 16px;
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    font-weight: 600;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-secondary);
+}
+
+.data-table tr:hover td {
+    background: rgba(167, 139, 250, 0.03);
+}
+
+.data-table code {
+    background: var(--bg-tertiary);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--accent-purple);
+}
+
+/* Code blocks */
+pre {
+    padding: 16px;
+    overflow-x: auto;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    margin-bottom: 24px;
+}
+
+pre code { background: none; padding: 0; }
+
+/* Inline code */
+code {
+    background: var(--bg-tertiary);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--accent-purple);
+}
+
+/* Lists */
+ul {
+    list-style: none;
+    margin-bottom: 16px;
+}
+
+ul li {
+    padding-left: 20px;
+    position: relative;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+ul li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 10px;
+    width: 6px;
+    height: 6px;
+    background: var(--accent-purple);
+    border-radius: 50%;
+}
+
+ol {
+    margin-bottom: 16px;
+    padding-left: 24px;
+    color: var(--text-secondary);
+}
+
+ol li {
+    margin-bottom: 8px;
+}
+
+/* Blockquote */
+blockquote {
+    border-left: 3px solid var(--accent-purple);
+    padding-left: 20px;
+    margin: 20px 0;
+    font-style: italic;
+    color: var(--text-secondary);
+}
+
+/* Links */
+a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* HR */
+hr {
+    border: none;
+    border-top: 1px solid var(--border-color);
+    margin: 32px 0;
+}
+
+/* Index page specific */
+.doc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px;
+    margin-bottom: 48px;
+}
+
+.doc-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 24px;
+    transition: all 0.15s ease;
+}
+
+.doc-card:hover {
+    border-color: var(--accent-purple);
+    transform: translateY(-2px);
+}
+
+.doc-card h3 {
+    margin: 0 0 8px;
+    color: var(--text-primary);
+}
+
+.doc-card p {
+    margin: 0 0 16px;
+    font-size: 14px;
+}
+
+.doc-card .links {
+    display: flex;
+    gap: 16px;
+    font-size: 13px;
+}
+
+.doc-card .links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.section-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .sidebar { display: none; }
+    .main-content { margin-left: 0; padding: 32px 24px; }
+}
+
+@media print {
+    .sidebar { display: none; }
+    .main-content { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+    <div class="layout">
+        
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h1><a href="../INDEX.html">Forge</a></h1>
+            <div class="doc-type">Documentation</div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Project</div>
+            
+                <a href="overview.html" class="nav-link">Forge</a>
+            
+                <a href="architecture.html" class="nav-link">Forge Architecture: Go + HTMX + Svelte Islands</a>
+            
+                <a href="rally-hq.html" class="nav-link">rally-hq Specification</a>
+            
+                <a href="scope.html" class="nav-link">Scope</a>
+            
+                <a href="decisions.html" class="nav-link">Stack Decisions</a>
+            
+                <a href="decision-log.html" class="nav-link">Decision Log</a>
+            
+                <a href="progress.html" class="nav-link">Progress</a>
+            
+                <a href="learnings.html" class="nav-link">Learnings</a>
+            
+                <a href="audit.html" class="nav-link">Engineering Audit</a>
+            
+                <a href="12-factor-agents.html" class="nav-link">12-Factor Agents</a>
+            
+                <a href="build-time-agents.html" class="nav-link active">Build-Time Agent Stack</a>
+            
+                <a href="runtime-agents.html" class="nav-link">Runtime Agent Stack</a>
+            
+                <a href="ai-integration-levels.html" class="nav-link">AI Integration Levels</a>
+            
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Research (Archived)</div>
+            
+                <a href="research/thesis.html" class="nav-link">The AI-Native Web Framework Thesis</a>
+            
+                <a href="research/stack-comparison.html" class="nav-link">Stack Comparison Matrix</a>
+            
+                <a href="research/red-team.html" class="nav-link">Red Team Analysis: AI-Native Stack</a>
+            
+                <a href="research/opportunities.html" class="nav-link">Opportunities: What You Could Build</a>
+            
+                <a href="research/agentic-standard.html" class="nav-link">The Agentic Web Standard</a>
+            
+        </div>
+    </nav>
+  
+
+        <main class="main-content">
+            <div class="doc-header">
+                <span class="classification">Project Doc</span>
+                <h1>Build-Time Agent Stack</h1>
+                <p class="doc-subtitle">Patterns for AI-assisted development</p>
+                <div class="doc-meta">
+                    <span class="meta-item"><strong>Updated:</strong> December 2025</span>
+                    <span class="meta-item"><strong>Source:</strong> <a href="../BUILD-TIME-AGENTS.md">BUILD-TIME-AGENTS.md</a></span>
+                </div>
+            </div>
+
+            <article>
+                <h1>Build-Time Agent Stack</h1>
+<blockquote>
+<p><strong>Status:</strong> Draft
+<strong>Purpose:</strong> Patterns for AI-assisted development (agents that help developers build)</p>
+</blockquote>
+<hr>
+<h2>The Problem</h2>
+<p>Build-time agents (Claude Code, Cursor, Copilot) need:</p>
+<ol>
+<li><strong>Context</strong> — Understanding what exists in the codebase</li>
+<li><strong>Constraints</strong> — Knowing what patterns to use (and avoid)</li>
+<li><strong>Verification</strong> — Checking that generated code is correct</li>
+<li><strong>Guidance</strong> — Steering behavior toward project conventions</li>
+</ol>
+<p>Without these, AI generates plausible-looking code that doesn&#39;t fit the project.</p>
+<hr>
+<h2>Reference Implementations</h2>
+<table class="data-table">
+<thead>
+<tr>
+<th>Project</th>
+<th>Pattern</th>
+<th>What It Solves</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Signal Forge</strong></td>
+<td>Skills framework</td>
+<td>Reusable content generation with voice preservation</td>
+</tr>
+<tr>
+<td><strong>AIX</strong></td>
+<td>Agent routing</td>
+<td>Domain-specific experts for specialized problems</td>
+</tr>
+<tr>
+<td><strong>AES</strong></td>
+<td>Workflow modes</td>
+<td>Fast vs careful verification based on risk</td>
+</tr>
+<tr>
+<td><strong>Shared Cursorrules</strong></td>
+<td>Hierarchical config</td>
+<td>Inherited conventions across projects</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Pattern 1: Skills Framework</h2>
+<p><strong>Source:</strong> Signal Forge (<code>signal-forge/.claude/skills/</code>)</p>
+<p>Skills are <strong>self-contained, reusable units</strong> that encode domain knowledge for AI:</p>
+<pre><code>skills/
+├── executive-pov/
+│   ├── SKILL.md              # Instructions + voice spec
+│   └── references/
+│       └── voice-guide.md    # Consultant perspective patterns
+├── solution-architecture/
+│   ├── SKILL.md
+│   └── references/
+│       ├── solution-architecture-guide.md  # arc42 template
+│       └── adr-template.md
+├── thought-leadership/
+│   ├── SKILL.md
+│   └── references/
+│       └── signal-dispatch-voice.md  # Empirical voice analysis
+└── ...
+</code></pre>
+<p><strong>Each skill encodes:</strong></p>
+<ul>
+<li>Content classification (Thought Leadership vs Architecture vs Advisory)</li>
+<li>Voice principles (tone, structure, language patterns)</li>
+<li>Quality checklists (what success looks like)</li>
+<li>Template structures (SCR framework, arc42, etc.)</li>
+</ul>
+<p><strong>Forge Opinion:</strong></p>
+<p>For Go + HTMX + Svelte islands, define skills for:</p>
+<table class="data-table">
+<thead>
+<tr>
+<th>Skill</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>handler</code></td>
+<td>Generate Go HTTP handlers with HTMX responses</td>
+</tr>
+<tr>
+<td><code>templ-component</code></td>
+<td>Generate Templ templates following registry</td>
+</tr>
+<tr>
+<td><code>sqlc-query</code></td>
+<td>Generate SQL queries + sqlc annotations</td>
+</tr>
+<tr>
+<td><code>svelte-island</code></td>
+<td>Generate Svelte components with mount pattern</td>
+</tr>
+<tr>
+<td><code>sse-endpoint</code></td>
+<td>Generate SSE streaming handlers</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Pattern 2: Agent Routing</h2>
+<p><strong>Source:</strong> AIX (<code>aix/.claude/AGENTS.md</code>)</p>
+<p>Define <strong>domain-specific agents</strong> that route problems to specialized expertise:</p>
+<pre><code class="language-markdown">## TypeScript Schema Debugger
+**Trigger:** SelectQueryError, property existence errors on DB types
+**Expertise:** Supabase schema drift, type regeneration
+**Action:** Investigate schema vs types before code changes
+
+## Coding Standards Reviewer
+**Trigger:** After significant code changes
+**Expertise:** Next.js, TypeScript, Tailwind, Supabase patterns
+**Action:** Review for naming, ESLint, Tailwind patterns
+
+## UX/UI Auditor
+**Trigger:** Component changes, accessibility concerns
+**Expertise:** Design system compliance, a11y
+**Action:** Audit against design tokens, WCAG
+</code></pre>
+<p><strong>Forge Opinion:</strong></p>
+<p>For Go + HTMX + Svelte islands, define agents for:</p>
+<table class="data-table">
+<thead>
+<tr>
+<th>Agent</th>
+<th>Trigger</th>
+<th>Expertise</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>go-handler-reviewer</code></td>
+<td>After handler changes</td>
+<td>net/http patterns, middleware, error handling</td>
+</tr>
+<tr>
+<td><code>templ-auditor</code></td>
+<td>After template changes</td>
+<td>Component registry, HTMX attributes, accessibility</td>
+</tr>
+<tr>
+<td><code>sqlc-debugger</code></td>
+<td>Query errors</td>
+<td>Schema drift, query correctness, type generation</td>
+</tr>
+<tr>
+<td><code>island-reviewer</code></td>
+<td>After island changes</td>
+<td>Mount patterns, state isolation, bundle size</td>
+</tr>
+<tr>
+<td><code>htmx-patterns</code></td>
+<td>HTMX attribute questions</td>
+<td>hx-* attributes, swap strategies, SSE</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Pattern 3: Decision Framework</h2>
+<p><strong>Source:</strong> AIX (<code>aix/.claude/decision-framework.md</code>)</p>
+<p>Evaluate every technical decision with <strong>Current → Better → Best</strong>:</p>
+<pre><code class="language-markdown">## Real-time Updates Decision
+
+🟡 CURRENT: SSE with polling (1sec latency, database load)
+🟢 BETTER: SSE + Supabase Realtime (100ms latency, zero polling)
+🔵 BEST: Direct client Supabase subscription (50ms latency)
+
+**Recommendation:** BETTER — 10x improvement with minimal migration cost
+</code></pre>
+<p><strong>Forge Opinion:</strong></p>
+<p>Apply this framework to Go + HTMX decisions:</p>
+<table class="data-table">
+<thead>
+<tr>
+<th>Decision</th>
+<th>Current</th>
+<th>Better</th>
+<th>Best</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Form handling</td>
+<td>Full page reload</td>
+<td>HTMX hx-post + swap</td>
+<td>HTMX + optimistic UI</td>
+</tr>
+<tr>
+<td>Real-time</td>
+<td>Polling</td>
+<td>SSE basic</td>
+<td>SSE + reconnection + backoff</td>
+</tr>
+<tr>
+<td>Validation</td>
+<td>Server-only</td>
+<td>Server + inline errors</td>
+<td>Server + client (Alpine.js)</td>
+</tr>
+<tr>
+<td>State</td>
+<td>Hidden inputs</td>
+<td>HTMX hx-vals</td>
+<td>Server session</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Pattern 4: Hierarchical Configuration</h2>
+<p><strong>Source:</strong> Shared Cursorrules (<code>dev/.shared/cursorrules/</code>)</p>
+<p>Layer configurations from general to specific:</p>
+<pre><code>base.cursorrules (universal)
+├── TypeScript strict mode
+├── Service layer architecture
+├── Design system tokenization
+├── Accessibility requirements
+└── Error handling patterns
+
+nextjs-supabase.cursorrules (stack-specific)
+├── Server Components by default
+├── Supabase SSR patterns
+├── Multi-tenant filtering
+└── Row Level Security
+
+[project]/.cursorrules (project-specific)
+└── Domain-specific overrides
+</code></pre>
+<p><strong>Forge Opinion:</strong></p>
+<p>For Go + HTMX + Svelte islands:</p>
+<pre><code>base.cursorrules
+├── Go formatting (gofmt)
+├── Error handling (errors.Is/As)
+├── Context propagation
+└── Structured logging
+
+go-htmx-templ.cursorrules
+├── Handler patterns (method routing)
+├── Templ component registry
+├── HTMX response headers
+├── SSE patterns
+└── sqlc query patterns
+
+go-htmx-templ-svelte.cursorrules
+├── Island mount patterns
+├── Shared state boundaries
+├── Build configuration
+└── Bundle size limits
+</code></pre>
+<hr>
+<h2>Pattern 5: Workflow Modes</h2>
+<p><strong>Source:</strong> AES (<code>agentic-engineering-system/.claude/</code>)</p>
+<p>Match verification effort to risk:</p>
+<pre><code>/fast (95% of work, &lt;1000 tokens)
+├── ESLint compliance
+├── TypeScript strict mode
+├── Unit tests passing
+└── Build verification
+
+/careful (5% of work, &lt;5000 tokens)
+├── All fast checks +
+├── Integration tests
+├── Security scanning
+└── Manual review (auth, architecture)
+</code></pre>
+<p><strong>Forge Opinion:</strong></p>
+<p>For Go + HTMX:</p>
+<pre><code>/fast
+├── go build
+├── go test ./...
+├── sqlc compile
+├── templ generate
+└── golangci-lint
+
+/careful
+├── All fast checks +
+├── go test -race
+├── Integration tests (testcontainers)
+├── Security audit (gosec)
+├── Bundle size check (islands)
+└── Manual review
+</code></pre>
+<hr>
+<h2>Pattern 6: Component/Template Registry</h2>
+<p><strong>Source:</strong> Inferred from A2UI patterns in SIX</p>
+<p>Provide AI with a <strong>finite set of components</strong> to choose from:</p>
+<pre><code class="language-go">// templates/registry.go
+var ComponentRegistry = map[string]templ.Component{
+    &quot;tournament-card&quot;:    TournamentCard,
+    &quot;team-roster&quot;:        TeamRoster,
+    &quot;match-card&quot;:         MatchCard,
+    &quot;bracket-view&quot;:       BracketView,  // Svelte island
+    &quot;score-input&quot;:        ScoreInput,
+    &quot;status-badge&quot;:       StatusBadge,
+}
+
+// AI instruction: &quot;Select components from ComponentRegistry.
+// Do not invent new components without explicit approval.&quot;
+</code></pre>
+<p><strong>Forge Opinion:</strong></p>
+<ul>
+<li>Maintain explicit registry in code</li>
+<li>Document each component&#39;s purpose and variants</li>
+<li>AI must select from registry, not invent</li>
+<li>New components require human approval + registry update</li>
+</ul>
+<hr>
+<h2>Verification Pipeline</h2>
+<p>For Forge apps, the verification pipeline should be:</p>
+<pre><code class="language-bash"># Pre-commit (fast, &lt;10s)
+templ generate          # Generate Go from Templ
+sqlc compile            # Validate SQL queries
+go build ./...          # Type check
+golangci-lint run       # Style + common errors
+
+# Pre-push (thorough, &lt;60s)
+go test ./...           # Unit tests
+go test -race ./...     # Race detection
+
+# CI (comprehensive, &lt;5min)
+go test -cover ./...    # Coverage
+gosec ./...             # Security scan
+npm run build           # Build Svelte islands
+npm run test            # Island unit tests
+playwright test         # E2E tests
+</code></pre>
+<hr>
+<h2>MCP Server Opportunity</h2>
+<p><strong>Current gap:</strong> No MCP servers exposing project context to AI tools.</p>
+<p><strong>Opportunity:</strong> Build MCP server for Forge that exposes:</p>
+<pre><code class="language-typescript">// Hypothetical Forge MCP Server
+tools: [
+  &#39;list-components&#39;,      // Returns ComponentRegistry
+  &#39;list-handlers&#39;,        // Returns route definitions
+  &#39;list-queries&#39;,         // Returns sqlc query names
+  &#39;validate-component&#39;,   // Checks if component exists
+  &#39;get-decision-log&#39;,     // Returns recent ADRs
+  &#39;check-conventions&#39;,    // Validates against cursorrules
+]
+</code></pre>
+<p>This would enable AI to query project structure programmatically rather than relying on file reads.</p>
+<hr>
+<h2>Context Files for AI</h2>
+<p>Every Forge project should include:</p>
+<table class="data-table">
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>.claude/context.md</code></td>
+<td>Project overview, domain model, key decisions</td>
+</tr>
+<tr>
+<td><code>.claude/conventions.md</code></td>
+<td>Coding patterns specific to this project</td>
+</tr>
+<tr>
+<td><code>.claude/components.md</code></td>
+<td>Component registry with usage examples</td>
+</tr>
+<tr>
+<td><code>.claude/queries.md</code></td>
+<td>sqlc query catalog</td>
+</tr>
+<tr>
+<td><code>DECISIONS.md</code></td>
+<td>Stack choices (already exists)</td>
+</tr>
+<tr>
+<td><code>ARCHITECTURE.md</code></td>
+<td>Technical architecture (already exists)</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Pattern 7: Repo Map</h2>
+<p><strong>Source:</strong> <a href="https://machinelearningmastery.com/5-agentic-coding-tips-tricks/">Machine Learning Mastery</a></p>
+<blockquote>
+<p>&quot;Agents get generic when they don&#39;t understand the topology of your codebase.&quot;</p>
+</blockquote>
+<p>A <strong>repo map</strong> is a machine-readable project snapshot (under 600 lines) that prevents blind refactors.</p>
+<p><strong>Structure:</strong></p>
+<pre><code class="language-markdown"># Repo Map: rally-hq
+
+## File Structure (code files only)
+</code></pre>
+<p>cmd/
+├── server/main.go          # Entry point
+internal/
+├── handler/                # HTTP handlers
+│   ├── tournament.go       # Tournament CRUD
+│   ├── team.go             # Team management
+│   └── match.go            # Match scoring
+├── service/                # Business logic
+├── repository/             # Database access (sqlc)
+├── ai/                     # AI service layer
+└── templates/              # Templ components
+web/
+├── islands/                # Svelte islands
+└── static/                 # Assets</p>
+<pre><code>
+## Entry Points
+- `cmd/server/main.go` — HTTP server, routes, middleware
+- `internal/handler/*.go` — All HTTP endpoints
+- `internal/templates/registry.go` — Component whitelist
+
+## Key Conventions
+- Handlers return HTML (Templ), not JSON
+- All DB queries in `internal/repository/queries.sql`
+- Islands only for: bracket-view, score-input, live-feed
+- No new components without updating registry
+
+## Do Not Touch
+- `migrations/` — Schema changes require manual review
+- `internal/auth/` — Security-critical, no AI edits
+- `.env*` — Never commit secrets
+</code></pre>
+<p><strong>Generation script:</strong></p>
+<pre><code class="language-bash">#!/bin/bash
+# scripts/generate-repo-map.sh
+
+echo &quot;# Repo Map: $(basename $(pwd))&quot;
+echo &quot;&quot;
+echo &quot;## File Structure&quot;
+echo &#39;```&#39;
+find . -type f \( -name &quot;*.go&quot; -o -name &quot;*.svelte&quot; -o -name &quot;*.sql&quot; -o -name &quot;*.templ&quot; \) \
+  -not -path &quot;./vendor/*&quot; -not -path &quot;./node_modules/*&quot; | \
+  head -100 | \
+  tree --fromfile
+echo &#39;```&#39;
+echo &quot;&quot;
+echo &quot;## Entry Points&quot;
+grep -r &quot;func main&quot; cmd/ 2&gt;/dev/null | head -5
+echo &quot;&quot;
+echo &quot;## Routes&quot;
+grep -r &quot;HandleFunc\|Handle\|router\.&quot; internal/handler/ 2&gt;/dev/null | head -20
+</code></pre>
+<p><strong>Forge Opinion:</strong></p>
+<ul>
+<li>Generate repo map on every significant change</li>
+<li>Keep under 600 lines (fits in context window)</li>
+<li>Include &quot;Do Not Touch&quot; section for sensitive areas</li>
+<li>Update <code>.claude/context.md</code> to reference the map</li>
+</ul>
+<hr>
+<h2>Pattern 8: Diff Budget</h2>
+<p><strong>Source:</strong> <a href="https://machinelearningmastery.com/5-agentic-coding-tips-tricks/">Machine Learning Mastery</a></p>
+<blockquote>
+<p>&quot;Agents derail when they edit like a human with unlimited time.&quot;</p>
+</blockquote>
+<p>A <strong>diff budget</strong> is an explicit limit on lines changed per iteration.</p>
+<p><strong>Implementation:</strong></p>
+<pre><code class="language-go">// scripts/check-diff-budget.go
+package main
+
+import (
+    &quot;fmt&quot;
+    &quot;os&quot;
+    &quot;os/exec&quot;
+    &quot;strconv&quot;
+    &quot;strings&quot;
+)
+
+const maxLinesChanged = 120
+
+func main() {
+    cmd := exec.Command(&quot;git&quot;, &quot;diff&quot;, &quot;--stat&quot;, &quot;--cached&quot;)
+    output, _ := cmd.Output()
+
+    // Parse &quot;X files changed, Y insertions(+), Z deletions(-)&quot;
+    lines := strings.Split(string(output), &quot;\n&quot;)
+    summary := lines[len(lines)-2]
+
+    // Extract total changes
+    changes := parseDiffStat(summary)
+
+    if changes &gt; maxLinesChanged {
+        fmt.Printf(&quot;❌ Diff budget exceeded: %d lines (max %d)\n&quot;, changes, maxLinesChanged)
+        fmt.Println(&quot;Break this into smaller commits.&quot;)
+        os.Exit(1)
+    }
+
+    fmt.Printf(&quot;✅ Diff budget OK: %d lines\n&quot;, changes)
+}
+</code></pre>
+<p><strong>Pre-commit hook:</strong></p>
+<pre><code class="language-bash"># .git/hooks/pre-commit
+#!/bin/bash
+CHANGES=$(git diff --cached --stat | tail -1 | grep -oE &#39;[0-9]+&#39; | head -1)
+MAX=120
+
+if [ &quot;$CHANGES&quot; -gt &quot;$MAX&quot; ]; then
+    echo &quot;❌ Diff budget exceeded: $CHANGES lines (max $MAX)&quot;
+    echo &quot;Break this into smaller commits or use --no-verify to bypass.&quot;
+    exit 1
+fi
+</code></pre>
+<p><strong>Forge Opinion:</strong></p>
+<table class="data-table">
+<thead>
+<tr>
+<th>Context</th>
+<th>Budget</th>
+<th>Rationale</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Single feature</td>
+<td>120 lines</td>
+<td>Reviewable in one pass</td>
+</tr>
+<tr>
+<td>Bug fix</td>
+<td>50 lines</td>
+<td>Should be surgical</td>
+</tr>
+<tr>
+<td>Refactor</td>
+<td>200 lines</td>
+<td>May touch many files</td>
+</tr>
+<tr>
+<td>New file</td>
+<td>300 lines</td>
+<td>Initial scaffolding allowed</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Enforce mechanically, not as suggestion</li>
+<li>Agent prompts should include: &quot;Keep changes under 120 lines&quot;</li>
+<li>Exceeding budget requires human approval</li>
+</ul>
+<hr>
+<h2>Pattern 9: Test-First Workflow</h2>
+<p><strong>Source:</strong> <a href="https://machinelearningmastery.com/5-agentic-coding-tips-tricks/">Machine Learning Mastery</a>, <a href="https://www.anthropic.com/engineering/claude-code-best-practices">Anthropic Best Practices</a></p>
+<blockquote>
+<p>&quot;Executable tests turn hand-wavy requirements into objective targets.&quot;</p>
+</blockquote>
+<p>Write failing tests BEFORE implementation. Tests are enforceable contracts.</p>
+<p><strong>Workflow:</strong></p>
+<pre><code>1. Human: Describe feature in acceptance criteria
+2. Agent: Write failing tests (no implementation)
+3. Human: Review and approve tests
+4. Agent: Implement until tests pass
+5. Human: Review implementation
+</code></pre>
+<p><strong>Example prompt:</strong></p>
+<pre><code class="language-markdown">Write acceptance tests for rate limiting:
+
+Requirements:
+- 10 requests per minute per IP
+- Returns 429 after limit exceeded
+- Resets after 1 minute window
+
+Do NOT write implementation code. Only tests.
+</code></pre>
+<p><strong>Resulting tests:</strong></p>
+<pre><code class="language-go">// internal/middleware/ratelimit_test.go
+func TestRateLimiter_AllowsUnderLimit(t *testing.T) {
+    rl := NewRateLimiter()
+    ip := &quot;192.168.1.1&quot;
+
+    for i := 0; i &lt; 10; i++ {
+        assert.True(t, rl.Allow(ip, 10, time.Minute))
+    }
+}
+
+func TestRateLimiter_BlocksOverLimit(t *testing.T) {
+    rl := NewRateLimiter()
+    ip := &quot;192.168.1.1&quot;
+
+    // Exhaust limit
+    for i := 0; i &lt; 10; i++ {
+        rl.Allow(ip, 10, time.Minute)
+    }
+
+    // 11th request should fail
+    assert.False(t, rl.Allow(ip, 10, time.Minute))
+}
+
+func TestRateLimiter_ResetsAfterWindow(t *testing.T) {
+    rl := NewRateLimiter()
+    ip := &quot;192.168.1.1&quot;
+
+    // Exhaust limit
+    for i := 0; i &lt; 10; i++ {
+        rl.Allow(ip, 10, time.Minute)
+    }
+
+    // Advance time past window
+    rl.clock = func() time.Time { return time.Now().Add(61 * time.Second) }
+
+    // Should allow again
+    assert.True(t, rl.Allow(ip, 10, time.Minute))
+}
+</code></pre>
+<p><strong>Forge Opinion:</strong></p>
+<ul>
+<li>Tests first, always</li>
+<li>Agent cannot modify tests without human approval</li>
+<li>Tests define the contract; implementation serves the tests</li>
+<li>Use table-driven tests for Go (multiple cases, one test function)</li>
+</ul>
+<hr>
+<h2>Pattern 10: Assumption Checkpoint</h2>
+<p><strong>Source:</strong> <a href="https://machinelearningmastery.com/5-agentic-coding-tips-tricks/">Machine Learning Mastery</a>, <a href="https://www.anthropic.com/engineering/claude-code-best-practices">Anthropic Best Practices</a></p>
+<blockquote>
+<p>&quot;Agents make silent assumptions about data shapes, time zones, error handling, and concurrency.&quot;</p>
+</blockquote>
+<p>Force a <strong>rubber duck moment</strong> before coding to surface assumptions.</p>
+<p><strong>Checkpoint prompt:</strong></p>
+<pre><code class="language-markdown">Before writing any code, list your assumptions about:
+
+1. **Data shapes**: What types/structures are you expecting?
+2. **Error cases**: What can fail? How should failures be handled?
+3. **Concurrency**: Is this called from multiple goroutines?
+4. **Time**: Are there time zones, durations, or deadlines involved?
+5. **State**: What state exists before/after this code runs?
+6. **Dependencies**: What packages/services does this need?
+
+Format as a numbered list. Do not write code until I confirm.
+</code></pre>
+<p><strong>Example output:</strong></p>
+<pre><code class="language-markdown">## Assumptions for Rate Limiter
+
+1. **Data shapes**: IP addresses are strings, limits are integers
+2. **Error cases**:
+   - Redis connection failure → fall back to in-memory
+   - Invalid IP format → treat as unique key anyway
+3. **Concurrency**: Multiple goroutines will call Allow() simultaneously
+   - Need mutex or atomic operations
+4. **Time**: Using server time, no time zones involved
+   - Window is sliding, not fixed
+5. **State**:
+   - Limiter is initialized once at startup
+   - State persists across requests (not per-request)
+6. **Dependencies**:
+   - sync package for mutex
+   - time package for window calculation
+   - Optional: redis client for distributed mode
+</code></pre>
+<p><strong>Forge Opinion:</strong></p>
+<ul>
+<li>Require assumption checkpoint for any feature &gt; 50 lines</li>
+<li>Human must confirm assumptions before coding proceeds</li>
+<li>If assumptions are wrong, correct them BEFORE code exists</li>
+<li>Add confirmed assumptions as code comments</li>
+</ul>
+<hr>
+<h2>Pattern 11: Run Recipes</h2>
+<p><strong>Source:</strong> <a href="https://machinelearningmastery.com/5-agentic-coding-tips-tricks/">Machine Learning Mastery</a></p>
+<blockquote>
+<p>&quot;Agentic coding fails in teams when nobody can reproduce what the agent did.&quot;</p>
+</blockquote>
+<p>Every significant change needs a <strong>run recipe</strong>: exact commands to reproduce the result.</p>
+<p><strong>Recipe format:</strong></p>
+<pre><code class="language-markdown">## Run Recipe: Add Rate Limiting Middleware
+
+### Environment
+- Go 1.23+
+- Redis 7.x (optional, for distributed mode)
+
+### Commands
+```bash
+# 1. Generate types
+sqlc generate
+
+# 2. Run tests (should pass)
+go test ./internal/middleware/... -v
+
+# 3. Start server with rate limiting enabled
+RATE_LIMIT_ENABLED=true go run cmd/server/main.go
+
+# 4. Test rate limiting
+for i in {1..15}; do curl -s http://localhost:8080/api/health; done
+# Should see 429 after 10 requests
+</code></pre>
+<h3>Expected Output</h3>
+<ul>
+<li>Tests: 3 passed, 0 failed</li>
+<li>Server: Starts on :8080</li>
+<li>Rate limit: 429 response after 10 requests</li>
+</ul>
+<h3>Files Changed</h3>
+<ul>
+<li>internal/middleware/ratelimit.go (new)</li>
+<li>internal/middleware/ratelimit_test.go (new)</li>
+<li>cmd/server/main.go (modified: added middleware)</li>
+</ul>
+<pre><code>
+**Forge Opinion:**
+
+- Every PR must include run recipe
+- Store recipes in `.claude/recipes/` for reuse
+- CI should execute recipe to verify
+- Recipes are documentation AND verification
+
+**Recipe template:**
+
+```markdown
+## Run Recipe: [Feature Name]
+
+### Environment
+- [Required tools and versions]
+
+### Commands
+```bash
+[Exact commands, copy-pasteable]
+</code></pre>
+<h3>Expected Output</h3>
+<ul>
+<li>[What success looks like]</li>
+</ul>
+<h3>Files Changed</h3>
+<ul>
+<li>[List of files with brief description]</li>
+</ul>
+<pre><code>
+---
+
+## Anti-Patterns to Avoid
+
+| Anti-Pattern | Why It&#39;s Bad | Better Approach |
+|--------------|--------------|-----------------|
+| No component registry | AI invents inconsistent components | Finite registry + approval process |
+| No verification | AI code may not compile | Fast feedback loop (pre-commit) |
+| Generic prompts | AI doesn&#39;t know project conventions | Project-specific context files |
+| Manual code review only | Slow, inconsistent | Automated checks + targeted review |
+| Single workflow mode | Over-verifies trivial changes | Fast/careful based on risk |
+| No repo map | Agent makes blind, broad refactors | Machine-readable project snapshot |
+| Unlimited edits | Agent changes too much at once | Diff budget (120 lines default) |
+| Implementation first | Vague requirements, wrong code | Test-first workflow |
+| Silent assumptions | Wrong architectural decisions | Assumption checkpoint before coding |
+| No reproducibility | Team can&#39;t verify agent work | Run recipes for every change |
+
+---
+
+## References
+
+- **Signal Forge Skills:** `signal-forge/.claude/skills/`
+- **AIX Agents:** `aix/.claude/AGENTS.md`
+- **AES Workflow:** `agentic-engineering-system/.claude/`
+- **Shared Rules:** `dev/.shared/cursorrules/`
+- **Agentic Coding Tips:** [Machine Learning Mastery](https://machinelearningmastery.com/5-agentic-coding-tips-tricks/)
+- **Claude Code Best Practices:** [Anthropic Engineering](https://www.anthropic.com/engineering/claude-code-best-practices)
+- **Agentic Coding Principles:** [agentic-coding.github.io](https://agentic-coding.github.io/)
+</code></pre>
+
+            </article>
+        </main>
+    </div>
+</body>
+</html>

@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Engineering Audit | Forge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg-primary: #0d0a14;
+    --bg-secondary: #1a1625;
+    --bg-tertiary: #252033;
+    --text-primary: #f9fafb;
+    --text-secondary: #9ca3af;
+    --text-muted: #6b7280;
+    --accent-purple: #a78bfa;
+    --accent-orange: #f97316;
+    --accent-green: #34d399;
+    --accent-cyan: #00D4D7;
+    --accent-blue: #60a5fa;
+    --accent-red: #f87171;
+    --accent-yellow: #fbbf24;
+    --border-color: #2d2640;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.6;
+}
+
+.layout { display: flex; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar {
+    width: 280px;
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border-color);
+    position: fixed;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 24px 0;
+}
+
+.sidebar-header {
+    padding: 0 24px 24px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.sidebar-header h1 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--accent-purple);
+    margin-bottom: 4px;
+}
+
+.sidebar-header a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+.sidebar-header a:hover {
+    text-decoration: underline;
+}
+
+.sidebar-header .doc-type {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-section {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.nav-section:last-child { border-bottom: none; }
+
+.nav-section-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 0 24px 8px;
+}
+
+.nav-link {
+    display: block;
+    padding: 8px 24px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s ease;
+}
+
+.nav-link:hover {
+    color: var(--text-primary);
+    background: rgba(167, 139, 250, 0.05);
+}
+
+.nav-link.active {
+    color: var(--accent-purple);
+    background: rgba(167, 139, 250, 0.1);
+    border-right: 2px solid var(--accent-purple);
+}
+
+/* Main Content */
+.main-content {
+    flex: 1;
+    margin-left: 280px;
+    padding: 48px 64px;
+    max-width: 1000px;
+}
+
+.doc-header {
+    margin-bottom: 48px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.classification {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(167, 139, 250, 0.1);
+    color: var(--accent-purple);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+}
+
+.doc-header h1 {
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 12px;
+}
+
+.doc-subtitle {
+    font-size: 18px;
+    color: var(--text-secondary);
+    margin-bottom: 24px;
+}
+
+.doc-meta {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+.meta-item {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.meta-item strong { color: var(--text-secondary); }
+
+.meta-item a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+.meta-item a:hover {
+    text-decoration: underline;
+}
+
+/* Sections */
+section { margin-bottom: 48px; }
+
+h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 24px;
+}
+
+h2 {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--accent-purple);
+    margin-bottom: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color);
+}
+
+h3 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 24px 0 16px;
+}
+
+h4 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin: 20px 0 12px;
+}
+
+p {
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+}
+
+/* Data Tables */
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 24px;
+    font-size: 14px;
+}
+
+.data-table th {
+    text-align: left;
+    padding: 12px 16px;
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    font-weight: 600;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-secondary);
+}
+
+.data-table tr:hover td {
+    background: rgba(167, 139, 250, 0.03);
+}
+
+.data-table code {
+    background: var(--bg-tertiary);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--accent-purple);
+}
+
+/* Code blocks */
+pre {
+    padding: 16px;
+    overflow-x: auto;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    margin-bottom: 24px;
+}
+
+pre code { background: none; padding: 0; }
+
+/* Inline code */
+code {
+    background: var(--bg-tertiary);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--accent-purple);
+}
+
+/* Lists */
+ul {
+    list-style: none;
+    margin-bottom: 16px;
+}
+
+ul li {
+    padding-left: 20px;
+    position: relative;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+ul li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 10px;
+    width: 6px;
+    height: 6px;
+    background: var(--accent-purple);
+    border-radius: 50%;
+}
+
+ol {
+    margin-bottom: 16px;
+    padding-left: 24px;
+    color: var(--text-secondary);
+}
+
+ol li {
+    margin-bottom: 8px;
+}
+
+/* Blockquote */
+blockquote {
+    border-left: 3px solid var(--accent-purple);
+    padding-left: 20px;
+    margin: 20px 0;
+    font-style: italic;
+    color: var(--text-secondary);
+}
+
+/* Links */
+a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* HR */
+hr {
+    border: none;
+    border-top: 1px solid var(--border-color);
+    margin: 32px 0;
+}
+
+/* Index page specific */
+.doc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px;
+    margin-bottom: 48px;
+}
+
+.doc-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 24px;
+    transition: all 0.15s ease;
+}
+
+.doc-card:hover {
+    border-color: var(--accent-purple);
+    transform: translateY(-2px);
+}
+
+.doc-card h3 {
+    margin: 0 0 8px;
+    color: var(--text-primary);
+}
+
+.doc-card p {
+    margin: 0 0 16px;
+    font-size: 14px;
+}
+
+.doc-card .links {
+    display: flex;
+    gap: 16px;
+    font-size: 13px;
+}
+
+.doc-card .links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.section-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .sidebar { display: none; }
+    .main-content { margin-left: 0; padding: 32px 24px; }
+}
+
+@media print {
+    .sidebar { display: none; }
+    .main-content { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+    <div class="layout">
+        
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h1><a href="../INDEX.html">Forge</a></h1>
+            <div class="doc-type">Documentation</div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Project</div>
+            
+                <a href="overview.html" class="nav-link">Forge</a>
+            
+                <a href="architecture.html" class="nav-link">Forge Architecture: Go + HTMX + Svelte Islands</a>
+            
+                <a href="rally-hq.html" class="nav-link">rally-hq Specification</a>
+            
+                <a href="scope.html" class="nav-link">Scope</a>
+            
+                <a href="decisions.html" class="nav-link">Stack Decisions</a>
+            
+                <a href="decision-log.html" class="nav-link">Decision Log</a>
+            
+                <a href="progress.html" class="nav-link">Progress</a>
+            
+                <a href="learnings.html" class="nav-link">Learnings</a>
+            
+                <a href="audit.html" class="nav-link active">Engineering Audit</a>
+            
+                <a href="12-factor-agents.html" class="nav-link">12-Factor Agents</a>
+            
+                <a href="build-time-agents.html" class="nav-link">Build-Time Agent Stack</a>
+            
+                <a href="runtime-agents.html" class="nav-link">Runtime Agent Stack</a>
+            
+                <a href="ai-integration-levels.html" class="nav-link">AI Integration Levels</a>
+            
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Research (Archived)</div>
+            
+                <a href="research/thesis.html" class="nav-link">The AI-Native Web Framework Thesis</a>
+            
+                <a href="research/stack-comparison.html" class="nav-link">Stack Comparison Matrix</a>
+            
+                <a href="research/red-team.html" class="nav-link">Red Team Analysis: AI-Native Stack</a>
+            
+                <a href="research/opportunities.html" class="nav-link">Opportunities: What You Could Build</a>
+            
+                <a href="research/agentic-standard.html" class="nav-link">The Agentic Web Standard</a>
+            
+        </div>
+    </nav>
+  
+
+        <main class="main-content">
+            <div class="doc-header">
+                <span class="classification">Project Doc</span>
+                <h1>Engineering Audit</h1>
+                <p class="doc-subtitle">Engineering audit findings and recommendations</p>
+                <div class="doc-meta">
+                    <span class="meta-item"><strong>Updated:</strong> December 2025</span>
+                    <span class="meta-item"><strong>Source:</strong> <a href="../AUDIT.md">AUDIT.md</a></span>
+                </div>
+            </div>
+
+            <article>
+                <h1>Engineering Audit</h1>
+<blockquote>
+<p><strong>Audit Date:</strong> December 21, 2025
+<strong>Auditor:</strong> Engineering team simulation
+<strong>Status:</strong> Complete</p>
+</blockquote>
+<hr>
+<h2>Executive Summary</h2>
+<p><strong>Verdict: A- research quality. Execution plan is feasible.</strong></p>
+<p>The research is rigorously sourced with verifiable citations. The core thesis is well-supported. The chosen stack (SvelteKit 2.49 + Supabase + Drizzle + Tailwind 4 + shadcn-svelte) is production-ready with official integrations.</p>
+<hr>
+<h2>Factual Accuracy</h2>
+<p>All major claims were verified:</p>
+<table class="data-table">
+<thead>
+<tr>
+<th>Claim</th>
+<th>Source</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SvelteKit 2.49.x</td>
+<td><a href="https://github.com/sveltejs/kit/releases">GitHub releases</a></td>
+<td>Verified</td>
+</tr>
+<tr>
+<td>Drizzle 0.45.x</td>
+<td><a href="https://www.npmjs.com/drizzle-orm">npm</a></td>
+<td>Verified</td>
+</tr>
+<tr>
+<td>Vitest 4.x</td>
+<td><a href="https://github.com/vitest-dev/vitest/releases">GitHub releases</a></td>
+<td>Verified</td>
+</tr>
+<tr>
+<td>Tailwind 4.0</td>
+<td><a href="https://tailwindcss.com/blog/tailwindcss-v4">Tailwind blog</a></td>
+<td>Verified</td>
+</tr>
+<tr>
+<td>Veracode 45% stat</td>
+<td><a href="https://www.veracode.com/resources/analyst-reports/2025-genai-code-security-report/">Veracode report</a></td>
+<td>Verified</td>
+</tr>
+<tr>
+<td>MCP 1,862 exposed servers</td>
+<td><a href="https://www.knostic.ai/blog/mcp-security">Knostic research</a></td>
+<td>Verified</td>
+</tr>
+<tr>
+<td>Replit incident</td>
+<td><a href="https://www.theregister.com/2025/07/21/replit_saastr_vibe_coding_incident/">The Register</a></td>
+<td>Verified</td>
+</tr>
+<tr>
+<td>AG-UI Oracle/AWS/Microsoft</td>
+<td><a href="https://www.copilotkit.ai/blog/oracle-adopts-ag-ui-protocol-for-agent-spec">CopilotKit blog</a></td>
+<td>Verified</td>
+</tr>
+<tr>
+<td>A2UI v0.8 preview</td>
+<td><a href="https://a2ui.org/">a2ui.org</a></td>
+<td>Verified</td>
+</tr>
+<tr>
+<td>HTMX 67% reduction</td>
+<td><a href="https://htmx.org/essays/a-real-world-react-to-htmx-port/">htmx.org</a></td>
+<td>Verified</td>
+</tr>
+<tr>
+<td>Karpathy hand-coded Nanochat</td>
+<td><a href="https://analyticsindiamag.com/ai-news-updates/andrej-karpathy-says-nanochat-is-entirely-hand-written-not-vibe-coded/">Multiple sources</a></td>
+<td>Verified</td>
+</tr>
+<tr>
+<td>SvelteKit Remote Functions</td>
+<td><a href="https://svelte.dev/docs/kit/remote-functions">Svelte docs</a></td>
+<td>Verified</td>
+</tr>
+<tr>
+<td>shadcn-svelte Svelte 5 + Tailwind 4</td>
+<td><a href="https://www.shadcn-svelte.com/docs/migration/tailwind-v4">shadcn-svelte docs</a></td>
+<td>Verified</td>
+</tr>
+<tr>
+<td>Supabase SvelteKit SSR</td>
+<td><a href="https://supabase.com/docs/guides/auth/server-side/sveltekit">Supabase docs</a></td>
+<td>Verified</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Research Methodology Assessment</h2>
+<h3>Strengths</h3>
+<table class="data-table">
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Rating</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Source credibility</td>
+<td><strong>A</strong></td>
+<td>Academic papers, industry reports, primary sources</td>
+</tr>
+<tr>
+<td>Red team rigor</td>
+<td><strong>A</strong></td>
+<td>Genuine criticism, identifies gaps honestly</td>
+</tr>
+<tr>
+<td>Self-correction</td>
+<td><strong>A</strong></td>
+<td>LEARNINGS.md shows pivot from &quot;spec-first&quot; to &quot;build-first&quot;</td>
+</tr>
+<tr>
+<td>Technology maturity assessment</td>
+<td><strong>A</strong></td>
+<td>Clear &quot;wait&quot; vs &quot;ready&quot; classifications</td>
+</tr>
+<tr>
+<td>Decision documentation</td>
+<td><strong>A-</strong></td>
+<td>Rationale for each choice documented</td>
+</tr>
+</tbody></table>
+<h3>Areas for Improvement</h3>
+<table class="data-table">
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Issue</th>
+<th>Recommendation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AI-friendliness scoring</td>
+<td>Subjective grades (A/B/C) with no measurement methodology</td>
+<td>Define measurement criteria</td>
+</tr>
+<tr>
+<td>Hypothesis vs conclusion</td>
+<td>Some claims stated as fact before testing</td>
+<td>Label clearly as hypotheses</td>
+</tr>
+<tr>
+<td>Training data paradox</td>
+<td>Not fully addressed</td>
+<td>Added to hypothesis list</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Issues Found and Resolved</h2>
+<h3>1. STACK-COMPARISON.md Contradiction</h3>
+<p><strong>Issue:</strong> Listed rally-hq as &quot;Next.js | Stay&quot; but it was being built fresh in SvelteKit.</p>
+<p><strong>Resolution:</strong> Updated to reflect rally-hq is an existing Next.js app being rebuilt in SvelteKit as the Forge proof-of-concept.</p>
+<h3>2. Missing Success Criteria</h3>
+<p><strong>Issue:</strong> PROGRESS.md had milestones but no quantitative success criteria.</p>
+<p><strong>Resolution:</strong> Added success criteria, failure criteria, and check-in schedule to PROGRESS.md.</p>
+<h3>3. rally-hq Undefined</h3>
+<p><strong>Issue:</strong> No specification for what rally-hq is or what MVP includes.</p>
+<p><strong>Resolution:</strong> Created RALLY-HQ.md with scope, data model, user flows, and milestones.</p>
+<h3>4. Project Identity Confusion</h3>
+<p><strong>Issue:</strong> Documentation oscillated between &quot;personal project&quot; and &quot;industry standard.&quot;</p>
+<p><strong>Resolution:</strong> Added explicit Project Identity section to README.md clarifying this is a personal experiment.</p>
+<h3>5. Training Data Paradox Not Addressed</h3>
+<p><strong>Issue:</strong> Research identifies React bias in training data but doesn&#39;t address that SvelteKit has less training data.</p>
+<p><strong>Resolution:</strong> Added H2 hypothesis explicitly testing whether simpler patterns overcome training data disadvantage.</p>
+<hr>
+<h2>Recommendations</h2>
+<h3>Implemented</h3>
+<ul>
+<li><input checked="" disabled="" type="checkbox"> Fix STACK-COMPARISON.md contradiction</li>
+<li><input checked="" disabled="" type="checkbox"> Add success metrics to PROGRESS.md</li>
+<li><input checked="" disabled="" type="checkbox"> Add failure criteria to PROGRESS.md</li>
+<li><input checked="" disabled="" type="checkbox"> Add check-in schedule to PROGRESS.md</li>
+<li><input checked="" disabled="" type="checkbox"> Create RALLY-HQ.md specification</li>
+<li><input checked="" disabled="" type="checkbox"> Clarify project identity in README.md</li>
+<li><input checked="" disabled="" type="checkbox"> Add training data hypothesis explicitly (H2)</li>
+<li><input checked="" disabled="" type="checkbox"> Add AI Interaction Log template</li>
+</ul>
+<h3>Recommended for Development Phase</h3>
+<ul>
+<li><input disabled="" type="checkbox"> Log every AI interaction during rally-hq development</li>
+<li><input disabled="" type="checkbox"> Run controlled comparison: same feature in Next.js vs SvelteKit</li>
+<li><input disabled="" type="checkbox"> Document Remote Functions friction honestly</li>
+<li><input disabled="" type="checkbox"> Time-box Phase 1 with explicit deadline</li>
+</ul>
+<hr>
+<h2>Document Ratings</h2>
+<table class="data-table">
+<thead>
+<tr>
+<th>Document</th>
+<th>Rating</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AI-NATIVE-WEB-THESIS.md</td>
+<td><strong>A</strong></td>
+<td>Well-sourced, accurate citations</td>
+</tr>
+<tr>
+<td>RED-TEAM-ANALYSIS.md</td>
+<td><strong>A</strong></td>
+<td>Excellent critical analysis</td>
+</tr>
+<tr>
+<td>DECISIONS.md</td>
+<td><strong>A-</strong></td>
+<td>Clear decisions, good rationale</td>
+</tr>
+<tr>
+<td>STACK-COMPARISON.md</td>
+<td><strong>A-</strong></td>
+<td>Fixed contradiction, good matrices</td>
+</tr>
+<tr>
+<td>SCOPE.md</td>
+<td><strong>B+</strong></td>
+<td>Good structure</td>
+</tr>
+<tr>
+<td>PROGRESS.md</td>
+<td><strong>A-</strong></td>
+<td>Now has success criteria</td>
+</tr>
+<tr>
+<td>LEARNINGS.md</td>
+<td><strong>A</strong></td>
+<td>Shows intellectual honesty</td>
+</tr>
+<tr>
+<td>RALLY-HQ.md</td>
+<td><strong>A-</strong></td>
+<td>New, provides needed specification</td>
+</tr>
+<tr>
+<td>OPPORTUNITIES.md</td>
+<td><strong>B</strong></td>
+<td>Over-scoped for Phase 1</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Audit Methodology</h2>
+<p>This audit was conducted by:</p>
+<ol>
+<li>Reading all documentation in <code>/projects/forge</code></li>
+<li>Verifying all factual claims via web search</li>
+<li>Assessing logical structure of arguments</li>
+<li>Identifying gaps and contradictions</li>
+<li>Providing actionable recommendations</li>
+</ol>
+<h3>Audit Correction</h3>
+<p>The initial audit incorrectly claimed several version numbers were &quot;fabricated&quot; without verification. This was corrected by:</p>
+<ol>
+<li>Using WebSearch to verify all version numbers</li>
+<li>Confirming all cited versions are accurate</li>
+<li>Re-running the audit with proper methodology</li>
+</ol>
+<p><strong>Lesson:</strong> Verify claims before asserting they&#39;re false. Distinguish &quot;I don&#39;t know&quot; from &quot;this is wrong.&quot;</p>
+<hr>
+<h2>Next Steps</h2>
+<ol>
+<li><strong>Initialize rally-hq SvelteKit project</strong> with chosen stack</li>
+<li><strong>Begin AI Interaction Log</strong> from first code generation</li>
+<li><strong>Check in at Week 1</strong> per schedule in PROGRESS.md</li>
+</ol>
+
+            </article>
+        </main>
+    </div>
+</body>
+</html>

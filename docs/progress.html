@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Progress | Forge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg-primary: #0d0a14;
+    --bg-secondary: #1a1625;
+    --bg-tertiary: #252033;
+    --text-primary: #f9fafb;
+    --text-secondary: #9ca3af;
+    --text-muted: #6b7280;
+    --accent-purple: #a78bfa;
+    --accent-orange: #f97316;
+    --accent-green: #34d399;
+    --accent-cyan: #00D4D7;
+    --accent-blue: #60a5fa;
+    --accent-red: #f87171;
+    --accent-yellow: #fbbf24;
+    --border-color: #2d2640;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.6;
+}
+
+.layout { display: flex; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar {
+    width: 280px;
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border-color);
+    position: fixed;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 24px 0;
+}
+
+.sidebar-header {
+    padding: 0 24px 24px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.sidebar-header h1 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--accent-purple);
+    margin-bottom: 4px;
+}
+
+.sidebar-header a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+.sidebar-header a:hover {
+    text-decoration: underline;
+}
+
+.sidebar-header .doc-type {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-section {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.nav-section:last-child { border-bottom: none; }
+
+.nav-section-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 0 24px 8px;
+}
+
+.nav-link {
+    display: block;
+    padding: 8px 24px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s ease;
+}
+
+.nav-link:hover {
+    color: var(--text-primary);
+    background: rgba(167, 139, 250, 0.05);
+}
+
+.nav-link.active {
+    color: var(--accent-purple);
+    background: rgba(167, 139, 250, 0.1);
+    border-right: 2px solid var(--accent-purple);
+}
+
+/* Main Content */
+.main-content {
+    flex: 1;
+    margin-left: 280px;
+    padding: 48px 64px;
+    max-width: 1000px;
+}
+
+.doc-header {
+    margin-bottom: 48px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.classification {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(167, 139, 250, 0.1);
+    color: var(--accent-purple);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+}
+
+.doc-header h1 {
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 12px;
+}
+
+.doc-subtitle {
+    font-size: 18px;
+    color: var(--text-secondary);
+    margin-bottom: 24px;
+}
+
+.doc-meta {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+.meta-item {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.meta-item strong { color: var(--text-secondary); }
+
+.meta-item a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+.meta-item a:hover {
+    text-decoration: underline;
+}
+
+/* Sections */
+section { margin-bottom: 48px; }
+
+h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 24px;
+}
+
+h2 {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--accent-purple);
+    margin-bottom: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color);
+}
+
+h3 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 24px 0 16px;
+}
+
+h4 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin: 20px 0 12px;
+}
+
+p {
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+}
+
+/* Data Tables */
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 24px;
+    font-size: 14px;
+}
+
+.data-table th {
+    text-align: left;
+    padding: 12px 16px;
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    font-weight: 600;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-secondary);
+}
+
+.data-table tr:hover td {
+    background: rgba(167, 139, 250, 0.03);
+}
+
+.data-table code {
+    background: var(--bg-tertiary);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--accent-purple);
+}
+
+/* Code blocks */
+pre {
+    padding: 16px;
+    overflow-x: auto;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    margin-bottom: 24px;
+}
+
+pre code { background: none; padding: 0; }
+
+/* Inline code */
+code {
+    background: var(--bg-tertiary);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--accent-purple);
+}
+
+/* Lists */
+ul {
+    list-style: none;
+    margin-bottom: 16px;
+}
+
+ul li {
+    padding-left: 20px;
+    position: relative;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+ul li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 10px;
+    width: 6px;
+    height: 6px;
+    background: var(--accent-purple);
+    border-radius: 50%;
+}
+
+ol {
+    margin-bottom: 16px;
+    padding-left: 24px;
+    color: var(--text-secondary);
+}
+
+ol li {
+    margin-bottom: 8px;
+}
+
+/* Blockquote */
+blockquote {
+    border-left: 3px solid var(--accent-purple);
+    padding-left: 20px;
+    margin: 20px 0;
+    font-style: italic;
+    color: var(--text-secondary);
+}
+
+/* Links */
+a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* HR */
+hr {
+    border: none;
+    border-top: 1px solid var(--border-color);
+    margin: 32px 0;
+}
+
+/* Index page specific */
+.doc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px;
+    margin-bottom: 48px;
+}
+
+.doc-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 24px;
+    transition: all 0.15s ease;
+}
+
+.doc-card:hover {
+    border-color: var(--accent-purple);
+    transform: translateY(-2px);
+}
+
+.doc-card h3 {
+    margin: 0 0 8px;
+    color: var(--text-primary);
+}
+
+.doc-card p {
+    margin: 0 0 16px;
+    font-size: 14px;
+}
+
+.doc-card .links {
+    display: flex;
+    gap: 16px;
+    font-size: 13px;
+}
+
+.doc-card .links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.section-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .sidebar { display: none; }
+    .main-content { margin-left: 0; padding: 32px 24px; }
+}
+
+@media print {
+    .sidebar { display: none; }
+    .main-content { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+    <div class="layout">
+        
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h1><a href="../INDEX.html">Forge</a></h1>
+            <div class="doc-type">Documentation</div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Project</div>
+            
+                <a href="overview.html" class="nav-link">Forge</a>
+            
+                <a href="architecture.html" class="nav-link">Forge Architecture: Go + HTMX + Svelte Islands</a>
+            
+                <a href="rally-hq.html" class="nav-link">rally-hq Specification</a>
+            
+                <a href="scope.html" class="nav-link">Scope</a>
+            
+                <a href="decisions.html" class="nav-link">Stack Decisions</a>
+            
+                <a href="decision-log.html" class="nav-link">Decision Log</a>
+            
+                <a href="progress.html" class="nav-link active">Progress</a>
+            
+                <a href="learnings.html" class="nav-link">Learnings</a>
+            
+                <a href="audit.html" class="nav-link">Engineering Audit</a>
+            
+                <a href="12-factor-agents.html" class="nav-link">12-Factor Agents</a>
+            
+                <a href="build-time-agents.html" class="nav-link">Build-Time Agent Stack</a>
+            
+                <a href="runtime-agents.html" class="nav-link">Runtime Agent Stack</a>
+            
+                <a href="ai-integration-levels.html" class="nav-link">AI Integration Levels</a>
+            
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Research (Archived)</div>
+            
+                <a href="research/thesis.html" class="nav-link">The AI-Native Web Framework Thesis</a>
+            
+                <a href="research/stack-comparison.html" class="nav-link">Stack Comparison Matrix</a>
+            
+                <a href="research/red-team.html" class="nav-link">Red Team Analysis: AI-Native Stack</a>
+            
+                <a href="research/opportunities.html" class="nav-link">Opportunities: What You Could Build</a>
+            
+                <a href="research/agentic-standard.html" class="nav-link">The Agentic Web Standard</a>
+            
+        </div>
+    </nav>
+  
+
+        <main class="main-content">
+            <div class="doc-header">
+                <span class="classification">Project Doc</span>
+                <h1>Progress</h1>
+                <p class="doc-subtitle">What's done, what's next</p>
+                <div class="doc-meta">
+                    <span class="meta-item"><strong>Updated:</strong> December 2025</span>
+                    <span class="meta-item"><strong>Source:</strong> <a href="../PROGRESS.md">PROGRESS.md</a></span>
+                </div>
+            </div>
+
+            <article>
+                <h1>Progress</h1>
+<p>What&#39;s done. What&#39;s in progress. What&#39;s next.</p>
+<p>Last updated: December 2025</p>
+<hr>
+<h2>Current Phase: Foundation</h2>
+<p>Rebuilding rally-hq (an existing Next.js app) in Go + HTMX + Svelte islands to prove conventions before automating.</p>
+<blockquote>
+<p><strong>Why rebuild?</strong> rally-hq already exists as a working Next.js application. Rebuilding it with Go + HTMX provides known functional requirements and enables direct comparison of AI code generation quality between the React-era approach and primitive-first approach.</p>
+</blockquote>
+<hr>
+<h2>Done</h2>
+<ul>
+<li><p><input checked="" disabled="" type="checkbox"> Research phase complete (see research/)</p>
+<ul>
+<li>Red team analysis of AI-native stack options</li>
+<li>Framework comparison by AI-friendliness</li>
+<li>Identified 6 core conventions</li>
+<li>Documented competitive landscape</li>
+</ul>
+</li>
+<li><p><input checked="" disabled="" type="checkbox"> Project documentation initialized</p>
+<ul>
+<li>README.md - project overview</li>
+<li>DECISIONS.md - stack choices</li>
+<li>SCOPE.md - what we&#39;re building</li>
+<li>PROGRESS.md - this file</li>
+<li>LEARNINGS.md - retrospective log</li>
+</ul>
+</li>
+<li><p><input checked="" disabled="" type="checkbox"> Stack decisions finalized</p>
+<ul>
+<li><strong>Core (80%):</strong> Go 1.23+, net/http, Templ, HTMX 2.x</li>
+<li><strong>Islands (20%):</strong> Svelte 5, Vite, TypeScript</li>
+<li><strong>Database:</strong> PostgreSQL 16 + sqlc</li>
+<li><strong>Real-time:</strong> SSE (stdlib)</li>
+<li><strong>Styling:</strong> Tailwind 4.0</li>
+<li><strong>Deploy:</strong> Fly.io</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h2>In Progress</h2>
+<ul>
+<li><input disabled="" type="checkbox"> Initialize rally-hq project with chosen stack</li>
+</ul>
+<hr>
+<h2>Next Up</h2>
+<p>After rally-hq initialization:</p>
+<ol>
+<li><input disabled="" type="checkbox"> Define tournament domain model (Go structs + SQL schema)</li>
+<li><input disabled="" type="checkbox"> Set up PostgreSQL + sqlc code generation</li>
+<li><input disabled="" type="checkbox"> Build first handler (<code>CreateTournament</code>)</li>
+<li><input disabled="" type="checkbox"> Build first Templ template (TournamentCard)</li>
+<li><input disabled="" type="checkbox"> Add HTMX interactions (form submission, live updates)</li>
+<li><input disabled="" type="checkbox"> Establish testing pattern (Go table-driven tests)</li>
+<li><input disabled="" type="checkbox"> Deploy to Fly.io to prove pipeline</li>
+</ol>
+<hr>
+<h2>Milestones</h2>
+<table class="data-table">
+<thead>
+<tr>
+<th>Milestone</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Stack decided</td>
+<td>Done</td>
+</tr>
+<tr>
+<td>rally-hq initialized</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>Empty app deployed</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>First feature (create tournament)</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>Tournament registration flow</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>Bracket generation</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>Match scoring</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>rally-hq v1 complete</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td><code>forge new</code> extracted</td>
+<td>Not started</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Blockers</h2>
+<p><em>None. Stack decisions are finalized. Ready to initialize rally-hq.</em></p>
+<hr>
+<h2>Key Hypotheses to Validate</h2>
+<p>These hypotheses will be tested during rally-hq development:</p>
+<table class="data-table">
+<thead>
+<tr>
+<th>ID</th>
+<th>Hypothesis</th>
+<th>Measurement</th>
+<th>Target</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>H1</td>
+<td>Go + HTMX produces more reliable AI code</td>
+<td>AI code compile rate on first attempt</td>
+<td>&gt;85%</td>
+</tr>
+<tr>
+<td>H2</td>
+<td>HTML responses are simpler than JSON → JS → DOM</td>
+<td>Bug count vs equivalent SvelteKit implementation</td>
+<td>Fewer bugs</td>
+</tr>
+<tr>
+<td>H3</td>
+<td>Islands needed for &lt;20% of features</td>
+<td>Feature count requiring Svelte islands</td>
+<td>&lt;20%</td>
+</tr>
+<tr>
+<td>H4</td>
+<td>SSE handles real-time without WebSockets</td>
+<td>Latency for live score updates</td>
+<td>&lt;100ms</td>
+</tr>
+<tr>
+<td>H5</td>
+<td>sqlc is more AI-friendly than ORMs</td>
+<td>AI generates correct queries</td>
+<td>&gt;90% correct</td>
+</tr>
+<tr>
+<td>H6</td>
+<td>Bundle stays under 50kb for most pages</td>
+<td>Bundle size per page</td>
+<td>&lt;50kb</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Note on H1:</strong> The simpler &quot;request → handler → HTML → browser&quot; pattern should produce more reliable AI code than client-state frameworks.</p>
+</blockquote>
+<p>Document findings in <a href="./LEARNINGS.md">LEARNINGS.md</a>.</p>
+<hr>
+<h2>Success Criteria</h2>
+<p>Phase 1 (Foundation) succeeds if:</p>
+<ul>
+<li><input disabled="" type="checkbox"> rally-hq MVP is deployed and functional on Fly.io</li>
+<li><input disabled="" type="checkbox"> H1-H6 hypotheses are validated or documented as failed</li>
+<li><input disabled="" type="checkbox"> Template component registry pattern established (Templ)</li>
+<li><input disabled="" type="checkbox"> At least one workflow is modeled as a state machine</li>
+<li><input disabled="" type="checkbox"> Go table-driven tests are running in CI</li>
+<li><input disabled="" type="checkbox"> Svelte islands used for &lt;20% of features</li>
+<li><input disabled="" type="checkbox"> Bundle size under 50kb for most pages</li>
+</ul>
+<hr>
+<h2>Failure Criteria</h2>
+<p>Consider alternatives if any of these occur:</p>
+<ul>
+<li><input disabled="" type="checkbox"> Go + HTMX pattern blocks 2+ features with no island workaround</li>
+<li><input disabled="" type="checkbox"> AI error rate on Go exceeds SvelteKit equivalent</li>
+<li><input disabled="" type="checkbox"> Templ templating proves too limiting for UI needs</li>
+<li><input disabled="" type="checkbox"> SSE proves insufficient for real-time requirements</li>
+<li><input disabled="" type="checkbox"> Island integration with HTMX is too complex</li>
+</ul>
+<p>If pivot is required, document in LEARNINGS.md and update DECISIONS.md.</p>
+<hr>
+<h2>Check-in Schedule</h2>
+<table class="data-table">
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th>Date</th>
+<th>Questions to Answer</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Week 1</td>
+<td>+7 days</td>
+<td>First handler and Templ template working? PostgreSQL connected?</td>
+</tr>
+<tr>
+<td>Week 2</td>
+<td>+14 days</td>
+<td>Auth working? First deploy to Fly.io successful?</td>
+</tr>
+<tr>
+<td>Week 4</td>
+<td>+28 days</td>
+<td>Core feature complete? SSE live updates working?</td>
+</tr>
+<tr>
+<td>Phase 1 End</td>
+<td>TBD</td>
+<td>All success criteria met? Hypotheses validated? Island usage measured?</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>AI Interaction Log</h2>
+<p>Track AI code generation quality during development:</p>
+<table class="data-table">
+<thead>
+<tr>
+<th>Date</th>
+<th>Task</th>
+<th>AI Tool</th>
+<th>Compile Success</th>
+<th>Errors</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><em>template</em></td>
+<td><em>description</em></td>
+<td>Claude/GPT</td>
+<td>Yes/No</td>
+<td><em>count</em></td>
+<td><em>what went wrong</em></td>
+</tr>
+</tbody></table>
+<p>This log provides primary data for validating H1 and H2.</p>
+
+            </article>
+        </main>
+    </div>
+</body>
+</html>

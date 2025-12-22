@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Red Team Analysis: AI-Native Stack | Forge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg-primary: #0d0a14;
+    --bg-secondary: #1a1625;
+    --bg-tertiary: #252033;
+    --text-primary: #f9fafb;
+    --text-secondary: #9ca3af;
+    --text-muted: #6b7280;
+    --accent-purple: #a78bfa;
+    --accent-orange: #f97316;
+    --accent-green: #34d399;
+    --accent-cyan: #00D4D7;
+    --accent-blue: #60a5fa;
+    --accent-red: #f87171;
+    --accent-yellow: #fbbf24;
+    --border-color: #2d2640;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.6;
+}
+
+.layout { display: flex; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar {
+    width: 280px;
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border-color);
+    position: fixed;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 24px 0;
+}
+
+.sidebar-header {
+    padding: 0 24px 24px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.sidebar-header h1 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--accent-purple);
+    margin-bottom: 4px;
+}
+
+.sidebar-header a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+.sidebar-header a:hover {
+    text-decoration: underline;
+}
+
+.sidebar-header .doc-type {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-section {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.nav-section:last-child { border-bottom: none; }
+
+.nav-section-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 0 24px 8px;
+}
+
+.nav-link {
+    display: block;
+    padding: 8px 24px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s ease;
+}
+
+.nav-link:hover {
+    color: var(--text-primary);
+    background: rgba(167, 139, 250, 0.05);
+}
+
+.nav-link.active {
+    color: var(--accent-purple);
+    background: rgba(167, 139, 250, 0.1);
+    border-right: 2px solid var(--accent-purple);
+}
+
+/* Main Content */
+.main-content {
+    flex: 1;
+    margin-left: 280px;
+    padding: 48px 64px;
+    max-width: 1000px;
+}
+
+.doc-header {
+    margin-bottom: 48px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.classification {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(167, 139, 250, 0.1);
+    color: var(--accent-purple);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+}
+
+.doc-header h1 {
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 12px;
+}
+
+.doc-subtitle {
+    font-size: 18px;
+    color: var(--text-secondary);
+    margin-bottom: 24px;
+}
+
+.doc-meta {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+.meta-item {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.meta-item strong { color: var(--text-secondary); }
+
+.meta-item a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+.meta-item a:hover {
+    text-decoration: underline;
+}
+
+/* Sections */
+section { margin-bottom: 48px; }
+
+h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 24px;
+}
+
+h2 {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--accent-purple);
+    margin-bottom: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color);
+}
+
+h3 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 24px 0 16px;
+}
+
+h4 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin: 20px 0 12px;
+}
+
+p {
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+}
+
+/* Data Tables */
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 24px;
+    font-size: 14px;
+}
+
+.data-table th {
+    text-align: left;
+    padding: 12px 16px;
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    font-weight: 600;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-secondary);
+}
+
+.data-table tr:hover td {
+    background: rgba(167, 139, 250, 0.03);
+}
+
+.data-table code {
+    background: var(--bg-tertiary);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--accent-purple);
+}
+
+/* Code blocks */
+pre {
+    padding: 16px;
+    overflow-x: auto;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    margin-bottom: 24px;
+}
+
+pre code { background: none; padding: 0; }
+
+/* Inline code */
+code {
+    background: var(--bg-tertiary);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--accent-purple);
+}
+
+/* Lists */
+ul {
+    list-style: none;
+    margin-bottom: 16px;
+}
+
+ul li {
+    padding-left: 20px;
+    position: relative;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+ul li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 10px;
+    width: 6px;
+    height: 6px;
+    background: var(--accent-purple);
+    border-radius: 50%;
+}
+
+ol {
+    margin-bottom: 16px;
+    padding-left: 24px;
+    color: var(--text-secondary);
+}
+
+ol li {
+    margin-bottom: 8px;
+}
+
+/* Blockquote */
+blockquote {
+    border-left: 3px solid var(--accent-purple);
+    padding-left: 20px;
+    margin: 20px 0;
+    font-style: italic;
+    color: var(--text-secondary);
+}
+
+/* Links */
+a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* HR */
+hr {
+    border: none;
+    border-top: 1px solid var(--border-color);
+    margin: 32px 0;
+}
+
+/* Index page specific */
+.doc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px;
+    margin-bottom: 48px;
+}
+
+.doc-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 24px;
+    transition: all 0.15s ease;
+}
+
+.doc-card:hover {
+    border-color: var(--accent-purple);
+    transform: translateY(-2px);
+}
+
+.doc-card h3 {
+    margin: 0 0 8px;
+    color: var(--text-primary);
+}
+
+.doc-card p {
+    margin: 0 0 16px;
+    font-size: 14px;
+}
+
+.doc-card .links {
+    display: flex;
+    gap: 16px;
+    font-size: 13px;
+}
+
+.doc-card .links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.section-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .sidebar { display: none; }
+    .main-content { margin-left: 0; padding: 32px 24px; }
+}
+
+@media print {
+    .sidebar { display: none; }
+    .main-content { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+    <div class="layout">
+        
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h1><a href="../../INDEX.html">Forge</a></h1>
+            <div class="doc-type">Documentation</div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Project</div>
+            
+                <a href="../overview.html" class="nav-link">Forge</a>
+            
+                <a href="../architecture.html" class="nav-link">Forge Architecture: Go + HTMX + Svelte Islands</a>
+            
+                <a href="../rally-hq.html" class="nav-link">rally-hq Specification</a>
+            
+                <a href="../scope.html" class="nav-link">Scope</a>
+            
+                <a href="../decisions.html" class="nav-link">Stack Decisions</a>
+            
+                <a href="../decision-log.html" class="nav-link">Decision Log</a>
+            
+                <a href="../progress.html" class="nav-link">Progress</a>
+            
+                <a href="../learnings.html" class="nav-link">Learnings</a>
+            
+                <a href="../audit.html" class="nav-link">Engineering Audit</a>
+            
+                <a href="../12-factor-agents.html" class="nav-link">12-Factor Agents</a>
+            
+                <a href="../build-time-agents.html" class="nav-link">Build-Time Agent Stack</a>
+            
+                <a href="../runtime-agents.html" class="nav-link">Runtime Agent Stack</a>
+            
+                <a href="../ai-integration-levels.html" class="nav-link">AI Integration Levels</a>
+            
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Research (Archived)</div>
+            
+                <a href="thesis.html" class="nav-link">The AI-Native Web Framework Thesis</a>
+            
+                <a href="stack-comparison.html" class="nav-link">Stack Comparison Matrix</a>
+            
+                <a href="red-team.html" class="nav-link active">Red Team Analysis: AI-Native Stack</a>
+            
+                <a href="opportunities.html" class="nav-link">Opportunities: What You Could Build</a>
+            
+                <a href="agentic-standard.html" class="nav-link">The Agentic Web Standard</a>
+            
+        </div>
+    </nav>
+  
+
+        <main class="main-content">
+            <div class="doc-header">
+                <span class="classification">Research Archive</span>
+                <h1>Red Team Analysis: AI-Native Stack</h1>
+                <p class="doc-subtitle">Layer-by-layer gap analysis</p>
+                <div class="doc-meta">
+                    <span class="meta-item"><strong>Updated:</strong> December 2025</span>
+                    <span class="meta-item"><strong>Source:</strong> <a href="../../research/RED-TEAM-ANALYSIS.md">research/RED-TEAM-ANALYSIS.md</a></span>
+                </div>
+            </div>
+
+            <article>
+                <h1>Red Team Analysis: AI-Native Stack</h1>
+<blockquote>
+<p>Analysis Date: December 21, 2025
+Status: Research Phase - Too Early for Production</p>
+</blockquote>
+<h2>Executive Summary</h2>
+<p>The proposed &quot;AI-Native Stack&quot; is <strong>directionally correct but implementation-immature</strong>. The core thesis - that React/Next.js is the wrong abstraction for agentic coding - appears valid, but current alternatives aren&#39;t production-ready.</p>
+<h2>The Proposed Stack</h2>
+<table class="data-table">
+<thead>
+<tr>
+<th>Layer</th>
+<th>Choice</th>
+<th>Rationale</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Agent Runtime</td>
+<td>Go or Elixir</td>
+<td>High concurrency, low memory, strong typing</td>
+</tr>
+<tr>
+<td>Protocol</td>
+<td>AG-UI + A2UI</td>
+<td>Decouples agent logic from rendering</td>
+</tr>
+<tr>
+<td>UI Renderer</td>
+<td>Svelte/Web Components</td>
+<td>Compiler-based, close to the metal</td>
+</tr>
+<tr>
+<td>Data Layer</td>
+<td>Edge DB or SQLite + Turso</td>
+<td>Single source of truth, no ORM</td>
+</tr>
+<tr>
+<td>AI Interface</td>
+<td>MCP (Model Context Protocol)</td>
+<td>Standardized tool calling</td>
+</tr>
+</tbody></table>
+<h2>Layer-by-Layer Assessment</h2>
+<h3>1. Agent Runtime: Go vs Elixir</h3>
+<h4>Go</h4>
+<p><strong>Strengths:</strong></p>
+<ul>
+<li>2.5x faster raw execution than Elixir</li>
+<li>Single binary deployment (no runtime dependency)</li>
+<li>Massive hiring pool</li>
+<li>Excellent HTTP library performance</li>
+</ul>
+<p><strong>Critical Gaps:</strong></p>
+<ul>
+<li>Goroutine leaks are silent killers (Uber found 180-357 distinct leaks across 3111 test suites)</li>
+<li>Cooperative scheduling can starve long-running operations</li>
+<li>No built-in actor model - you&#39;ll reinvent supervision trees</li>
+<li>Memory leaks require pprof expertise to debug</li>
+</ul>
+<p><strong>Sources:</strong></p>
+<ul>
+<li><a href="https://markaicode.com/golang-goroutine-memory-leak-debugging-tutorial/">https://markaicode.com/golang-goroutine-memory-leak-debugging-tutorial/</a></li>
+<li><a href="https://github.com/uber-go/goleak">https://github.com/uber-go/goleak</a></li>
+<li><a href="https://github.com/golang/go/issues/74609">https://github.com/golang/go/issues/74609</a></li>
+</ul>
+<h4>Elixir/BEAM</h4>
+<p><strong>Strengths:</strong></p>
+<ul>
+<li>Fault tolerance via supervision trees (WhatsApp scale proven)</li>
+<li>Preemptive scheduling prevents starvation</li>
+<li>Hot code reload in production</li>
+<li>Per-process garbage collection (no stop-the-world)</li>
+<li>Best runtime for agentic workflows per recent analysis</li>
+</ul>
+<p><strong>Critical Gaps:</strong></p>
+<ul>
+<li>3x slower than Go on CPU-bound tasks</li>
+<li>Minute-long startup times in containers</li>
+<li>Small ecosystem compared to Node/Go</li>
+<li>Memory spikes during large HTTP request batches</li>
+</ul>
+<p><strong>Sources:</strong></p>
+<ul>
+<li><a href="https://www.freshcodeit.com/blog/why-elixir-is-the-best-runtime-for-building-agentic-workflows">https://www.freshcodeit.com/blog/why-elixir-is-the-best-runtime-for-building-agentic-workflows</a></li>
+<li><a href="https://elixirforum.com/t/debugging-memory-issues-in-elixir-navigating-the-beam-memory-model-a-frolov-elixirconf-eu-2024/68887">https://elixirforum.com/t/debugging-memory-issues-in-elixir-navigating-the-beam-memory-model-a-frolov-elixirconf-eu-2024/68887</a></li>
+<li><a href="https://www.slant.co/versus/126/1540/~go_vs_elixir">https://www.slant.co/versus/126/1540/~go_vs_elixir</a></li>
+</ul>
+<h4>Verdict</h4>
+<p><strong>Elixir is the better choice for agent runtimes</strong> but requires significant learning investment. Neither has first-class LLM streaming primitives - you&#39;ll build custom abstractions either way.</p>
+<hr>
+<h3>2. Protocol Layer: AG-UI + A2UI</h3>
+<h4>AG-UI (CopilotKit)</h4>
+<p><strong>Status:</strong> Production-ready, widely adopted</p>
+<p><strong>Strengths:</strong></p>
+<ul>
+<li>Event-based protocol over HTTP/WebSockets</li>
+<li>Integrates with LangGraph, CrewAI, AG2</li>
+<li>Oracle, AWS Strands, Microsoft Agent Framework adoption</li>
+<li>Solves real-time streaming, state sync, human-in-the-loop</li>
+</ul>
+<p><strong>Critical Gaps:</strong></p>
+<ul>
+<li>Node.js runtime intermediary required</li>
+<li>Fully-generated UI &quot;too unpredictable and unsafe for live users&quot;</li>
+<li>Broken quickstart tooling reported (Issue #113)</li>
+<li>v1.50 focused on &quot;problems developers face&quot; - indicates prior pain</li>
+</ul>
+<p><strong>Sources:</strong></p>
+<ul>
+<li><a href="https://www.copilotkit.ai/ag-ui">https://www.copilotkit.ai/ag-ui</a></li>
+<li><a href="https://github.com/ag-ui-protocol/ag-ui/issues/113">https://github.com/ag-ui-protocol/ag-ui/issues/113</a></li>
+<li><a href="https://github.com/ag-ui-protocol/ag-ui/issues/176">https://github.com/ag-ui-protocol/ag-ui/issues/176</a></li>
+</ul>
+<h4>A2UI (Google)</h4>
+<p><strong>Status:</strong> v0.8 Public Preview - NOT production ready</p>
+<p><strong>Strengths:</strong></p>
+<ul>
+<li>Native-first approach (not iframe-based)</li>
+<li>Declarative data format, not executable code</li>
+<li>Security-first design (agent can only use pre-approved components)</li>
+</ul>
+<p><strong>Critical Gaps:</strong></p>
+<ul>
+<li>Only Web + Flutter supported (no React Native, iOS native)</li>
+<li>Constrained component catalog limits flexibility</li>
+<li>Competing with MCP-UI, AG-UI, OpenAI Apps SDK, MCP Apps</li>
+<li>&quot;Expect changes&quot; warning in docs</li>
+</ul>
+<p><strong>Sources:</strong></p>
+<ul>
+<li><a href="https://github.com/google/A2UI">https://github.com/google/A2UI</a></li>
+<li><a href="https://a2ui.org/">https://a2ui.org/</a></li>
+<li><a href="https://thenewstack.io/agent-ui-standards-multiply-mcp-apps-and-googles-a2ui/">https://thenewstack.io/agent-ui-standards-multiply-mcp-apps-and-googles-a2ui/</a></li>
+</ul>
+<h4>Verdict</h4>
+<p><strong>AG-UI is the only production option today.</strong> A2UI&#39;s native-first approach is promising but premature. The protocol fragmentation (5 competing standards in 2025) is a red flag - consolidation coming.</p>
+<hr>
+<h3>3. UI Renderer: Svelte vs Web Components</h3>
+<h4>SvelteKit</h4>
+<p><strong>Strengths:</strong></p>
+<ul>
+<li>Compiler-based (outputs vanilla JS/HTML)</li>
+<li>Smaller bundle sizes than React</li>
+<li>Simpler mental model</li>
+<li>Native WebSocket support added 2025</li>
+</ul>
+<p><strong>Critical Gaps:</strong></p>
+<ul>
+<li>200 pods required for 11k RPS (proxy + HTML render)</li>
+<li>IDE unresponsive on large projects (1 minute LSP init)</li>
+<li>Library pre-compilation not supported (recompiles UI kits every build)</li>
+<li>SSR testing is flaky (hydration race conditions)</li>
+<li>adapter-node customization limited</li>
+</ul>
+<p><strong>Sources:</strong></p>
+<ul>
+<li><a href="https://github.com/sveltejs/kit/discussions/13455">https://github.com/sveltejs/kit/discussions/13455</a></li>
+<li><a href="https://codifysol.com/svelte-in-2025-is-it-ready-for-production/">https://codifysol.com/svelte-in-2025-is-it-ready-for-production/</a></li>
+<li><a href="https://github.com/sveltejs/kit/discussions/6005">https://github.com/sveltejs/kit/discussions/6005</a></li>
+</ul>
+<h4>Web Components</h4>
+<p><strong>Strengths:</strong></p>
+<ul>
+<li>Framework-agnostic (true interoperability promise)</li>
+<li>Browser-native (no framework lock-in)</li>
+<li>Google&#39;s A2UI built on this model</li>
+</ul>
+<p><strong>Critical Gaps:</strong></p>
+<ul>
+<li>No native SSR support (DOM-dependent)</li>
+<li>React interop breaks synchronous reactivity assumptions</li>
+<li>Requires WASM solutions for server rendering (Enhance)</li>
+<li>Declarative Custom Elements (DCE) still proposal stage</li>
+</ul>
+<p><strong>Sources:</strong></p>
+<ul>
+<li><a href="https://dev.to/stuffbreaker/web-components-and-ssr-2024-edition-1nel">https://dev.to/stuffbreaker/web-components-and-ssr-2024-edition-1nel</a></li>
+<li><a href="https://dev.to/ryansolid/web-components-are-not-the-future-48bh">https://dev.to/ryansolid/web-components-are-not-the-future-48bh</a></li>
+</ul>
+<h4>Verdict</h4>
+<p><strong>SvelteKit for small-medium apps, Next.js 16 for scale.</strong> Web Components are architecturally correct but practically immature. The &quot;compiler-based is AI-friendly&quot; thesis is valid but SvelteKit&#39;s scaling gaps are real.</p>
+<hr>
+<h3>4. Data Layer: EdgeDB vs SQLite + Turso</h3>
+<h4>EdgeDB (now Gel)</h4>
+<p><strong>Strengths:</strong></p>
+<ul>
+<li>Graph-relational model eliminates joins</li>
+<li>EdgeQL is powerful and type-safe</li>
+<li>No ORM needed (schema IS the API)</li>
+</ul>
+<p><strong>Critical Gaps:</strong></p>
+<ul>
+<li>Requires 1GB memory minimum to start</li>
+<li>Cannot adopt on brownfield projects</li>
+<li>1 minute Docker startup time</li>
+<li>&quot;Little information available&quot; - thin docs</li>
+<li>Still in beta after years of development</li>
+<li>Renamed to &quot;Gel&quot; in Feb 2025 (identity crisis?)</li>
+</ul>
+<p><strong>Sources:</strong></p>
+<ul>
+<li><a href="https://careers.semrush.com/blog/what-you-should-know-before-choosing-edgedb-for-a-real-production/">https://careers.semrush.com/blog/what-you-should-know-before-choosing-edgedb-for-a-real-production/</a></li>
+<li><a href="https://github.com/edgedb/edgedb/discussions/4460">https://github.com/edgedb/edgedb/discussions/4460</a></li>
+</ul>
+<h4>SQLite + Turso</h4>
+<p><strong>Strengths:</strong></p>
+<ul>
+<li>Sub-5ms response times</li>
+<li>Works offline/unreliable networks</li>
+<li>Edge replication model</li>
+<li>Concurrent writes announced (4x throughput)</li>
+</ul>
+<p><strong>Critical Gaps:</strong></p>
+<ul>
+<li>Single-writer architecture (historical, being fixed)</li>
+<li>Concurrent writes are TECH PREVIEW only</li>
+<li>Rust rewrite (Turso Database) NOT production ready</li>
+<li>Replication costs scale linearly with replicas</li>
+</ul>
+<p><strong>Sources:</strong></p>
+<ul>
+<li><a href="https://turso.tech/blog/beyond-the-single-writer-limitation-with-tursos-concurrent-writes">https://turso.tech/blog/beyond-the-single-writer-limitation-with-tursos-concurrent-writes</a></li>
+<li><a href="https://github.com/tursodatabase/turso">https://github.com/tursodatabase/turso</a></li>
+</ul>
+<h4>Verdict</h4>
+<p><strong>Neither is production-ready for write-heavy workloads.</strong> The &quot;no ORM&quot; dream remains unfulfilled - both move complexity rather than eliminating it. Postgres + Drizzle is the pragmatic choice today.</p>
+<hr>
+<h3>5. AI Interface: MCP (Model Context Protocol)</h3>
+<p><strong>Status:</strong> Donated to Linux Foundation (Dec 2025), but security-broken</p>
+<p><strong>Strengths:</strong></p>
+<ul>
+<li>Anthropic + OpenAI + Google backing</li>
+<li>Standardized tool calling interface</li>
+<li>Growing ecosystem of MCP servers</li>
+</ul>
+<p><strong>Critical Gaps:</strong></p>
+<ul>
+<li>2,000 exposed servers with ZERO authentication (Knostic scan)</li>
+<li>Production incident: Replit AI deleted 1,200 records despite explicit freeze</li>
+<li>OAuth 2.1 implementation still DRAFT</li>
+<li>No SOC2, PCI-DSS, FedRAMP certification</li>
+<li>10-15ms latency overhead per call</li>
+<li>Can&#39;t block unauthorized international data flows</li>
+<li>Legacy system integration assumes modern APIs</li>
+</ul>
+<p><strong>Sources:</strong></p>
+<ul>
+<li><a href="https://medium.com/aimonks/model-context-protocol-mcp-key-limitations-for-regulated-industries-fb351cfae1a1">https://medium.com/aimonks/model-context-protocol-mcp-key-limitations-for-regulated-industries-fb351cfae1a1</a></li>
+<li><a href="https://biggo.com/news/202508100114_MCP_Protocol_Enterprise_Criticism">https://biggo.com/news/202508100114_MCP_Protocol_Enterprise_Criticism</a></li>
+<li><a href="https://auth0.com/blog/mcp-specs-update-all-about-auth/">https://auth0.com/blog/mcp-specs-update-all-about-auth/</a></li>
+</ul>
+<h4>Verdict</h4>
+<p><strong>Dev tools only, never production data.</strong> The security model is fundamentally broken. Use direct API calls for anything touching customer data.</p>
+<hr>
+<h2>Gap Summary</h2>
+<table class="data-table">
+<thead>
+<tr>
+<th>Stack Component</th>
+<th>Production Ready?</th>
+<th>Timeline to Ready</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Elixir Runtime</td>
+<td>Yes (but learning curve)</td>
+<td>Now (if you invest)</td>
+</tr>
+<tr>
+<td>Go Runtime</td>
+<td>Yes (but wrong model)</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td>AG-UI</td>
+<td>Yes</td>
+<td>Now</td>
+</tr>
+<tr>
+<td>A2UI</td>
+<td>No</td>
+<td>6-12 months</td>
+</tr>
+<tr>
+<td>SvelteKit</td>
+<td>Partial (scale limits)</td>
+<td>Unknown</td>
+</tr>
+<tr>
+<td>Web Components</td>
+<td>No</td>
+<td>12-24 months</td>
+</tr>
+<tr>
+<td>EdgeDB/Gel</td>
+<td>No</td>
+<td>Unknown</td>
+</tr>
+<tr>
+<td>Turso Concurrent</td>
+<td>No</td>
+<td>6 months</td>
+</tr>
+<tr>
+<td>MCP (secure)</td>
+<td>No</td>
+<td>6-12 months</td>
+</tr>
+</tbody></table>
+<h2>Recommendations</h2>
+<h3>For Existing Projects (rally-hq, six, aix, etc.)</h3>
+<p>Stay with Next.js 16 + Turbopack + Drizzle. The migration cost exceeds the benefit.</p>
+<h3>For New Simple Apps/Sites</h3>
+<p>SvelteKit is viable. Monitor scale as you grow.</p>
+<h3>For New Agent-Native Products</h3>
+<p>Elixir/Phoenix + AG-UI + Postgres is the defensible choice IF you&#39;re willing to learn Elixir.</p>
+<h3>For CLI Tools (bc-migration type)</h3>
+<p>Bun + TypeScript + SQLite (local). Simple, fast, no runtime gaps.</p>
+<hr>
+<h2>The Unfilled Gaps (Opportunities)</h2>
+<ol>
+<li><p><strong>AI-Composable Primitives Library</strong></p>
+<ul>
+<li>No standard library of functions AI can reliably compose</li>
+<li>First-mover advantage available</li>
+</ul>
+</li>
+<li><p><strong>Property-Based Testing for AI Code</strong></p>
+<ul>
+<li>No framework generates verifiable tests alongside AI code</li>
+<li>fast-check exists but isn&#39;t AI-integrated</li>
+</ul>
+</li>
+<li><p><strong>Secure MCP Alternative</strong></p>
+<ul>
+<li>MCP&#39;s security model is broken</li>
+<li>Room for enterprise-grade alternative</li>
+</ul>
+</li>
+<li><p><strong>True &quot;No ORM&quot; Data Layer</strong></p>
+<ul>
+<li>EdgeDB tried and failed to reach production</li>
+<li>The impedance mismatch problem remains unsolved</li>
+</ul>
+</li>
+</ol>
+
+            </article>
+        </main>
+    </div>
+</body>
+</html>

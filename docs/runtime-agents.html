@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Runtime Agent Stack | Forge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg-primary: #0d0a14;
+    --bg-secondary: #1a1625;
+    --bg-tertiary: #252033;
+    --text-primary: #f9fafb;
+    --text-secondary: #9ca3af;
+    --text-muted: #6b7280;
+    --accent-purple: #a78bfa;
+    --accent-orange: #f97316;
+    --accent-green: #34d399;
+    --accent-cyan: #00D4D7;
+    --accent-blue: #60a5fa;
+    --accent-red: #f87171;
+    --accent-yellow: #fbbf24;
+    --border-color: #2d2640;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.6;
+}
+
+.layout { display: flex; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar {
+    width: 280px;
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border-color);
+    position: fixed;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 24px 0;
+}
+
+.sidebar-header {
+    padding: 0 24px 24px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.sidebar-header h1 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--accent-purple);
+    margin-bottom: 4px;
+}
+
+.sidebar-header a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+.sidebar-header a:hover {
+    text-decoration: underline;
+}
+
+.sidebar-header .doc-type {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-section {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.nav-section:last-child { border-bottom: none; }
+
+.nav-section-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 0 24px 8px;
+}
+
+.nav-link {
+    display: block;
+    padding: 8px 24px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s ease;
+}
+
+.nav-link:hover {
+    color: var(--text-primary);
+    background: rgba(167, 139, 250, 0.05);
+}
+
+.nav-link.active {
+    color: var(--accent-purple);
+    background: rgba(167, 139, 250, 0.1);
+    border-right: 2px solid var(--accent-purple);
+}
+
+/* Main Content */
+.main-content {
+    flex: 1;
+    margin-left: 280px;
+    padding: 48px 64px;
+    max-width: 1000px;
+}
+
+.doc-header {
+    margin-bottom: 48px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.classification {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(167, 139, 250, 0.1);
+    color: var(--accent-purple);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+}
+
+.doc-header h1 {
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 12px;
+}
+
+.doc-subtitle {
+    font-size: 18px;
+    color: var(--text-secondary);
+    margin-bottom: 24px;
+}
+
+.doc-meta {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+.meta-item {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.meta-item strong { color: var(--text-secondary); }
+
+.meta-item a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+.meta-item a:hover {
+    text-decoration: underline;
+}
+
+/* Sections */
+section { margin-bottom: 48px; }
+
+h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 24px;
+}
+
+h2 {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--accent-purple);
+    margin-bottom: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color);
+}
+
+h3 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 24px 0 16px;
+}
+
+h4 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin: 20px 0 12px;
+}
+
+p {
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+}
+
+/* Data Tables */
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 24px;
+    font-size: 14px;
+}
+
+.data-table th {
+    text-align: left;
+    padding: 12px 16px;
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    font-weight: 600;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-secondary);
+}
+
+.data-table tr:hover td {
+    background: rgba(167, 139, 250, 0.03);
+}
+
+.data-table code {
+    background: var(--bg-tertiary);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--accent-purple);
+}
+
+/* Code blocks */
+pre {
+    padding: 16px;
+    overflow-x: auto;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    margin-bottom: 24px;
+}
+
+pre code { background: none; padding: 0; }
+
+/* Inline code */
+code {
+    background: var(--bg-tertiary);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--accent-purple);
+}
+
+/* Lists */
+ul {
+    list-style: none;
+    margin-bottom: 16px;
+}
+
+ul li {
+    padding-left: 20px;
+    position: relative;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+ul li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 10px;
+    width: 6px;
+    height: 6px;
+    background: var(--accent-purple);
+    border-radius: 50%;
+}
+
+ol {
+    margin-bottom: 16px;
+    padding-left: 24px;
+    color: var(--text-secondary);
+}
+
+ol li {
+    margin-bottom: 8px;
+}
+
+/* Blockquote */
+blockquote {
+    border-left: 3px solid var(--accent-purple);
+    padding-left: 20px;
+    margin: 20px 0;
+    font-style: italic;
+    color: var(--text-secondary);
+}
+
+/* Links */
+a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* HR */
+hr {
+    border: none;
+    border-top: 1px solid var(--border-color);
+    margin: 32px 0;
+}
+
+/* Index page specific */
+.doc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px;
+    margin-bottom: 48px;
+}
+
+.doc-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 24px;
+    transition: all 0.15s ease;
+}
+
+.doc-card:hover {
+    border-color: var(--accent-purple);
+    transform: translateY(-2px);
+}
+
+.doc-card h3 {
+    margin: 0 0 8px;
+    color: var(--text-primary);
+}
+
+.doc-card p {
+    margin: 0 0 16px;
+    font-size: 14px;
+}
+
+.doc-card .links {
+    display: flex;
+    gap: 16px;
+    font-size: 13px;
+}
+
+.doc-card .links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.section-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .sidebar { display: none; }
+    .main-content { margin-left: 0; padding: 32px 24px; }
+}
+
+@media print {
+    .sidebar { display: none; }
+    .main-content { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+    <div class="layout">
+        
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h1><a href="../INDEX.html">Forge</a></h1>
+            <div class="doc-type">Documentation</div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Project</div>
+            
+                <a href="overview.html" class="nav-link">Forge</a>
+            
+                <a href="architecture.html" class="nav-link">Forge Architecture: Go + HTMX + Svelte Islands</a>
+            
+                <a href="rally-hq.html" class="nav-link">rally-hq Specification</a>
+            
+                <a href="scope.html" class="nav-link">Scope</a>
+            
+                <a href="decisions.html" class="nav-link">Stack Decisions</a>
+            
+                <a href="decision-log.html" class="nav-link">Decision Log</a>
+            
+                <a href="progress.html" class="nav-link">Progress</a>
+            
+                <a href="learnings.html" class="nav-link">Learnings</a>
+            
+                <a href="audit.html" class="nav-link">Engineering Audit</a>
+            
+                <a href="12-factor-agents.html" class="nav-link">12-Factor Agents</a>
+            
+                <a href="build-time-agents.html" class="nav-link">Build-Time Agent Stack</a>
+            
+                <a href="runtime-agents.html" class="nav-link active">Runtime Agent Stack</a>
+            
+                <a href="ai-integration-levels.html" class="nav-link">AI Integration Levels</a>
+            
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Research (Archived)</div>
+            
+                <a href="research/thesis.html" class="nav-link">The AI-Native Web Framework Thesis</a>
+            
+                <a href="research/stack-comparison.html" class="nav-link">Stack Comparison Matrix</a>
+            
+                <a href="research/red-team.html" class="nav-link">Red Team Analysis: AI-Native Stack</a>
+            
+                <a href="research/opportunities.html" class="nav-link">Opportunities: What You Could Build</a>
+            
+                <a href="research/agentic-standard.html" class="nav-link">The Agentic Web Standard</a>
+            
+        </div>
+    </nav>
+  
+
+        <main class="main-content">
+            <div class="doc-header">
+                <span class="classification">Project Doc</span>
+                <h1>Runtime Agent Stack</h1>
+                <p class="doc-subtitle">Patterns for AI features in running apps</p>
+                <div class="doc-meta">
+                    <span class="meta-item"><strong>Updated:</strong> December 2025</span>
+                    <span class="meta-item"><strong>Source:</strong> <a href="../RUNTIME-AGENTS.md">RUNTIME-AGENTS.md</a></span>
+                </div>
+            </div>
+
+            <article>
+                <h1>Runtime Agent Stack</h1>
+<blockquote>
+<p><strong>Status:</strong> Draft
+<strong>Purpose:</strong> Patterns for AI features in running applications (agents that participate at runtime)</p>
+</blockquote>
+<hr>
+<h2>The Problem</h2>
+<p>When your app calls LLMs at runtime, you need:</p>
+<ol>
+<li><strong>API Layer</strong> — How to call LLM services (streaming, retry, timeout)</li>
+<li><strong>Security</strong> — API keys, rate limiting, input validation, prompt injection defense</li>
+<li><strong>Validation</strong> — Ensuring AI output is safe to render</li>
+<li><strong>Observability</strong> — Tracing, metrics, cost tracking</li>
+<li><strong>Fallbacks</strong> — What happens when AI fails</li>
+</ol>
+<p>Without these, you get insecure, unreliable, expensive AI features.</p>
+<hr>
+<h2>Reference Implementations</h2>
+<table class="data-table">
+<thead>
+<tr>
+<th>Project</th>
+<th>Pattern</th>
+<th>What It Solves</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Ask Dad</strong></td>
+<td>RAG + rate limiting</td>
+<td>Knowledge-grounded Q&amp;A with abuse prevention</td>
+</tr>
+<tr>
+<td><strong>Commerce Prompt Analyzer</strong></td>
+<td>Multi-model council</td>
+<td>Parallel LLM queries with cost guards</td>
+</tr>
+<tr>
+<td><strong>SIX</strong></td>
+<td>Streaming + validation</td>
+<td>Real-time AI-generated layouts with Zod validation</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Pattern 1: AI Service Layer</h2>
+<p><strong>Source:</strong> All projects separate AI logic from handlers</p>
+<pre><code>internal/
+├── handler/           # HTTP handlers (thin)
+│   └── chat.go
+├── service/           # Business logic
+│   └── chat.go
+└── ai/                # AI-specific code
+    ├── client.go      # LLM API wrapper
+    ├── prompts.go     # System prompts
+    └── validation.go  # Output validation
+</code></pre>
+<p><strong>Forge Opinion:</strong></p>
+<p>AI code lives in <code>internal/ai/</code>, not scattered in handlers:</p>
+<pre><code class="language-go">// internal/ai/client.go
+type Client struct {
+    anthropic *anthropic.Client
+    model     string
+    maxTokens int
+}
+
+func (c *Client) Complete(ctx context.Context, prompt string) (string, error) {
+    // Timeout, retry, error handling
+}
+
+func (c *Client) Stream(ctx context.Context, prompt string) (&lt;-chan string, error) {
+    // Streaming with SSE compatibility
+}
+</code></pre>
+<hr>
+<h2>Pattern 2: Streaming Responses</h2>
+<p><strong>Source:</strong> SIX (<code>six/src/app/api/v4/stream/route.ts</code>)</p>
+<p>Stream AI responses via SSE for real-time UX:</p>
+<pre><code class="language-go">// internal/handler/chat.go
+func (h *Handler) StreamChat(w http.ResponseWriter, r *http.Request) {
+    // Set SSE headers
+    w.Header().Set(&quot;Content-Type&quot;, &quot;text/event-stream&quot;)
+    w.Header().Set(&quot;Cache-Control&quot;, &quot;no-cache&quot;)
+    w.Header().Set(&quot;Connection&quot;, &quot;keep-alive&quot;)
+
+    flusher, ok := w.(http.Flusher)
+    if !ok {
+        http.Error(w, &quot;Streaming not supported&quot;, http.StatusInternalServerError)
+        return
+    }
+
+    stream, err := h.ai.Stream(r.Context(), prompt)
+    if err != nil {
+        // Handle error
+        return
+    }
+
+    for chunk := range stream {
+        fmt.Fprintf(w, &quot;data: %s\n\n&quot;, chunk)
+        flusher.Flush()
+    }
+}
+</code></pre>
+<p><strong>HTMX Integration:</strong></p>
+<pre><code class="language-html">&lt;div hx-ext=&quot;sse&quot;
+     sse-connect=&quot;/api/chat/stream?q=...&quot;
+     sse-swap=&quot;message&quot;
+     hx-swap=&quot;beforeend&quot;&gt;
+&lt;/div&gt;
+</code></pre>
+<hr>
+<h2>Pattern 3: Rate Limiting</h2>
+<p><strong>Source:</strong> Ask Dad (in-memory), SIX (Redis)</p>
+<p><strong>In-Memory (Simple, single instance):</strong></p>
+<pre><code class="language-go">// internal/middleware/ratelimit.go
+type RateLimiter struct {
+    mu      sync.RWMutex
+    buckets map[string]*bucket
+}
+
+type bucket struct {
+    tokens    int
+    lastReset time.Time
+}
+
+func (rl *RateLimiter) Allow(ip string, limit int, window time.Duration) bool {
+    rl.mu.Lock()
+    defer rl.mu.Unlock()
+
+    b, exists := rl.buckets[ip]
+    if !exists || time.Since(b.lastReset) &gt; window {
+        rl.buckets[ip] = &amp;bucket{tokens: limit - 1, lastReset: time.Now()}
+        return true
+    }
+
+    if b.tokens &lt;= 0 {
+        return false
+    }
+
+    b.tokens--
+    return true
+}
+</code></pre>
+<p><strong>Redis (Distributed, multi-instance):</strong></p>
+<pre><code class="language-go">// internal/middleware/ratelimit_redis.go
+func (rl *RedisRateLimiter) Allow(ctx context.Context, key string, limit int, window time.Duration) (bool, error) {
+    // Sliding window using Redis sorted sets
+    now := time.Now().UnixMilli()
+    windowStart := now - window.Milliseconds()
+
+    pipe := rl.redis.Pipeline()
+    pipe.ZRemRangeByScore(ctx, key, &quot;0&quot;, strconv.FormatInt(windowStart, 10))
+    pipe.ZCard(ctx, key)
+    pipe.ZAdd(ctx, key, redis.Z{Score: float64(now), Member: now})
+    pipe.Expire(ctx, key, window)
+
+    results, err := pipe.Exec(ctx)
+    // Check count against limit
+}
+</code></pre>
+<p><strong>Forge Opinion:</strong></p>
+<table class="data-table">
+<thead>
+<tr>
+<th>Deployment</th>
+<th>Rate Limiter</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Single instance</td>
+<td>In-memory with cleanup goroutine</td>
+</tr>
+<tr>
+<td>Multi-instance</td>
+<td>Redis sliding window</td>
+</tr>
+<tr>
+<td>Fly.io</td>
+<td>Redis (Upstash) or in-memory per region</td>
+</tr>
+</tbody></table>
+<p>Limits per endpoint:</p>
+<table class="data-table">
+<thead>
+<tr>
+<th>Endpoint</th>
+<th>Limit</th>
+<th>Rationale</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Chat/completion</td>
+<td>10/min</td>
+<td>Prevent abuse</td>
+</tr>
+<tr>
+<td>Streaming</td>
+<td>5/min</td>
+<td>Higher cost</td>
+</tr>
+<tr>
+<td>Image generation</td>
+<td>2/min</td>
+<td>Highest cost</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Pattern 4: Prompt Injection Defense</h2>
+<p><strong>Source:</strong> Ask Dad (<code>ask-dad/src/lib/security.ts</code>)</p>
+<p>Detect and block common prompt injection patterns:</p>
+<pre><code class="language-go">// internal/ai/security.go
+var injectionPatterns = []string{
+    `(?i)ignore\s+(all\s+)?previous`,
+    `(?i)disregard\s+(all\s+)?instructions`,
+    `(?i)forget\s+(everything|all)`,
+    `(?i)you\s+are\s+now`,
+    `(?i)pretend\s+(to\s+be|you(&#39;re|\s+are))`,
+    `(?i)act\s+as\s+(if|a)`,
+    `(?i)jailbreak`,
+    `(?i)DAN\s+mode`,
+    `(?i)\bsystem\s*:\s*`,
+    `(?i)\bassistant\s*:\s*`,
+    `(?i)override\s+(safety|instructions)`,
+}
+
+func DetectInjection(input string) (bool, string) {
+    for _, pattern := range injectionPatterns {
+        re := regexp.MustCompile(pattern)
+        if re.MatchString(input) {
+            return true, pattern
+        }
+    }
+    return false, &quot;&quot;
+}
+
+func SanitizeInput(input string) string {
+    // Remove null bytes, control characters
+    input = strings.Map(func(r rune) rune {
+        if r == 0 || unicode.IsControl(r) {
+            return -1
+        }
+        return r
+    }, input)
+
+    // Trim and limit length
+    input = strings.TrimSpace(input)
+    if len(input) &gt; 12000 {
+        input = input[:12000]
+    }
+
+    return input
+}
+</code></pre>
+<p><strong>Forge Opinion:</strong></p>
+<ol>
+<li><strong>Always sanitize</strong> user input before including in prompts</li>
+<li><strong>Log but don&#39;t block</strong> suspicious patterns (reduces false positives)</li>
+<li><strong>Hard block</strong> obvious attacks (jailbreak, DAN mode)</li>
+<li><strong>Limit length</strong> to prevent context stuffing</li>
+</ol>
+<hr>
+<h2>Pattern 5: Output Validation</h2>
+<p><strong>Source:</strong> SIX (<code>six/src/lib/a2ui/widget-specs.ts</code>)</p>
+<p>Validate AI output before rendering:</p>
+<pre><code class="language-go">// internal/ai/validation.go
+type LayoutResponse struct {
+    Components []Component `json:&quot;components&quot; validate:&quot;required,dive&quot;`
+}
+
+type Component struct {
+    Type      string         `json:&quot;type&quot; validate:&quot;required,oneof=product-card product-grid hero-banner&quot;`
+    ProductID string         `json:&quot;productId,omitempty&quot; validate:&quot;omitempty,uuid&quot;`
+    Title     string         `json:&quot;title,omitempty&quot; validate:&quot;omitempty,max=200&quot;`
+    Props     map[string]any `json:&quot;props,omitempty&quot;`
+}
+
+func ValidateLayout(data []byte) (*LayoutResponse, error) {
+    var layout LayoutResponse
+    if err := json.Unmarshal(data, &amp;layout); err != nil {
+        return nil, fmt.Errorf(&quot;invalid JSON: %w&quot;, err)
+    }
+
+    validate := validator.New()
+    if err := validate.Struct(layout); err != nil {
+        return nil, fmt.Errorf(&quot;validation failed: %w&quot;, err)
+    }
+
+    // Additional business rules
+    for _, c := range layout.Components {
+        if !isRegisteredComponent(c.Type) {
+            return nil, fmt.Errorf(&quot;unknown component type: %s&quot;, c.Type)
+        }
+    }
+
+    return &amp;layout, nil
+}
+</code></pre>
+<p><strong>Forge Opinion:</strong></p>
+<ol>
+<li><strong>Schema validation</strong> for structured output (go-playground/validator)</li>
+<li><strong>Component whitelist</strong> — reject unknown component types</li>
+<li><strong>ID validation</strong> — verify referenced IDs exist in database</li>
+<li><strong>Size limits</strong> — cap arrays, string lengths</li>
+</ol>
+<hr>
+<h2>Pattern 6: Cost Management</h2>
+<p><strong>Source:</strong> Commerce Prompt Analyzer (<code>commerce-prompt-analyzer/src/services/openRouterService.ts</code>)</p>
+<p>Track and limit AI spending:</p>
+<pre><code class="language-go">// internal/ai/cost.go
+type CostTracker struct {
+    mu           sync.RWMutex
+    sessionCosts map[string]float64
+}
+
+var modelCosts = map[string]struct{ input, output float64 }{
+    &quot;claude-3-5-sonnet&quot;: {0.003, 0.015},   // per 1K tokens
+    &quot;gpt-4o&quot;:            {0.005, 0.015},
+    &quot;claude-3-haiku&quot;:    {0.00025, 0.00125},
+}
+
+func (ct *CostTracker) EstimateCost(model string, inputTokens, outputTokens int) float64 {
+    costs, ok := modelCosts[model]
+    if !ok {
+        return 0
+    }
+    return (float64(inputTokens)/1000)*costs.input +
+           (float64(outputTokens)/1000)*costs.output
+}
+
+func (ct *CostTracker) CheckBudget(sessionID string, estimated float64) error {
+    ct.mu.RLock()
+    current := ct.sessionCosts[sessionID]
+    ct.mu.RUnlock()
+
+    if current+estimated &gt; 10.0 { // $10 session limit
+        return ErrBudgetExceeded
+    }
+    return nil
+}
+
+func (ct *CostTracker) RecordCost(sessionID string, cost float64) {
+    ct.mu.Lock()
+    ct.sessionCosts[sessionID] += cost
+    ct.mu.Unlock()
+}
+</code></pre>
+<p><strong>Forge Opinion:</strong></p>
+<table class="data-table">
+<thead>
+<tr>
+<th>Limit Type</th>
+<th>Threshold</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Per-request</td>
+<td>$0.10</td>
+<td>Reject</td>
+</tr>
+<tr>
+<td>Per-session</td>
+<td>$5.00</td>
+<td>Warn</td>
+</tr>
+<tr>
+<td>Per-session</td>
+<td>$10.00</td>
+<td>Hard block</td>
+</tr>
+<tr>
+<td>Per-minute</td>
+<td>$0.50</td>
+<td>Rate limit</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Pattern 7: Fallback Strategies</h2>
+<p><strong>Source:</strong> Ask Dad, SIX (graceful degradation)</p>
+<pre><code class="language-go">// internal/ai/fallback.go
+func (c *Client) CompleteWithFallback(ctx context.Context, prompt string) (string, error) {
+    // Try primary model
+    result, err := c.complete(ctx, c.primaryModel, prompt)
+    if err == nil {
+        return result, nil
+    }
+
+    log.Warn().Err(err).Msg(&quot;primary model failed, trying fallback&quot;)
+
+    // Try fallback model (cheaper, faster)
+    result, err = c.complete(ctx, c.fallbackModel, prompt)
+    if err == nil {
+        return result, nil
+    }
+
+    log.Error().Err(err).Msg(&quot;fallback model failed&quot;)
+
+    // Return cached/default response
+    return c.getCachedResponse(prompt)
+}
+</code></pre>
+<p><strong>For UI features:</strong></p>
+<pre><code class="language-go">func (h *Handler) GetRecommendations(w http.ResponseWriter, r *http.Request) {
+    recs, err := h.ai.GetRecommendations(r.Context(), userID)
+    if err != nil {
+        log.Warn().Err(err).Msg(&quot;AI recommendations failed&quot;)
+        // Fall back to non-AI recommendations
+        recs = h.service.GetPopularItems(r.Context())
+    }
+
+    h.render(w, &quot;recommendations&quot;, recs)
+}
+</code></pre>
+<p><strong>Forge Opinion:</strong></p>
+<table class="data-table">
+<thead>
+<tr>
+<th>Failure</th>
+<th>Fallback</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Primary model timeout</td>
+<td>Try faster/cheaper model</td>
+</tr>
+<tr>
+<td>All models fail</td>
+<td>Return cached response</td>
+</tr>
+<tr>
+<td>AI feature fails</td>
+<td>Degrade to non-AI version</td>
+</tr>
+<tr>
+<td>Validation fails</td>
+<td>Reject and retry once</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Pattern 8: Observability</h2>
+<p><strong>Source:</strong> SIX (<code>six/src/app/api/v4/stream/route.ts</code>)</p>
+<p>Track AI performance and costs:</p>
+<pre><code class="language-go">// internal/ai/metrics.go
+type Metrics struct {
+    RequestCount    prometheus.Counter
+    RequestDuration prometheus.Histogram
+    TokensUsed      prometheus.Counter
+    CostTotal       prometheus.Counter
+    ErrorCount      prometheus.Counter
+}
+
+func (c *Client) Complete(ctx context.Context, prompt string) (string, error) {
+    start := time.Now()
+
+    result, err := c.doComplete(ctx, prompt)
+
+    duration := time.Since(start)
+    c.metrics.RequestDuration.Observe(duration.Seconds())
+    c.metrics.RequestCount.Inc()
+
+    if err != nil {
+        c.metrics.ErrorCount.Inc()
+        return &quot;&quot;, err
+    }
+
+    c.metrics.TokensUsed.Add(float64(result.Usage.TotalTokens))
+    c.metrics.CostTotal.Add(result.Cost)
+
+    return result.Text, nil
+}
+</code></pre>
+<p><strong>Structured Logging:</strong></p>
+<pre><code class="language-go">log.Info().
+    Str(&quot;model&quot;, model).
+    Int(&quot;input_tokens&quot;, usage.InputTokens).
+    Int(&quot;output_tokens&quot;, usage.OutputTokens).
+    Float64(&quot;cost_usd&quot;, cost).
+    Dur(&quot;latency&quot;, duration).
+    Str(&quot;session_id&quot;, sessionID).
+    Msg(&quot;AI completion&quot;)
+</code></pre>
+<p><strong>Forge Opinion:</strong></p>
+<p>Log every AI call with:</p>
+<ul>
+<li>Model used</li>
+<li>Token counts (input/output)</li>
+<li>Cost (calculated)</li>
+<li>Latency</li>
+<li>Session/user ID (for debugging)</li>
+<li>Error (if any)</li>
+</ul>
+<hr>
+<h2>Pattern 9: Multi-Provider Abstraction</h2>
+<p><strong>Source:</strong> Commerce Prompt Analyzer, SIX</p>
+<p>Don&#39;t lock into one provider:</p>
+<pre><code class="language-go">// internal/ai/provider.go
+type Provider interface {
+    Complete(ctx context.Context, prompt string, opts Options) (*Response, error)
+    Stream(ctx context.Context, prompt string, opts Options) (&lt;-chan Chunk, error)
+    Name() string
+}
+
+type Options struct {
+    MaxTokens   int
+    Temperature float64
+    Model       string
+}
+
+type Response struct {
+    Text   string
+    Usage  Usage
+    Model  string
+    Cost   float64
+}
+
+// Implementations
+type AnthropicProvider struct { ... }
+type OpenAIProvider struct { ... }
+type GoogleProvider struct { ... }
+
+// Router
+type Router struct {
+    providers map[string]Provider
+    primary   string
+    fallback  string
+}
+
+func (r *Router) Complete(ctx context.Context, prompt string, opts Options) (*Response, error) {
+    provider := r.providers[r.primary]
+    resp, err := provider.Complete(ctx, prompt, opts)
+    if err != nil &amp;&amp; r.fallback != &quot;&quot; {
+        provider = r.providers[r.fallback]
+        return provider.Complete(ctx, prompt, opts)
+    }
+    return resp, err
+}
+</code></pre>
+<p><strong>Forge Opinion:</strong></p>
+<ul>
+<li>Abstract providers behind interface</li>
+<li>Configure primary + fallback in environment</li>
+<li>Don&#39;t hardcode model names in business logic</li>
+<li>Log which provider was used</li>
+</ul>
+<hr>
+<h2>API Key Management</h2>
+<p><strong>Forge Opinion:</strong></p>
+<pre><code class="language-go">// Environment variables (never in code)
+ANTHROPIC_API_KEY=sk-ant-...
+OPENAI_API_KEY=sk-...
+GOOGLE_AI_KEY=...
+
+// internal/ai/config.go
+type Config struct {
+    AnthropicKey string `env:&quot;ANTHROPIC_API_KEY,required&quot;`
+    OpenAIKey    string `env:&quot;OPENAI_API_KEY&quot;`
+    GoogleKey    string `env:&quot;GOOGLE_AI_KEY&quot;`
+    PrimaryModel string `env:&quot;AI_PRIMARY_MODEL&quot; envDefault:&quot;claude-3-5-sonnet&quot;`
+    FallbackModel string `env:&quot;AI_FALLBACK_MODEL&quot; envDefault:&quot;claude-3-haiku&quot;`
+}
+</code></pre>
+<ul>
+<li>Keys in environment variables only</li>
+<li>Use <code>required</code> for primary provider</li>
+<li>Support multiple providers for redundancy</li>
+<li>Never log API keys</li>
+</ul>
+<hr>
+<h2>When to Use Each Pattern</h2>
+<table class="data-table">
+<thead>
+<tr>
+<th>Feature Type</th>
+<th>Patterns Needed</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Simple Q&amp;A</td>
+<td>Service layer, rate limiting, fallback</td>
+</tr>
+<tr>
+<td>Streaming chat</td>
+<td>+ SSE streaming, cost tracking</td>
+</tr>
+<tr>
+<td>AI-generated content</td>
+<td>+ Output validation, component whitelist</td>
+</tr>
+<tr>
+<td>RAG/knowledge base</td>
+<td>+ Vector search, context injection</td>
+</tr>
+<tr>
+<td>Multi-model comparison</td>
+<td>+ Provider abstraction, parallel execution</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Anti-Patterns to Avoid</h2>
+<table class="data-table">
+<thead>
+<tr>
+<th>Anti-Pattern</th>
+<th>Why It&#39;s Bad</th>
+<th>Better Approach</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AI calls in handlers</td>
+<td>Hard to test, no reuse</td>
+<td>Service layer</td>
+</tr>
+<tr>
+<td>No rate limiting</td>
+<td>Easy to abuse/bankrupt</td>
+<td>Per-IP + per-session limits</td>
+</tr>
+<tr>
+<td>Trust AI output</td>
+<td>Hallucinations, injection</td>
+<td>Validate before render</td>
+</tr>
+<tr>
+<td>Single provider</td>
+<td>Outages kill your app</td>
+<td>Provider abstraction + fallback</td>
+</tr>
+<tr>
+<td>No cost tracking</td>
+<td>Surprise bills</td>
+<td>Budget limits + alerts</td>
+</tr>
+<tr>
+<td>Blocking streams</td>
+<td>Poor UX</td>
+<td>SSE streaming</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>AI Tooling Decisions</h2>
+<h3>The Landscape</h3>
+<p>The LLM tooling ecosystem includes:</p>
+<table class="data-table">
+<thead>
+<tr>
+<th>Category</th>
+<th>Tools</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Orchestration</strong></td>
+<td>LangChain, LangGraph, CrewAI</td>
+<td>Chain/agent composition</td>
+</tr>
+<tr>
+<td><strong>Go Frameworks</strong></td>
+<td>Eino, LangChainGo, Genkit, tRPC-Agent-Go</td>
+<td>Go-native orchestration</td>
+</tr>
+<tr>
+<td><strong>Observability</strong></td>
+<td>LangSmith, Langfuse, Arize Phoenix</td>
+<td>Tracing, debugging, cost tracking</td>
+</tr>
+<tr>
+<td><strong>Direct SDKs</strong></td>
+<td>anthropic-go, openai-go, google-genai</td>
+<td>Raw API access</td>
+</tr>
+</tbody></table>
+<h3>Forge Opinion: Direct SDK First</h3>
+<p><strong>Default to direct SDK calls.</strong> Add frameworks only when complexity justifies overhead.</p>
+<pre><code>┌─────────────────────────────────────────────────────────────────┐
+│  DECISION FRAMEWORK                                              │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                   │
+│  Level 0-1: Direct SDK                                           │
+│  ├─ github.com/anthropics/anthropic-sdk-go                      │
+│  ├─ github.com/openai/openai-go                                 │
+│  ├─ Custom internal/ai/ package (patterns in this doc)          │
+│  └─ Structured logging for observability                        │
+│                                                                   │
+│  Level 2: Evaluate Go Framework                                  │
+│  ├─ Only if you have complex multi-step workflows               │
+│  ├─ Eino (ByteDance) — graph orchestration, production-ready    │
+│  ├─ Genkit (Google) — prompt management, deployment tools       │
+│  └─ LangChainGo — familiar patterns, less mature                │
+│                                                                   │
+│  Level 3: Consider Python Sidecar                                │
+│  ├─ Only if LangGraph&#39;s stateful agents are essential           │
+│  ├─ Deploy as separate service, Go proxies to it                │
+│  ├─ Adds complexity: two languages, network hop, deployment     │
+│  └─ Last resort, not default                                     │
+│                                                                   │
+└─────────────────────────────────────────────────────────────────┘
+</code></pre>
+<h3>Why Not LangChain by Default?</h3>
+<table class="data-table">
+<thead>
+<tr>
+<th>Concern</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Language mismatch</strong></td>
+<td>LangChain is Python; Forge is Go</td>
+</tr>
+<tr>
+<td><strong>15-25% overhead</strong></td>
+<td>Abstraction layers add latency even for simple calls</td>
+</tr>
+<tr>
+<td><strong>Unused features cost</strong></td>
+<td>Memory, callbacks, chain management add overhead even when not used</td>
+</tr>
+<tr>
+<td><strong>Deployment complexity</strong></td>
+<td>Python sidecar defeats Go&#39;s single-binary advantage</td>
+</tr>
+<tr>
+<td><strong>Developer feedback</strong></td>
+<td>&quot;Where good AI projects go to die&quot; — common criticism</td>
+</tr>
+</tbody></table>
+<p><strong>When LangChain/LangGraph IS justified:</strong></p>
+<ul>
+<li>Stateful multi-agent orchestration (Level 3 apps only)</li>
+<li>Complex graph-based workflows with cycles and conditionals</li>
+<li>Team already has Python expertise and infrastructure</li>
+</ul>
+<h3>Go Framework Comparison</h3>
+<table class="data-table">
+<thead>
+<tr>
+<th>Framework</th>
+<th>Source</th>
+<th>Best For</th>
+<th>Maturity</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Eino</strong></td>
+<td>ByteDance</td>
+<td>Graph orchestration, streaming, type safety</td>
+<td>Production</td>
+</tr>
+<tr>
+<td><strong>Genkit</strong></td>
+<td>Google</td>
+<td>Prompt management, deployment, plugins</td>
+<td>Production</td>
+</tr>
+<tr>
+<td><strong>LangChainGo</strong></td>
+<td>Community</td>
+<td>LangChain patterns in Go</td>
+<td>Beta</td>
+</tr>
+<tr>
+<td><strong>tRPC-Agent-Go</strong></td>
+<td>Tencent</td>
+<td>Chain/Parallel/Cycle agents</td>
+<td>Production</td>
+</tr>
+<tr>
+<td><strong>Agent SDK Go</strong></td>
+<td>Community</td>
+<td>OpenAI Assistants-style</td>
+<td>Beta</td>
+</tr>
+</tbody></table>
+<p><strong>Forge recommendation:</strong> If you need a Go framework, start with <strong>Eino</strong> or <strong>Genkit</strong>.</p>
+<pre><code class="language-go">// Example: Eino graph orchestration
+graph := eino.NewGraph[Input, Output]()
+graph.AddNode(&quot;extract&quot;, extractNode)
+graph.AddNode(&quot;transform&quot;, transformNode)
+graph.AddNode(&quot;validate&quot;, validateNode)
+graph.AddEdge(&quot;extract&quot;, &quot;transform&quot;)
+graph.AddEdge(&quot;transform&quot;, &quot;validate&quot;)
+result, err := graph.Execute(ctx, input)
+</code></pre>
+<h3>Observability Stack</h3>
+<p><strong>Recommendation: Langfuse for production</strong></p>
+<table class="data-table">
+<thead>
+<tr>
+<th>Tool</th>
+<th>Type</th>
+<th>Strengths</th>
+<th>Weaknesses</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Langfuse</strong></td>
+<td>Open source (MIT)</td>
+<td>Self-hosted, prompt versioning, 50k free events</td>
+<td>Requires Clickhouse/Redis setup</td>
+</tr>
+<tr>
+<td><strong>Arize Phoenix</strong></td>
+<td>Open source</td>
+<td>Easy self-host (single Docker), RAG debugging</td>
+<td>Less production battle-tested</td>
+</tr>
+<tr>
+<td><strong>LangSmith</strong></td>
+<td>SaaS</td>
+<td>Zero overhead, great debugging</td>
+<td>LangChain-centric, not self-hostable</td>
+</tr>
+<tr>
+<td><strong>Helicone</strong></td>
+<td>SaaS</td>
+<td>Proxy-based, any framework</td>
+<td>Adds network hop</td>
+</tr>
+</tbody></table>
+<p><strong>Forge integration pattern:</strong></p>
+<pre><code class="language-go">// internal/ai/observability.go
+type Trace struct {
+    TraceID   string
+    SpanID    string
+    Model     string
+    Input     string
+    Output    string
+    Tokens    Usage
+    Cost      float64
+    Latency   time.Duration
+    Error     error
+    Metadata  map[string]any
+}
+
+// Send to Langfuse (or structured log for simpler setups)
+func (o *Observer) RecordTrace(ctx context.Context, t Trace) error {
+    // For production: POST to Langfuse API
+    // For development: structured log
+    if o.langfuseClient != nil {
+        return o.langfuseClient.CreateGeneration(ctx, t)
+    }
+    log.Info().
+        Str(&quot;trace_id&quot;, t.TraceID).
+        Str(&quot;model&quot;, t.Model).
+        Int(&quot;input_tokens&quot;, t.Tokens.Input).
+        Int(&quot;output_tokens&quot;, t.Tokens.Output).
+        Float64(&quot;cost_usd&quot;, t.Cost).
+        Dur(&quot;latency&quot;, t.Latency).
+        Msg(&quot;ai_completion&quot;)
+    return nil
+}
+</code></pre>
+<p><strong>Decision matrix:</strong></p>
+<table class="data-table">
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Recommendation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Solo dev, simple app</td>
+<td>Structured logging only</td>
+</tr>
+<tr>
+<td>Team, Level 1-2</td>
+<td>Langfuse (self-hosted or cloud)</td>
+</tr>
+<tr>
+<td>Enterprise, Level 2-3</td>
+<td>Langfuse + custom dashboards</td>
+</tr>
+<tr>
+<td>Already using LangChain</td>
+<td>LangSmith (but reconsider LangChain)</td>
+</tr>
+</tbody></table>
+<h3>SDK Recommendations</h3>
+<table class="data-table">
+<thead>
+<tr>
+<th>Provider</th>
+<th>Go SDK</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Anthropic</td>
+<td><code>github.com/anthropics/anthropic-sdk-go</code></td>
+<td>Official, streaming support</td>
+</tr>
+<tr>
+<td>OpenAI</td>
+<td><code>github.com/openai/openai-go</code></td>
+<td>Official, full API coverage</td>
+</tr>
+<tr>
+<td>Google</td>
+<td><code>cloud.google.com/go/vertexai</code></td>
+<td>Official, Vertex AI</td>
+</tr>
+<tr>
+<td>OpenRouter</td>
+<td>Direct HTTP</td>
+<td>No official SDK, use net/http</td>
+</tr>
+</tbody></table>
+<pre><code class="language-go">// internal/ai/providers/anthropic.go
+import &quot;github.com/anthropics/anthropic-sdk-go&quot;
+
+type AnthropicProvider struct {
+    client *anthropic.Client
+    model  string
+}
+
+func NewAnthropicProvider(apiKey, model string) *AnthropicProvider {
+    return &amp;AnthropicProvider{
+        client: anthropic.NewClient(anthropic.WithAPIKey(apiKey)),
+        model:  model,
+    }
+}
+
+func (p *AnthropicProvider) Complete(ctx context.Context, prompt string, opts Options) (*Response, error) {
+    msg, err := p.client.Messages.New(ctx, anthropic.MessageNewParams{
+        Model:     anthropic.F(p.model),
+        MaxTokens: anthropic.F(int64(opts.MaxTokens)),
+        Messages: anthropic.F([]anthropic.MessageParam{
+            anthropic.NewUserMessage(anthropic.NewTextBlock(prompt)),
+        }),
+    })
+    if err != nil {
+        return nil, err
+    }
+
+    return &amp;Response{
+        Text:  msg.Content[0].Text,
+        Usage: Usage{Input: msg.Usage.InputTokens, Output: msg.Usage.OutputTokens},
+        Model: p.model,
+    }, nil
+}
+</code></pre>
+<h3>When to Add a Framework</h3>
+<p><strong>Add a Go framework (Eino/Genkit) when:</strong></p>
+<ul>
+<li>You have 3+ chained LLM calls with conditional logic</li>
+<li>You need graph-based orchestration with cycles</li>
+<li>Multiple team members are building AI features</li>
+<li>You want built-in retry/timeout/streaming abstractions</li>
+</ul>
+<p><strong>Add a Python sidecar (LangGraph) when:</strong></p>
+<ul>
+<li>Level 3 AG-UI-style real-time collaboration is required</li>
+<li>Complex stateful agents with human-in-the-loop</li>
+<li>Existing Python ML/AI team and infrastructure</li>
+<li>LangGraph-specific features (checkpointing, time-travel) are essential</li>
+</ul>
+<p><strong>Stay with direct SDK when:</strong></p>
+<ul>
+<li>Simple request → response patterns</li>
+<li>Streaming to HTMX/SSE works fine</li>
+<li>Single developer or small team</li>
+<li>You value deployment simplicity</li>
+</ul>
+<hr>
+<h2>References</h2>
+<ul>
+<li><strong>Ask Dad:</strong> <code>signal-forge/projects/ask-dad/</code> (RAG, rate limiting, security)</li>
+<li><strong>Commerce Prompt Analyzer:</strong> <code>commerce-prompt-analyzer/</code> (multi-model, cost guards)</li>
+<li><strong>SIX:</strong> <code>six/</code> (streaming, validation, metrics)</li>
+<li><strong>Eino:</strong> <code>github.com/cloudwego/eino</code> (Go graph orchestration)</li>
+<li><strong>Genkit for Go:</strong> <code>go.dev/blog/llmpowered</code> (Google&#39;s Go framework)</li>
+<li><strong>Langfuse:</strong> <code>langfuse.com</code> (open source observability)</li>
+<li><strong>LangChain overhead analysis:</strong> <code>fenilsonani.com/articles/langchain-vs-direct-api-performance-analysis</code></li>
+</ul>
+
+            </article>
+        </main>
+    </div>
+</body>
+</html>

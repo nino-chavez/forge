@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stack Comparison Matrix | Forge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg-primary: #0d0a14;
+    --bg-secondary: #1a1625;
+    --bg-tertiary: #252033;
+    --text-primary: #f9fafb;
+    --text-secondary: #9ca3af;
+    --text-muted: #6b7280;
+    --accent-purple: #a78bfa;
+    --accent-orange: #f97316;
+    --accent-green: #34d399;
+    --accent-cyan: #00D4D7;
+    --accent-blue: #60a5fa;
+    --accent-red: #f87171;
+    --accent-yellow: #fbbf24;
+    --border-color: #2d2640;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.6;
+}
+
+.layout { display: flex; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar {
+    width: 280px;
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border-color);
+    position: fixed;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 24px 0;
+}
+
+.sidebar-header {
+    padding: 0 24px 24px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.sidebar-header h1 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--accent-purple);
+    margin-bottom: 4px;
+}
+
+.sidebar-header a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+.sidebar-header a:hover {
+    text-decoration: underline;
+}
+
+.sidebar-header .doc-type {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-section {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.nav-section:last-child { border-bottom: none; }
+
+.nav-section-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 0 24px 8px;
+}
+
+.nav-link {
+    display: block;
+    padding: 8px 24px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s ease;
+}
+
+.nav-link:hover {
+    color: var(--text-primary);
+    background: rgba(167, 139, 250, 0.05);
+}
+
+.nav-link.active {
+    color: var(--accent-purple);
+    background: rgba(167, 139, 250, 0.1);
+    border-right: 2px solid var(--accent-purple);
+}
+
+/* Main Content */
+.main-content {
+    flex: 1;
+    margin-left: 280px;
+    padding: 48px 64px;
+    max-width: 1000px;
+}
+
+.doc-header {
+    margin-bottom: 48px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.classification {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(167, 139, 250, 0.1);
+    color: var(--accent-purple);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+}
+
+.doc-header h1 {
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 12px;
+}
+
+.doc-subtitle {
+    font-size: 18px;
+    color: var(--text-secondary);
+    margin-bottom: 24px;
+}
+
+.doc-meta {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+.meta-item {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.meta-item strong { color: var(--text-secondary); }
+
+.meta-item a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+.meta-item a:hover {
+    text-decoration: underline;
+}
+
+/* Sections */
+section { margin-bottom: 48px; }
+
+h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 24px;
+}
+
+h2 {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--accent-purple);
+    margin-bottom: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color);
+}
+
+h3 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 24px 0 16px;
+}
+
+h4 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin: 20px 0 12px;
+}
+
+p {
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+}
+
+/* Data Tables */
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 24px;
+    font-size: 14px;
+}
+
+.data-table th {
+    text-align: left;
+    padding: 12px 16px;
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    font-weight: 600;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-secondary);
+}
+
+.data-table tr:hover td {
+    background: rgba(167, 139, 250, 0.03);
+}
+
+.data-table code {
+    background: var(--bg-tertiary);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--accent-purple);
+}
+
+/* Code blocks */
+pre {
+    padding: 16px;
+    overflow-x: auto;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    margin-bottom: 24px;
+}
+
+pre code { background: none; padding: 0; }
+
+/* Inline code */
+code {
+    background: var(--bg-tertiary);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--accent-purple);
+}
+
+/* Lists */
+ul {
+    list-style: none;
+    margin-bottom: 16px;
+}
+
+ul li {
+    padding-left: 20px;
+    position: relative;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+ul li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 10px;
+    width: 6px;
+    height: 6px;
+    background: var(--accent-purple);
+    border-radius: 50%;
+}
+
+ol {
+    margin-bottom: 16px;
+    padding-left: 24px;
+    color: var(--text-secondary);
+}
+
+ol li {
+    margin-bottom: 8px;
+}
+
+/* Blockquote */
+blockquote {
+    border-left: 3px solid var(--accent-purple);
+    padding-left: 20px;
+    margin: 20px 0;
+    font-style: italic;
+    color: var(--text-secondary);
+}
+
+/* Links */
+a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* HR */
+hr {
+    border: none;
+    border-top: 1px solid var(--border-color);
+    margin: 32px 0;
+}
+
+/* Index page specific */
+.doc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px;
+    margin-bottom: 48px;
+}
+
+.doc-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 24px;
+    transition: all 0.15s ease;
+}
+
+.doc-card:hover {
+    border-color: var(--accent-purple);
+    transform: translateY(-2px);
+}
+
+.doc-card h3 {
+    margin: 0 0 8px;
+    color: var(--text-primary);
+}
+
+.doc-card p {
+    margin: 0 0 16px;
+    font-size: 14px;
+}
+
+.doc-card .links {
+    display: flex;
+    gap: 16px;
+    font-size: 13px;
+}
+
+.doc-card .links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.section-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .sidebar { display: none; }
+    .main-content { margin-left: 0; padding: 32px 24px; }
+}
+
+@media print {
+    .sidebar { display: none; }
+    .main-content { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+    <div class="layout">
+        
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h1><a href="../../INDEX.html">Forge</a></h1>
+            <div class="doc-type">Documentation</div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Project</div>
+            
+                <a href="../overview.html" class="nav-link">Forge</a>
+            
+                <a href="../architecture.html" class="nav-link">Forge Architecture: Go + HTMX + Svelte Islands</a>
+            
+                <a href="../rally-hq.html" class="nav-link">rally-hq Specification</a>
+            
+                <a href="../scope.html" class="nav-link">Scope</a>
+            
+                <a href="../decisions.html" class="nav-link">Stack Decisions</a>
+            
+                <a href="../decision-log.html" class="nav-link">Decision Log</a>
+            
+                <a href="../progress.html" class="nav-link">Progress</a>
+            
+                <a href="../learnings.html" class="nav-link">Learnings</a>
+            
+                <a href="../audit.html" class="nav-link">Engineering Audit</a>
+            
+                <a href="../12-factor-agents.html" class="nav-link">12-Factor Agents</a>
+            
+                <a href="../build-time-agents.html" class="nav-link">Build-Time Agent Stack</a>
+            
+                <a href="../runtime-agents.html" class="nav-link">Runtime Agent Stack</a>
+            
+                <a href="../ai-integration-levels.html" class="nav-link">AI Integration Levels</a>
+            
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Research (Archived)</div>
+            
+                <a href="thesis.html" class="nav-link">The AI-Native Web Framework Thesis</a>
+            
+                <a href="stack-comparison.html" class="nav-link active">Stack Comparison Matrix</a>
+            
+                <a href="red-team.html" class="nav-link">Red Team Analysis: AI-Native Stack</a>
+            
+                <a href="opportunities.html" class="nav-link">Opportunities: What You Could Build</a>
+            
+                <a href="agentic-standard.html" class="nav-link">The Agentic Web Standard</a>
+            
+        </div>
+    </nav>
+  
+
+        <main class="main-content">
+            <div class="doc-header">
+                <span class="classification">Research Archive</span>
+                <h1>Stack Comparison Matrix</h1>
+                <p class="doc-subtitle">Decision matrices for stack choices</p>
+                <div class="doc-meta">
+                    <span class="meta-item"><strong>Updated:</strong> December 2025</span>
+                    <span class="meta-item"><strong>Source:</strong> <a href="../../research/STACK-COMPARISON.md">research/STACK-COMPARISON.md</a></span>
+                </div>
+            </div>
+
+            <article>
+                <h1>Stack Comparison Matrix</h1>
+<blockquote>
+<p>Quick reference for framework decisions</p>
+</blockquote>
+<h2>Current Stack vs Proposed AI-Native Stack</h2>
+<table class="data-table">
+<thead>
+<tr>
+<th>Layer</th>
+<th>Current (Your Projects)</th>
+<th>Proposed AI-Native</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Runtime</td>
+<td>Node.js / Bun</td>
+<td>Go or Elixir</td>
+<td><strong>Wait</strong> - Elixir is better but rewrite cost too high</td>
+</tr>
+<tr>
+<td>Framework</td>
+<td>Next.js 15/16</td>
+<td>SvelteKit / Phoenix</td>
+<td><strong>Partial</strong> - Use SvelteKit for simple apps only</td>
+</tr>
+<tr>
+<td>UI</td>
+<td>React 19</td>
+<td>Svelte / Web Components</td>
+<td><strong>Wait</strong> - Web Components SSR not ready</td>
+</tr>
+<tr>
+<td>Data</td>
+<td>Various (no standard)</td>
+<td>EdgeDB / Turso</td>
+<td><strong>Wait</strong> - Both still beta for writes</td>
+</tr>
+<tr>
+<td>AI Protocol</td>
+<td>Direct APIs / Vercel AI SDK</td>
+<td>MCP + AG-UI</td>
+<td><strong>Partial</strong> - AG-UI yes, MCP for dev tools only</td>
+</tr>
+</tbody></table>
+<h2>Framework Decision Matrix</h2>
+<h3>By Project Complexity</h3>
+<table class="data-table">
+<thead>
+<tr>
+<th>Complexity</th>
+<th>Best Choice</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Landing page</strong></td>
+<td>Astro</td>
+<td>Static-first, component islands</td>
+</tr>
+<tr>
+<td><strong>Marketing site</strong></td>
+<td>SvelteKit</td>
+<td>Simple, fast, good DX</td>
+</tr>
+<tr>
+<td><strong>Dashboard</strong></td>
+<td>SvelteKit or Next.js</td>
+<td>Depends on data complexity</td>
+</tr>
+<tr>
+<td><strong>E-commerce</strong></td>
+<td>Next.js 16</td>
+<td>Ecosystem, Vercel, proven</td>
+</tr>
+<tr>
+<td><strong>SaaS app</strong></td>
+<td>Next.js 16</td>
+<td>Full-stack, auth, db integrations</td>
+</tr>
+<tr>
+<td><strong>Real-time app</strong></td>
+<td>Phoenix LiveView</td>
+<td>WebSockets native, no client state</td>
+</tr>
+<tr>
+<td><strong>CLI tool</strong></td>
+<td>Bun + TypeScript</td>
+<td>Fast, simple, native TS</td>
+</tr>
+<tr>
+<td><strong>Agent-native</strong></td>
+<td>Phoenix LiveView</td>
+<td>Supervision trees, fault tolerance</td>
+</tr>
+</tbody></table>
+<h3>By Team Skill</h3>
+<table class="data-table">
+<thead>
+<tr>
+<th>Team Background</th>
+<th>Recommendation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>React experts</td>
+<td>Stay Next.js, add AI-friendly patterns</td>
+</tr>
+<tr>
+<td>Full-stack generalists</td>
+<td>Consider SvelteKit for new projects</td>
+</tr>
+<tr>
+<td>Backend-heavy</td>
+<td>Go + HTMX + Templ</td>
+</tr>
+<tr>
+<td>Functional programming</td>
+<td>Elixir + Phoenix LiveView</td>
+</tr>
+</tbody></table>
+<h3>By AI Coding Friendliness</h3>
+<table class="data-table">
+<thead>
+<tr>
+<th>Framework</th>
+<th>AI Score</th>
+<th>Reasoning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>HTMX + Server Templates</strong></td>
+<td>A</td>
+<td>Minimal client JS, HTML over wire</td>
+</tr>
+<tr>
+<td><strong>Phoenix LiveView</strong></td>
+<td>A</td>
+<td>No client state, typed, deterministic</td>
+</tr>
+<tr>
+<td><strong>SvelteKit</strong></td>
+<td>B+</td>
+<td>Compiler-based, simpler than React</td>
+</tr>
+<tr>
+<td><strong>Astro</strong></td>
+<td>B+</td>
+<td>Static-first, minimal JS</td>
+</tr>
+<tr>
+<td><strong>Next.js 16</strong></td>
+<td>B</td>
+<td>RSC helps, but still complex</td>
+</tr>
+<tr>
+<td><strong>React SPA</strong></td>
+<td>C</td>
+<td>Hooks, effects, hydration - AI struggles</td>
+</tr>
+<tr>
+<td><strong>Angular</strong></td>
+<td>C-</td>
+<td>Verbose, many patterns to learn</td>
+</tr>
+</tbody></table>
+<h2>Component Registry Comparison</h2>
+<table class="data-table">
+<thead>
+<tr>
+<th>System</th>
+<th>Status</th>
+<th>AI-Friendly?</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>shadcn/ui</strong></td>
+<td>Production</td>
+<td>B+</td>
+<td>Copy-paste, but React-specific</td>
+</tr>
+<tr>
+<td><strong>A2UI (Google)</strong></td>
+<td>v0.8 Preview</td>
+<td>A</td>
+<td>Declarative, cross-platform, but immature</td>
+</tr>
+<tr>
+<td><strong>AG-UI Components</strong></td>
+<td>Production</td>
+<td>B</td>
+<td>Event-based, React-focused</td>
+</tr>
+<tr>
+<td><strong>Radix Primitives</strong></td>
+<td>Production</td>
+<td>B</td>
+<td>Unstyled, but React-only</td>
+</tr>
+<tr>
+<td><strong>Web Components</strong></td>
+<td>Standard</td>
+<td>C</td>
+<td>SSR issues, interop pain</td>
+</tr>
+</tbody></table>
+<h2>Data Layer Comparison</h2>
+<table class="data-table">
+<thead>
+<tr>
+<th>Solution</th>
+<th>Status</th>
+<th>Best For</th>
+<th>Avoid For</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Postgres + Drizzle</strong></td>
+<td>Production</td>
+<td>Everything</td>
+<td>Nothing - this is the safe choice</td>
+</tr>
+<tr>
+<td><strong>Supabase</strong></td>
+<td>Production</td>
+<td>Auth + realtime + storage bundle</td>
+<td>Cost-sensitive at scale</td>
+</tr>
+<tr>
+<td><strong>Turso</strong></td>
+<td>Preview</td>
+<td>Edge read replicas</td>
+<td>Write-heavy workloads</td>
+</tr>
+<tr>
+<td><strong>EdgeDB/Gel</strong></td>
+<td>Beta</td>
+<td>Graph-relational data</td>
+<td>Brownfield, memory-constrained</td>
+</tr>
+<tr>
+<td><strong>SQLite (local)</strong></td>
+<td>Production</td>
+<td>CLI tools, single-user apps</td>
+<td>Multi-user, writes</td>
+</tr>
+<tr>
+<td><strong>PlanetScale</strong></td>
+<td>Production</td>
+<td>MySQL fans, branching</td>
+<td>Postgres ecosystem</td>
+</tr>
+</tbody></table>
+<h2>AI Protocol Comparison</h2>
+<table class="data-table">
+<thead>
+<tr>
+<th>Protocol</th>
+<th>Status</th>
+<th>Use For</th>
+<th>Avoid For</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Vercel AI SDK</strong></td>
+<td>Production</td>
+<td>Streaming, React integration</td>
+<td>Non-Vercel deploys</td>
+</tr>
+<tr>
+<td><strong>AG-UI</strong></td>
+<td>Production</td>
+<td>Agent-UI sync, human-in-loop</td>
+<td>Non-React apps</td>
+</tr>
+<tr>
+<td><strong>MCP</strong></td>
+<td>Draft Auth</td>
+<td>Dev tools, internal tooling</td>
+<td>Production customer data</td>
+</tr>
+<tr>
+<td><strong>A2UI</strong></td>
+<td>Preview</td>
+<td>Cross-platform native UI</td>
+<td>Production apps (wait)</td>
+</tr>
+<tr>
+<td><strong>Direct API</strong></td>
+<td>Production</td>
+<td>Everything else</td>
+<td>When protocols add value</td>
+</tr>
+</tbody></table>
+<h2>Migration Effort Matrix</h2>
+<table class="data-table">
+<thead>
+<tr>
+<th>From</th>
+<th>To</th>
+<th>Effort</th>
+<th>Worth It?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Next.js</td>
+<td>SvelteKit</td>
+<td>High (full rewrite)</td>
+<td>Only for simple apps</td>
+</tr>
+<tr>
+<td>Next.js</td>
+<td>Phoenix</td>
+<td>Very High</td>
+<td>Only for agent-native products</td>
+</tr>
+<tr>
+<td>React SPA</td>
+<td>Next.js</td>
+<td>Medium</td>
+<td>Yes, if not done already</td>
+</tr>
+<tr>
+<td>Express API</td>
+<td>Next.js API Routes</td>
+<td>Low</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Prisma</td>
+<td>Drizzle</td>
+<td>Medium</td>
+<td>Maybe (Drizzle is lighter)</td>
+</tr>
+<tr>
+<td>Direct APIs</td>
+<td>MCP</td>
+<td>Low</td>
+<td>Dev tools only</td>
+</tr>
+<tr>
+<td>Direct APIs</td>
+<td>AG-UI</td>
+<td>Low</td>
+<td>Yes for agentic features</td>
+</tr>
+</tbody></table>
+<h2>Quick Decision Flowchart</h2>
+<pre><code>Is this a new project?
+├─ No → Stay with current stack, add AI-friendly patterns
+└─ Yes →
+    ├─ Is it simple (marketing, landing, blog)?
+    │   └─ Yes → SvelteKit or Astro
+    ├─ Is it an agent-native product?
+    │   └─ Yes → Phoenix LiveView (commit to Elixir)
+    ├─ Is it a CLI tool?
+    │   └─ Yes → Bun + TypeScript
+    ├─ Does it need React ecosystem (libraries, hiring)?
+    │   └─ Yes → Next.js 16 + component registry
+    └─ Default → Next.js 16 + component registry
+</code></pre>
+<h2>Your Projects Mapped</h2>
+<table class="data-table">
+<thead>
+<tr>
+<th>Project</th>
+<th>Current</th>
+<th>Recommended</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>rally-hq</strong></td>
+<td>Next.js (existing)</td>
+<td>Rebuild in SvelteKit</td>
+<td>Forge proof-of-concept rebuild</td>
+</tr>
+<tr>
+<td><strong>six</strong></td>
+<td>Next.js 16</td>
+<td>Stay</td>
+<td>Add component registry</td>
+</tr>
+<tr>
+<td><strong>aix</strong></td>
+<td>Next.js</td>
+<td>Stay</td>
+<td>Add component registry</td>
+</tr>
+<tr>
+<td><strong>bc-migration</strong></td>
+<td>TypeScript CLI</td>
+<td>Stay</td>
+<td>Already AI-friendly</td>
+</tr>
+<tr>
+<td><strong>signal-forge</strong></td>
+<td>Next.js</td>
+<td>Stay</td>
+<td>Document AI patterns</td>
+</tr>
+<tr>
+<td><strong>nino-chavez-website</strong></td>
+<td>Next.js</td>
+<td>Could migrate to Astro</td>
+<td>Low priority</td>
+</tr>
+<tr>
+<td><strong>home-dashboard</strong></td>
+<td>Unknown</td>
+<td>Evaluate SvelteKit</td>
+<td>If rebuilding</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Note:</strong> rally-hq exists as a working Next.js application. For Forge, we are rebuilding it from scratch in SvelteKit to test the hypothesis that simpler patterns produce better AI-generated code. The existing app provides the functional requirements; the rebuild tests the development experience.</p>
+</blockquote>
+<h2>Timeline for Stack Evolution</h2>
+<table class="data-table">
+<thead>
+<tr>
+<th>When</th>
+<th>What Changes</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Now</strong></td>
+<td>Nothing mature enough</td>
+<td>Build component registries within Next.js</td>
+</tr>
+<tr>
+<td><strong>Q2 2025</strong></td>
+<td>A2UI v1.0 likely</td>
+<td>Evaluate for new mobile/Flutter projects</td>
+</tr>
+<tr>
+<td><strong>Q3 2025</strong></td>
+<td>Turso concurrent writes GA</td>
+<td>Consider for edge-heavy apps</td>
+</tr>
+<tr>
+<td><strong>Q4 2025</strong></td>
+<td>MCP auth stabilizes</td>
+<td>Expand MCP usage beyond dev tools</td>
+</tr>
+<tr>
+<td><strong>2026</strong></td>
+<td>Framework consolidation</td>
+<td>Re-evaluate full stack migration</td>
+</tr>
+</tbody></table>
+
+            </article>
+        </main>
+    </div>
+</body>
+</html>

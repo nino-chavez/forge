@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stack Decisions | Forge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg-primary: #0d0a14;
+    --bg-secondary: #1a1625;
+    --bg-tertiary: #252033;
+    --text-primary: #f9fafb;
+    --text-secondary: #9ca3af;
+    --text-muted: #6b7280;
+    --accent-purple: #a78bfa;
+    --accent-orange: #f97316;
+    --accent-green: #34d399;
+    --accent-cyan: #00D4D7;
+    --accent-blue: #60a5fa;
+    --accent-red: #f87171;
+    --accent-yellow: #fbbf24;
+    --border-color: #2d2640;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.6;
+}
+
+.layout { display: flex; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar {
+    width: 280px;
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border-color);
+    position: fixed;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 24px 0;
+}
+
+.sidebar-header {
+    padding: 0 24px 24px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.sidebar-header h1 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--accent-purple);
+    margin-bottom: 4px;
+}
+
+.sidebar-header a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+.sidebar-header a:hover {
+    text-decoration: underline;
+}
+
+.sidebar-header .doc-type {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-section {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.nav-section:last-child { border-bottom: none; }
+
+.nav-section-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 0 24px 8px;
+}
+
+.nav-link {
+    display: block;
+    padding: 8px 24px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s ease;
+}
+
+.nav-link:hover {
+    color: var(--text-primary);
+    background: rgba(167, 139, 250, 0.05);
+}
+
+.nav-link.active {
+    color: var(--accent-purple);
+    background: rgba(167, 139, 250, 0.1);
+    border-right: 2px solid var(--accent-purple);
+}
+
+/* Main Content */
+.main-content {
+    flex: 1;
+    margin-left: 280px;
+    padding: 48px 64px;
+    max-width: 1000px;
+}
+
+.doc-header {
+    margin-bottom: 48px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.classification {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(167, 139, 250, 0.1);
+    color: var(--accent-purple);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+}
+
+.doc-header h1 {
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 12px;
+}
+
+.doc-subtitle {
+    font-size: 18px;
+    color: var(--text-secondary);
+    margin-bottom: 24px;
+}
+
+.doc-meta {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+.meta-item {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.meta-item strong { color: var(--text-secondary); }
+
+.meta-item a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+.meta-item a:hover {
+    text-decoration: underline;
+}
+
+/* Sections */
+section { margin-bottom: 48px; }
+
+h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 24px;
+}
+
+h2 {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--accent-purple);
+    margin-bottom: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color);
+}
+
+h3 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 24px 0 16px;
+}
+
+h4 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin: 20px 0 12px;
+}
+
+p {
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+}
+
+/* Data Tables */
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 24px;
+    font-size: 14px;
+}
+
+.data-table th {
+    text-align: left;
+    padding: 12px 16px;
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    font-weight: 600;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-secondary);
+}
+
+.data-table tr:hover td {
+    background: rgba(167, 139, 250, 0.03);
+}
+
+.data-table code {
+    background: var(--bg-tertiary);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--accent-purple);
+}
+
+/* Code blocks */
+pre {
+    padding: 16px;
+    overflow-x: auto;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    margin-bottom: 24px;
+}
+
+pre code { background: none; padding: 0; }
+
+/* Inline code */
+code {
+    background: var(--bg-tertiary);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--accent-purple);
+}
+
+/* Lists */
+ul {
+    list-style: none;
+    margin-bottom: 16px;
+}
+
+ul li {
+    padding-left: 20px;
+    position: relative;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+ul li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 10px;
+    width: 6px;
+    height: 6px;
+    background: var(--accent-purple);
+    border-radius: 50%;
+}
+
+ol {
+    margin-bottom: 16px;
+    padding-left: 24px;
+    color: var(--text-secondary);
+}
+
+ol li {
+    margin-bottom: 8px;
+}
+
+/* Blockquote */
+blockquote {
+    border-left: 3px solid var(--accent-purple);
+    padding-left: 20px;
+    margin: 20px 0;
+    font-style: italic;
+    color: var(--text-secondary);
+}
+
+/* Links */
+a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* HR */
+hr {
+    border: none;
+    border-top: 1px solid var(--border-color);
+    margin: 32px 0;
+}
+
+/* Index page specific */
+.doc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px;
+    margin-bottom: 48px;
+}
+
+.doc-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 24px;
+    transition: all 0.15s ease;
+}
+
+.doc-card:hover {
+    border-color: var(--accent-purple);
+    transform: translateY(-2px);
+}
+
+.doc-card h3 {
+    margin: 0 0 8px;
+    color: var(--text-primary);
+}
+
+.doc-card p {
+    margin: 0 0 16px;
+    font-size: 14px;
+}
+
+.doc-card .links {
+    display: flex;
+    gap: 16px;
+    font-size: 13px;
+}
+
+.doc-card .links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.section-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .sidebar { display: none; }
+    .main-content { margin-left: 0; padding: 32px 24px; }
+}
+
+@media print {
+    .sidebar { display: none; }
+    .main-content { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+    <div class="layout">
+        
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h1><a href="../INDEX.html">Forge</a></h1>
+            <div class="doc-type">Documentation</div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Project</div>
+            
+                <a href="overview.html" class="nav-link">Forge</a>
+            
+                <a href="architecture.html" class="nav-link">Forge Architecture: Go + HTMX + Svelte Islands</a>
+            
+                <a href="rally-hq.html" class="nav-link">rally-hq Specification</a>
+            
+                <a href="scope.html" class="nav-link">Scope</a>
+            
+                <a href="decisions.html" class="nav-link active">Stack Decisions</a>
+            
+                <a href="decision-log.html" class="nav-link">Decision Log</a>
+            
+                <a href="progress.html" class="nav-link">Progress</a>
+            
+                <a href="learnings.html" class="nav-link">Learnings</a>
+            
+                <a href="audit.html" class="nav-link">Engineering Audit</a>
+            
+                <a href="12-factor-agents.html" class="nav-link">12-Factor Agents</a>
+            
+                <a href="build-time-agents.html" class="nav-link">Build-Time Agent Stack</a>
+            
+                <a href="runtime-agents.html" class="nav-link">Runtime Agent Stack</a>
+            
+                <a href="ai-integration-levels.html" class="nav-link">AI Integration Levels</a>
+            
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Research (Archived)</div>
+            
+                <a href="research/thesis.html" class="nav-link">The AI-Native Web Framework Thesis</a>
+            
+                <a href="research/stack-comparison.html" class="nav-link">Stack Comparison Matrix</a>
+            
+                <a href="research/red-team.html" class="nav-link">Red Team Analysis: AI-Native Stack</a>
+            
+                <a href="research/opportunities.html" class="nav-link">Opportunities: What You Could Build</a>
+            
+                <a href="research/agentic-standard.html" class="nav-link">The Agentic Web Standard</a>
+            
+        </div>
+    </nav>
+  
+
+        <main class="main-content">
+            <div class="doc-header">
+                <span class="classification">Project Doc</span>
+                <h1>Stack Decisions</h1>
+                <p class="doc-subtitle">Stack choices and rationale</p>
+                <div class="doc-meta">
+                    <span class="meta-item"><strong>Updated:</strong> December 2025</span>
+                    <span class="meta-item"><strong>Source:</strong> <a href="../DECISIONS.md">DECISIONS.md</a></span>
+                </div>
+            </div>
+
+            <article>
+                <h1>Stack Decisions</h1>
+<blockquote>
+<p>Current stack choices for Forge applications.
+For rationale and history, see <a href="./DECISION-LOG.md">DECISION-LOG.md</a>.
+For full architecture, see <a href="./ARCHITECTURE.md">ARCHITECTURE.md</a>.</p>
+</blockquote>
+<p>Last updated: December 2025</p>
+<hr>
+<h2>The Opinion</h2>
+<blockquote>
+<p><strong>&quot;Forge apps use Go + HTMX for the core, Svelte islands for escape hatches. Server renders HTML. State lives on the server. Primitives over frameworks.&quot;</strong></p>
+</blockquote>
+<p>This is an opinionated toolchain. The opinion <em>is</em> the value. We pick technologies closest to browser primitives with the smallest surface area for AI to mess up.</p>
+<hr>
+<h2>Core Stack (80% of Application)</h2>
+<table class="data-table">
+<thead>
+<tr>
+<th>Layer</th>
+<th>Choice</th>
+<th>Size</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Language</strong></td>
+<td>Go 1.23+</td>
+<td>0kb client</td>
+<td>Fast, typed, single binary</td>
+</tr>
+<tr>
+<td><strong>Router</strong></td>
+<td>net/http (stdlib)</td>
+<td>0kb</td>
+<td>Zero dependencies</td>
+</tr>
+<tr>
+<td><strong>Templates</strong></td>
+<td>Templ</td>
+<td>0kb runtime</td>
+<td>Type-safe HTML</td>
+</tr>
+<tr>
+<td><strong>Interactivity</strong></td>
+<td>HTMX 2.x</td>
+<td>~14kb</td>
+<td>HTML-over-the-wire</td>
+</tr>
+<tr>
+<td><strong>Styling</strong></td>
+<td>Tailwind CSS 4.0</td>
+<td>~10kb</td>
+<td>Utility CSS</td>
+</tr>
+<tr>
+<td><strong>Database</strong></td>
+<td>PostgreSQL 16</td>
+<td>N/A</td>
+<td>Proven, scalable</td>
+</tr>
+<tr>
+<td><strong>DB Access</strong></td>
+<td>sqlc</td>
+<td>0kb runtime</td>
+<td>Type-safe SQL</td>
+</tr>
+<tr>
+<td><strong>Real-time</strong></td>
+<td>SSE (stdlib)</td>
+<td>0kb</td>
+<td>Browser-native</td>
+</tr>
+</tbody></table>
+<p><strong>Total client JS for core:</strong> ~25kb (HTMX + Tailwind)</p>
+<hr>
+<h2>Islands Stack (20% - When Needed)</h2>
+<table class="data-table">
+<thead>
+<tr>
+<th>Layer</th>
+<th>Choice</th>
+<th>Size</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Framework</strong></td>
+<td>Svelte 5</td>
+<td>~5-10kb/island</td>
+<td>Smallest runtime</td>
+</tr>
+<tr>
+<td><strong>Build</strong></td>
+<td>Vite</td>
+<td>Dev only</td>
+<td>Standard tooling</td>
+</tr>
+<tr>
+<td><strong>Language</strong></td>
+<td>TypeScript</td>
+<td>Dev only</td>
+<td>Type safety</td>
+</tr>
+</tbody></table>
+<p>Use islands ONLY for:</p>
+<ul>
+<li>Drag and drop</li>
+<li>Rich text editing</li>
+<li>Complex data visualization</li>
+<li>Interactive bracket builders</li>
+<li>Gesture-based interactions</li>
+</ul>
+<hr>
+<h2>Infrastructure</h2>
+<table class="data-table">
+<thead>
+<tr>
+<th>Layer</th>
+<th>Choice</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Hosting</strong></td>
+<td>Fly.io</td>
+<td>Go-native, edge deploys</td>
+</tr>
+<tr>
+<td><strong>Database</strong></td>
+<td>Supabase or Neon</td>
+<td>Managed Postgres</td>
+</tr>
+<tr>
+<td><strong>CDN</strong></td>
+<td>Cloudflare</td>
+<td>Free, edge caching</td>
+</tr>
+<tr>
+<td><strong>Auth</strong></td>
+<td>Session-based</td>
+<td>Simple, secure</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>What Changed from Original Plan</h2>
+<table class="data-table">
+<thead>
+<tr>
+<th>Original (Dec 21)</th>
+<th>New (Dec 21)</th>
+<th>Why Changed</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SvelteKit full-stack</td>
+<td>Go + HTMX</td>
+<td>Closer to primitives, simpler AI patterns</td>
+</tr>
+<tr>
+<td>Svelte everywhere</td>
+<td>Svelte islands only</td>
+<td>80% doesn&#39;t need reactive framework</td>
+</tr>
+<tr>
+<td>JSON APIs</td>
+<td>HTML responses</td>
+<td>HTML is universal</td>
+</tr>
+<tr>
+<td>Vercel</td>
+<td>Fly.io</td>
+<td>Better Go support</td>
+</tr>
+<tr>
+<td>Drizzle ORM</td>
+<td>sqlc</td>
+<td>SQL-first, no abstraction</td>
+</tr>
+<tr>
+<td>Supabase client</td>
+<td>Postgres direct</td>
+<td>Fewer moving parts</td>
+</tr>
+</tbody></table>
+<p>See <a href="./DECISION-LOG.md">DECISION-LOG.md</a> for full rationale.</p>
+<hr>
+<h2>AI Friendliness Scores</h2>
+<table class="data-table">
+<thead>
+<tr>
+<th>Stack</th>
+<th>Score</th>
+<th>Reasoning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Go + HTMX</strong></td>
+<td><strong>A</strong></td>
+<td>HTTP handlers return HTML. No client state.</td>
+</tr>
+<tr>
+<td>Phoenix LiveView</td>
+<td>A</td>
+<td>No client state, typed</td>
+</tr>
+<tr>
+<td>SvelteKit</td>
+<td>B+</td>
+<td>Simpler than React but has client reactivity</td>
+</tr>
+<tr>
+<td>Next.js</td>
+<td>B</td>
+<td>Hooks, effects, hydration complexity</td>
+</tr>
+<tr>
+<td>React SPA</td>
+<td>C</td>
+<td>AI struggles with hooks/effects</td>
+</tr>
+</tbody></table>
+<p><strong>Go + HTMX is the simplest pattern for AI:</strong> request → handler → HTML → browser.</p>
+<hr>
+<h2>Island Decision Matrix</h2>
+<table class="data-table">
+<thead>
+<tr>
+<th>Need</th>
+<th>Use HTMX?</th>
+<th>Use Island?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Form submission</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Live updates</td>
+<td>Yes (SSE)</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Pagination</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Modals</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Tabs/accordions</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Search autocomplete</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Drag and drop</td>
+<td>No</td>
+<td><strong>Yes</strong></td>
+</tr>
+<tr>
+<td>Rich text editing</td>
+<td>No</td>
+<td><strong>Yes</strong></td>
+</tr>
+<tr>
+<td>Complex charts</td>
+<td>No</td>
+<td><strong>Yes</strong></td>
+</tr>
+<tr>
+<td>Interactive brackets</td>
+<td>No</td>
+<td><strong>Yes</strong></td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Database Access</h2>
+<p><strong>Decision:</strong> sqlc (not an ORM)</p>
+<table class="data-table">
+<thead>
+<tr>
+<th>Evaluated</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Prisma</td>
+<td>Heavy, requires codegen, TypeScript-centric</td>
+</tr>
+<tr>
+<td>Drizzle</td>
+<td>Good, but still an abstraction layer</td>
+</tr>
+<tr>
+<td>GORM</td>
+<td>Magic, not SQL-first</td>
+</tr>
+<tr>
+<td><strong>sqlc</strong></td>
+<td><strong>Selected</strong> — write SQL, get typed Go</td>
+</tr>
+</tbody></table>
+<p><strong>Rationale:</strong></p>
+<ul>
+<li>Write real SQL queries</li>
+<li>sqlc generates type-safe Go code</li>
+<li>No runtime overhead</li>
+<li>AI can generate SQL more reliably than ORM syntax</li>
+</ul>
+<pre><code class="language-sql">-- queries.sql
+-- name: GetMatch :one
+SELECT * FROM matches WHERE id = $1;
+</code></pre>
+<pre><code class="language-go">// Generated by sqlc
+func (q *Queries) GetMatch(ctx context.Context, id uuid.UUID) (Match, error)
+</code></pre>
+<hr>
+<h2>Real-time Strategy</h2>
+<p><strong>Decision:</strong> Server-Sent Events (SSE)</p>
+<table class="data-table">
+<thead>
+<tr>
+<th>Evaluated</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>WebSockets</td>
+<td>Overkill for one-way updates</td>
+</tr>
+<tr>
+<td>Polling</td>
+<td>Inefficient</td>
+</tr>
+<tr>
+<td><strong>SSE</strong></td>
+<td><strong>Selected</strong> — browser-native, simple</td>
+</tr>
+</tbody></table>
+<p><strong>Rationale:</strong></p>
+<ul>
+<li>SSE is built into browsers (<code>EventSource</code> API)</li>
+<li>Perfect for live scores, notifications</li>
+<li>HTMX has native SSE support (<code>hx-ext=&quot;sse&quot;</code>)</li>
+<li>Falls back gracefully</li>
+<li>Simpler than WebSocket connection management</li>
+</ul>
+<hr>
+<h2>Deployment</h2>
+<p><strong>Decision:</strong> Fly.io</p>
+<table class="data-table">
+<thead>
+<tr>
+<th>Evaluated</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Vercel</td>
+<td>Great for JS, not Go-native</td>
+</tr>
+<tr>
+<td>Railway</td>
+<td>Good, more expensive</td>
+</tr>
+<tr>
+<td>Render</td>
+<td>Good alternative</td>
+</tr>
+<tr>
+<td><strong>Fly.io</strong></td>
+<td><strong>Selected</strong> — Go-native, edge, simple</td>
+</tr>
+</tbody></table>
+<p><strong>Rationale:</strong></p>
+<ul>
+<li>Single binary deploys</li>
+<li>Edge locations worldwide</li>
+<li>Built-in Postgres (or use Supabase)</li>
+<li>Excellent Go support</li>
+<li>Affordable at scale</li>
+</ul>
+<hr>
+<h2>The Complete Stack</h2>
+<table class="data-table">
+<thead>
+<tr>
+<th>Layer</th>
+<th>Choice</th>
+<th>Version/Size</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Language</strong></td>
+<td>Go</td>
+<td>1.23+</td>
+</tr>
+<tr>
+<td><strong>Router</strong></td>
+<td>net/http</td>
+<td>stdlib</td>
+</tr>
+<tr>
+<td><strong>Templates</strong></td>
+<td>Templ</td>
+<td>latest</td>
+</tr>
+<tr>
+<td><strong>Interactivity</strong></td>
+<td>HTMX</td>
+<td>2.x (~14kb)</td>
+</tr>
+<tr>
+<td><strong>Styling</strong></td>
+<td>Tailwind CSS</td>
+<td>4.0 (~10kb)</td>
+</tr>
+<tr>
+<td><strong>Islands</strong></td>
+<td>Svelte 5</td>
+<td>~5-10kb each</td>
+</tr>
+<tr>
+<td><strong>Database</strong></td>
+<td>PostgreSQL</td>
+<td>16</td>
+</tr>
+<tr>
+<td><strong>DB Access</strong></td>
+<td>sqlc</td>
+<td>latest</td>
+</tr>
+<tr>
+<td><strong>Real-time</strong></td>
+<td>SSE</td>
+<td>stdlib</td>
+</tr>
+<tr>
+<td><strong>Deploy</strong></td>
+<td>Fly.io</td>
+<td>-</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Key Hypotheses</h2>
+<table class="data-table">
+<thead>
+<tr>
+<th>ID</th>
+<th>Hypothesis</th>
+<th>Target</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>H1</td>
+<td>Go + HTMX produces more reliable AI code</td>
+<td>&gt;85% compile success</td>
+</tr>
+<tr>
+<td>H2</td>
+<td>HTML responses are simpler than JSON → JS → DOM</td>
+<td>Fewer bugs than SvelteKit</td>
+</tr>
+<tr>
+<td>H3</td>
+<td>Islands needed for &lt;20% of features</td>
+<td>Audit after MVP</td>
+</tr>
+<tr>
+<td>H4</td>
+<td>SSE handles real-time without WebSockets</td>
+<td>&lt;100ms latency</td>
+</tr>
+<tr>
+<td>H5</td>
+<td>sqlc is more AI-friendly than ORMs</td>
+<td>&gt;90% correct queries</td>
+</tr>
+<tr>
+<td>H6</td>
+<td>Bundle stays under 50kb for most pages</td>
+<td>Measure at deploy</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>What We&#39;re NOT Using</h2>
+<table class="data-table">
+<thead>
+<tr>
+<th>Rejected</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>React/Next.js</td>
+<td>Hooks, effects, hydration complexity</td>
+</tr>
+<tr>
+<td>Full SvelteKit</td>
+<td>Still has client state AI can mess up</td>
+</tr>
+<tr>
+<td>Prisma/Drizzle</td>
+<td>ORMs add abstraction; sqlc is SQL-first</td>
+</tr>
+<tr>
+<td>WebSockets</td>
+<td>SSE is simpler for our use case</td>
+</tr>
+<tr>
+<td>Vercel</td>
+<td>Not Go-native</td>
+</tr>
+<tr>
+<td>JWT auth</td>
+<td>Sessions are simpler</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Re-evaluation Triggers</h2>
+<p>Revisit these decisions if:</p>
+<ul>
+<li><input disabled="" type="checkbox"> HTMX limitation blocks a feature (escalate to island)</li>
+<li><input disabled="" type="checkbox"> Go ecosystem gap blocks development</li>
+<li><input disabled="" type="checkbox"> SSE proves insufficient (escalate to WebSockets)</li>
+<li><input disabled="" type="checkbox"> Island usage exceeds 30% of features</li>
+<li><input disabled="" type="checkbox"> Bundle size exceeds 100kb consistently</li>
+</ul>
+<p>Until then, these decisions are final for Phase 1.</p>
+<hr>
+<h2>References</h2>
+<ul>
+<li><a href="./ARCHITECTURE.md">ARCHITECTURE.md</a> — Full technical architecture</li>
+<li><a href="./DECISION-LOG.md">DECISION-LOG.md</a> — Chronological decision history</li>
+<li><a href="./RALLY-HQ.md">RALLY-HQ.md</a> — Application specification</li>
+<li><a href="https://htmx.org/docs/">HTMX Documentation</a></li>
+<li><a href="https://templ.guide/">Templ Documentation</a></li>
+<li><a href="https://sqlc.dev/">sqlc Documentation</a></li>
+</ul>
+
+            </article>
+        </main>
+    </div>
+</body>
+</html>

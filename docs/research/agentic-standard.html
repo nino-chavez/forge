@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Agentic Web Standard | Forge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg-primary: #0d0a14;
+    --bg-secondary: #1a1625;
+    --bg-tertiary: #252033;
+    --text-primary: #f9fafb;
+    --text-secondary: #9ca3af;
+    --text-muted: #6b7280;
+    --accent-purple: #a78bfa;
+    --accent-orange: #f97316;
+    --accent-green: #34d399;
+    --accent-cyan: #00D4D7;
+    --accent-blue: #60a5fa;
+    --accent-red: #f87171;
+    --accent-yellow: #fbbf24;
+    --border-color: #2d2640;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.6;
+}
+
+.layout { display: flex; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar {
+    width: 280px;
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border-color);
+    position: fixed;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 24px 0;
+}
+
+.sidebar-header {
+    padding: 0 24px 24px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.sidebar-header h1 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--accent-purple);
+    margin-bottom: 4px;
+}
+
+.sidebar-header a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+.sidebar-header a:hover {
+    text-decoration: underline;
+}
+
+.sidebar-header .doc-type {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-section {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.nav-section:last-child { border-bottom: none; }
+
+.nav-section-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 0 24px 8px;
+}
+
+.nav-link {
+    display: block;
+    padding: 8px 24px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s ease;
+}
+
+.nav-link:hover {
+    color: var(--text-primary);
+    background: rgba(167, 139, 250, 0.05);
+}
+
+.nav-link.active {
+    color: var(--accent-purple);
+    background: rgba(167, 139, 250, 0.1);
+    border-right: 2px solid var(--accent-purple);
+}
+
+/* Main Content */
+.main-content {
+    flex: 1;
+    margin-left: 280px;
+    padding: 48px 64px;
+    max-width: 1000px;
+}
+
+.doc-header {
+    margin-bottom: 48px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.classification {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(167, 139, 250, 0.1);
+    color: var(--accent-purple);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+}
+
+.doc-header h1 {
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 12px;
+}
+
+.doc-subtitle {
+    font-size: 18px;
+    color: var(--text-secondary);
+    margin-bottom: 24px;
+}
+
+.doc-meta {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+.meta-item {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.meta-item strong { color: var(--text-secondary); }
+
+.meta-item a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+.meta-item a:hover {
+    text-decoration: underline;
+}
+
+/* Sections */
+section { margin-bottom: 48px; }
+
+h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 24px;
+}
+
+h2 {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--accent-purple);
+    margin-bottom: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color);
+}
+
+h3 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 24px 0 16px;
+}
+
+h4 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin: 20px 0 12px;
+}
+
+p {
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+}
+
+/* Data Tables */
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 24px;
+    font-size: 14px;
+}
+
+.data-table th {
+    text-align: left;
+    padding: 12px 16px;
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    font-weight: 600;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-secondary);
+}
+
+.data-table tr:hover td {
+    background: rgba(167, 139, 250, 0.03);
+}
+
+.data-table code {
+    background: var(--bg-tertiary);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--accent-purple);
+}
+
+/* Code blocks */
+pre {
+    padding: 16px;
+    overflow-x: auto;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    margin-bottom: 24px;
+}
+
+pre code { background: none; padding: 0; }
+
+/* Inline code */
+code {
+    background: var(--bg-tertiary);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--accent-purple);
+}
+
+/* Lists */
+ul {
+    list-style: none;
+    margin-bottom: 16px;
+}
+
+ul li {
+    padding-left: 20px;
+    position: relative;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+ul li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 10px;
+    width: 6px;
+    height: 6px;
+    background: var(--accent-purple);
+    border-radius: 50%;
+}
+
+ol {
+    margin-bottom: 16px;
+    padding-left: 24px;
+    color: var(--text-secondary);
+}
+
+ol li {
+    margin-bottom: 8px;
+}
+
+/* Blockquote */
+blockquote {
+    border-left: 3px solid var(--accent-purple);
+    padding-left: 20px;
+    margin: 20px 0;
+    font-style: italic;
+    color: var(--text-secondary);
+}
+
+/* Links */
+a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* HR */
+hr {
+    border: none;
+    border-top: 1px solid var(--border-color);
+    margin: 32px 0;
+}
+
+/* Index page specific */
+.doc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px;
+    margin-bottom: 48px;
+}
+
+.doc-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 24px;
+    transition: all 0.15s ease;
+}
+
+.doc-card:hover {
+    border-color: var(--accent-purple);
+    transform: translateY(-2px);
+}
+
+.doc-card h3 {
+    margin: 0 0 8px;
+    color: var(--text-primary);
+}
+
+.doc-card p {
+    margin: 0 0 16px;
+    font-size: 14px;
+}
+
+.doc-card .links {
+    display: flex;
+    gap: 16px;
+    font-size: 13px;
+}
+
+.doc-card .links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.section-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .sidebar { display: none; }
+    .main-content { margin-left: 0; padding: 32px 24px; }
+}
+
+@media print {
+    .sidebar { display: none; }
+    .main-content { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+    <div class="layout">
+        
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h1><a href="../../INDEX.html">Forge</a></h1>
+            <div class="doc-type">Documentation</div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Project</div>
+            
+                <a href="../overview.html" class="nav-link">Forge</a>
+            
+                <a href="../architecture.html" class="nav-link">Forge Architecture: Go + HTMX + Svelte Islands</a>
+            
+                <a href="../rally-hq.html" class="nav-link">rally-hq Specification</a>
+            
+                <a href="../scope.html" class="nav-link">Scope</a>
+            
+                <a href="../decisions.html" class="nav-link">Stack Decisions</a>
+            
+                <a href="../decision-log.html" class="nav-link">Decision Log</a>
+            
+                <a href="../progress.html" class="nav-link">Progress</a>
+            
+                <a href="../learnings.html" class="nav-link">Learnings</a>
+            
+                <a href="../audit.html" class="nav-link">Engineering Audit</a>
+            
+                <a href="../12-factor-agents.html" class="nav-link">12-Factor Agents</a>
+            
+                <a href="../build-time-agents.html" class="nav-link">Build-Time Agent Stack</a>
+            
+                <a href="../runtime-agents.html" class="nav-link">Runtime Agent Stack</a>
+            
+                <a href="../ai-integration-levels.html" class="nav-link">AI Integration Levels</a>
+            
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Research (Archived)</div>
+            
+                <a href="thesis.html" class="nav-link">The AI-Native Web Framework Thesis</a>
+            
+                <a href="stack-comparison.html" class="nav-link">Stack Comparison Matrix</a>
+            
+                <a href="red-team.html" class="nav-link">Red Team Analysis: AI-Native Stack</a>
+            
+                <a href="opportunities.html" class="nav-link">Opportunities: What You Could Build</a>
+            
+                <a href="agentic-standard.html" class="nav-link active">The Agentic Web Standard</a>
+            
+        </div>
+    </nav>
+  
+
+        <main class="main-content">
+            <div class="doc-header">
+                <span class="classification">Research Archive</span>
+                <h1>The Agentic Web Standard</h1>
+                <p class="doc-subtitle">Original specification-first approach</p>
+                <div class="doc-meta">
+                    <span class="meta-item"><strong>Updated:</strong> December 2025</span>
+                    <span class="meta-item"><strong>Source:</strong> <a href="../../research/AGENTIC-WEB-STANDARD.md">research/AGENTIC-WEB-STANDARD.md</a></span>
+                </div>
+            </div>
+
+            <article>
+                <h1>The Agentic Web Standard</h1>
+<blockquote>
+<p>&quot;Spring Boot for Agentic Web Development&quot;
+Status: Concept / Pre-specification
+Date: December 21, 2025</p>
+</blockquote>
+<h2>Executive Summary</h2>
+<p>This document outlines a specification-first approach to creating an opinionated standard for building web applications that AI can reliably generate, modify, and maintain.</p>
+<p><strong>The thesis:</strong> The future of web development isn&#39;t a new framework—it&#39;s a set of <strong>conventions</strong> that make existing tools AI-composable.</p>
+<hr>
+<h2>Why a Standard, Not a Framework</h2>
+<h3>Historical Precedent</h3>
+<table class="data-table">
+<thead>
+<tr>
+<th>Approach</th>
+<th>Example</th>
+<th>What They Did</th>
+<th>Outcome</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Built the framework</strong></td>
+<td>Rails, Spring Boot</td>
+<td>Created opinionated runtime + conventions</td>
+<td>Won their ecosystems</td>
+</tr>
+<tr>
+<td><strong>Defined the standard</strong></td>
+<td>REST, GraphQL, OpenAPI</td>
+<td>Created specification others implement</td>
+<td>Became universal</td>
+</tr>
+</tbody></table>
+<h3>The Current Landscape</h3>
+<p>The agentic web development space is fragmented:</p>
+<table class="data-table">
+<thead>
+<tr>
+<th>Layer</th>
+<th>Competing Options</th>
+<th>Problem</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Agent protocols</td>
+<td>MCP, AG-UI, A2UI, A2A, OpenAI Apps SDK</td>
+<td>5 standards, no winner</td>
+</tr>
+<tr>
+<td>AI code generators</td>
+<td>v0, Bolt, Lovable, Replit</td>
+<td>All have major gaps</td>
+</tr>
+<tr>
+<td>Full-stack frameworks</td>
+<td>Next.js, Remix, SvelteKit, Astro</td>
+<td>None designed for AI composition</td>
+</tr>
+<tr>
+<td>Agent frameworks</td>
+<td>LangChain, AutoGen, CrewAI</td>
+<td>Backend-only, no UI story</td>
+</tr>
+</tbody></table>
+<p><strong>Nobody owns the full stack for agentic web development.</strong></p>
+<h3>Why Specification-First Wins</h3>
+<ol>
+<li><strong>Framework-agnostic</strong> - Works with Next.js today, Phoenix tomorrow</li>
+<li><strong>Adoption path</strong> - Teams adopt conventions without rewriting</li>
+<li><strong>Ecosystem growth</strong> - Others can build implementations</li>
+<li><strong>AI training</strong> - Specification becomes training data</li>
+</ol>
+<hr>
+<h2>What Made Spring Boot / Rails Win</h2>
+<h3>Spring Boot&#39;s Success Formula</h3>
+<blockquote>
+<p>&quot;Spring Boot embraces &#39;opinionated defaults&#39; based on best practices... reduces cognitive load... developers can still override but out-of-the-box setup is sufficient&quot;</p>
+</blockquote>
+<p>Key principles:</p>
+<ul>
+<li><strong>Auto-configuration</strong> - Sensible defaults from dependencies</li>
+<li><strong>Convention over configuration</strong> - Decisions made for you</li>
+<li><strong>Starter packages</strong> - Curated dependency bundles</li>
+<li><strong>Override when needed</strong> - Flexibility within opinions</li>
+</ul>
+<h3>Rails Doctrine</h3>
+<blockquote>
+<p>&quot;You&#39;re not a beautiful and unique snowflake... by giving up vain individuality, you can leapfrog mundane decisions&quot;</p>
+</blockquote>
+<p>Key principles:</p>
+<ul>
+<li><strong>Optimize for programmer happiness</strong></li>
+<li><strong>Convention over configuration</strong></li>
+<li><strong>The menu is omakase</strong> - Trust the chef</li>
+<li><strong>No one paradigm</strong> - Pragmatic, not dogmatic</li>
+</ul>
+<h3>The Common Thread</h3>
+<p>Neither invented new languages. They made <strong>opinionated decisions</strong> about existing tools:</p>
+<ul>
+<li>Rails = Ruby + ActiveRecord + ERB + conventions</li>
+<li>Spring Boot = Java + autoconfiguration + starters</li>
+</ul>
+<hr>
+<h2>The Agentic Web Standard: Core Conventions</h2>
+<h3>Convention 1: Finite Component Registry</h3>
+<p>AI should select from components, not invent them.</p>
+<pre><code class="language-json">{
+  &quot;registry&quot;: {
+    &quot;ProductCard&quot;: {
+      &quot;description&quot;: &quot;Display a product with image, title, price&quot;,
+      &quot;props&quot;: { &quot;$ref&quot;: &quot;#/schemas/ProductCardProps&quot; },
+      &quot;variants&quot;: [&quot;compact&quot;, &quot;detailed&quot;, &quot;featured&quot;],
+      &quot;capabilities&quot;: [&quot;display-product&quot;, &quot;add-to-cart&quot;]
+    }
+  }
+}
+</code></pre>
+<p><strong>Rationale:</strong> A2UI and AG-UI both converge on this. Declarative registries are the &quot;sweet spot&quot; - variety without chaos.</p>
+<h3>Convention 2: Server-First State</h3>
+<p>All state lives on the server. No client-side state management.</p>
+<pre><code class="language-typescript">// YES: Server action
+async function addToCart(productId: string) {
+  &#39;use server&#39;;
+  return db.cart.add(productId);
+}
+
+// NO: Client state
+const [cart, setCart] = useState([]);
+</code></pre>
+<p><strong>Rationale:</strong> HTMX reduced codebases by 67% vs React. LiveView eliminates entire classes of bugs. AI struggles with hooks/effects.</p>
+<h3>Convention 3: Typed Primitives</h3>
+<p>All functions have typed input/output with Zod schemas.</p>
+<pre><code class="language-typescript">const createOrder = primitive({
+  name: &#39;createOrder&#39;,
+  description: &#39;Create a new order from cart items&#39;,
+  input: z.object({
+    cartId: z.string(),
+    shippingAddress: AddressSchema,
+  }),
+  output: z.object({
+    orderId: z.string(),
+    total: z.number(),
+  }),
+  execute: async (input) =&gt; { ... }
+});
+</code></pre>
+<p><strong>Rationale:</strong> AI can reason about types. Schemas become documentation. Property-based tests derive from types.</p>
+<h3>Convention 4: Workflow State Machines</h3>
+<p>Complex flows are explicit state machines, not implicit control flow.</p>
+<pre><code class="language-typescript">const checkoutWorkflow = workflow({
+  name: &#39;checkout&#39;,
+  states: [&#39;cart&#39;, &#39;shipping&#39;, &#39;payment&#39;, &#39;confirmation&#39;],
+  transitions: {
+    cart: { next: &#39;shipping&#39;, validate: validateCart },
+    shipping: { next: &#39;payment&#39;, validate: validateAddress },
+    payment: { next: &#39;confirmation&#39;, validate: processPayment },
+  }
+});
+</code></pre>
+<p><strong>Rationale:</strong> AI can parse state machines. Explicit states prevent bugs. Testing is deterministic.</p>
+<h3>Convention 5: Property-Based Test Generation</h3>
+<p>Types generate tests automatically.</p>
+<pre><code class="language-typescript">// From the primitive definition, generate:
+test.property(&#39;createOrder respects cart total&#39;,
+  fc.record({ cartId: fc.uuid(), shippingAddress: addressArbitrary }),
+  async (input) =&gt; {
+    const result = await createOrder.execute(input);
+    expect(result.total).toBeGreaterThanOrEqual(0);
+  }
+);
+</code></pre>
+<p><strong>Rationale:</strong> AI can&#39;t verify its own output. Property tests catch edge cases. Types encode invariants.</p>
+<h3>Convention 6: File-Based Everything</h3>
+<p>Structure is in the filesystem, not configuration.</p>
+<pre><code>app/
+├── components/          # Registry auto-discovered
+│   ├── ProductCard.tsx
+│   └── ProductCard.schema.ts
+├── primitives/          # Functions auto-discovered
+│   ├── createOrder.ts
+│   └── processPayment.ts
+├── workflows/           # State machines auto-discovered
+│   └── checkout.ts
+└── routes/              # Already standard (Next.js, SvelteKit)
+</code></pre>
+<p><strong>Rationale:</strong> AI can navigate filesystem. No hidden configuration. Discovery is deterministic.</p>
+<hr>
+<h2>What the Standard Includes</h2>
+<h3>1. Component Registry Specification</h3>
+<p>JSON Schema defining:</p>
+<ul>
+<li>Component metadata (name, description, capabilities)</li>
+<li>Props schema (Zod-compatible)</li>
+<li>Variants and states</li>
+<li>Accessibility requirements</li>
+<li>AI composition hints</li>
+</ul>
+<h3>2. Primitive Function Interface</h3>
+<p>TypeScript interface defining:</p>
+<ul>
+<li>Input/output schemas</li>
+<li>Description for AI</li>
+<li>Execution function</li>
+<li>Optional rollback</li>
+<li>Validation hooks</li>
+</ul>
+<h3>3. Workflow State Machine Format</h3>
+<p>JSON Schema defining:</p>
+<ul>
+<li>States and transitions</li>
+<li>Validation at each step</li>
+<li>Error handling</li>
+<li>Persistence strategy</li>
+</ul>
+<h3>4. Test Generation Protocol</h3>
+<p>Specification for:</p>
+<ul>
+<li>Deriving property tests from types</li>
+<li>Coverage requirements</li>
+<li>AI verification hooks</li>
+</ul>
+<hr>
+<h2>Implementation Strategy</h2>
+<h3>Phase 1: Define the Specification (Q1 2025)</h3>
+<pre><code>Deliverables:
+├── component-registry.schema.json
+├── primitive-function.schema.json
+├── workflow-state-machine.schema.json
+├── test-generation.schema.json
+└── conventions.md
+</code></pre>
+<h3>Phase 2: Build Reference Implementation (Q2 2025)</h3>
+<pre><code>Deliverables:
+├── @agentic-web/core          # Shared types and utilities
+├── @agentic-web/nextjs        # Next.js conventions
+├── create-agentic-app         # CLI scaffold
+└── vscode-agentic-web         # VS Code extension
+</code></pre>
+<h3>Phase 3: Expand Implementations (Q3-Q4 2025)</h3>
+<pre><code>Deliverables:
+├── @agentic-web/sveltekit     # SvelteKit version
+├── @agentic-web/phoenix       # Phoenix LiveView version
+├── @agentic-web/htmx          # Go + HTMX version
+└── claude-code-integration    # Native Claude Code support
+</code></pre>
+<hr>
+<h2>Competitive Positioning</h2>
+<h3>vs v0 / Bolt / Lovable</h3>
+<table class="data-table">
+<thead>
+<tr>
+<th>Aspect</th>
+<th>v0/Bolt/Lovable</th>
+<th>Agentic Web Standard</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Scope</td>
+<td>Generate apps</td>
+<td>Define how apps are structured</td>
+</tr>
+<tr>
+<td>Backend</td>
+<td>Limited/none</td>
+<td>Full-stack conventions</td>
+</tr>
+<tr>
+<td>Customization</td>
+<td>Limited</td>
+<td>Infinite (within conventions)</td>
+</tr>
+<tr>
+<td>Enterprise</td>
+<td>Major gaps</td>
+<td>Security/governance built-in</td>
+</tr>
+<tr>
+<td>Lock-in</td>
+<td>Platform-specific</td>
+<td>Framework-agnostic</td>
+</tr>
+</tbody></table>
+<h3>vs LangChain / AutoGen</h3>
+<table class="data-table">
+<thead>
+<tr>
+<th>Aspect</th>
+<th>LangChain/AutoGen</th>
+<th>Agentic Web Standard</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Focus</td>
+<td>Agent orchestration</td>
+<td>Web application structure</td>
+</tr>
+<tr>
+<td>UI</td>
+<td>No story</td>
+<td>Component registry</td>
+</tr>
+<tr>
+<td>Data</td>
+<td>Bring your own</td>
+<td>Typed primitives</td>
+</tr>
+<tr>
+<td>Testing</td>
+<td>Manual</td>
+<td>Property-based generation</td>
+</tr>
+</tbody></table>
+<h3>vs AG-UI / A2UI</h3>
+<table class="data-table">
+<thead>
+<tr>
+<th>Aspect</th>
+<th>AG-UI/A2UI</th>
+<th>Agentic Web Standard</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Scope</td>
+<td>Agent-UI protocol</td>
+<td>Full application conventions</td>
+</tr>
+<tr>
+<td>Components</td>
+<td>Partial (A2UI)</td>
+<td>Comprehensive registry</td>
+</tr>
+<tr>
+<td>Workflows</td>
+<td>No</td>
+<td>State machine format</td>
+</tr>
+<tr>
+<td>Testing</td>
+<td>No</td>
+<td>Built-in generation</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Why This Will Win</h2>
+<h3>1. Timing</h3>
+<p>The &quot;vibe coding hangover&quot; is creating demand:</p>
+<ul>
+<li>45% of AI-generated code has security vulnerabilities</li>
+<li>Senior engineers burning out on AI-generated spaghetti</li>
+<li>Even Karpathy abandoned vibe coding for his latest project</li>
+</ul>
+<h3>2. Market Gap</h3>
+<p>No one owns &quot;Rails for AI-generated apps&quot;:</p>
+<ul>
+<li>Microsoft is enterprise-focused (Azure AI Foundry)</li>
+<li>Vercel is platform-focused (v0)</li>
+<li>Anthropic is protocol-focused (MCP)</li>
+</ul>
+<h3>3. Adoption Path</h3>
+<p>Teams can adopt incrementally:</p>
+<ol>
+<li>Add component registry to existing Next.js app</li>
+<li>Convert functions to typed primitives</li>
+<li>Extract workflows to state machines</li>
+<li>Enable test generation</li>
+</ol>
+<p>No rewrite required.</p>
+<hr>
+<h2>Naming Considerations</h2>
+<table class="data-table">
+<thead>
+<tr>
+<th>Name</th>
+<th>Pros</th>
+<th>Cons</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Forge</strong></td>
+<td>You have signal-forge, implies building</td>
+<td>Common name</td>
+</tr>
+<tr>
+<td><strong>Construct</strong></td>
+<td>Implies structure, building</td>
+<td>Less memorable</td>
+</tr>
+<tr>
+<td><strong>Compose</strong></td>
+<td>AI composition, music metaphor</td>
+<td>Overused in tech</td>
+</tr>
+<tr>
+<td><strong>Axiom</strong></td>
+<td>Implies fundamental truths</td>
+<td>Too abstract</td>
+</tr>
+<tr>
+<td><strong>Baseline</strong></td>
+<td>Implies foundation, conventions</td>
+<td>Too generic</td>
+</tr>
+</tbody></table>
+<p><strong>Recommendation:</strong> <strong>Forge</strong> - aligns with signal-forge, implies crafting/building, suggests transformation.</p>
+<hr>
+<h2>Next Steps</h2>
+<ol>
+<li><strong>Validate with community</strong> - Share thesis, gather feedback</li>
+<li><strong>Draft specifications</strong> - Start with component registry</li>
+<li><strong>Build proof-of-concept</strong> - Extract from bc-migration</li>
+<li><strong>Create scaffold</strong> - <code>npx create-forge-app</code></li>
+<li><strong>Write manifesto</strong> - &quot;The Forge Doctrine&quot; (like Rails Doctrine)</li>
+</ol>
+<hr>
+<h2>Sources</h2>
+<ul>
+<li><a href="https://www.javaguides.net/2024/09/why-is-spring-boot-called-opinionated.html">Spring Boot Opinionated Defaults</a></li>
+<li><a href="https://rubyonrails.org/doctrine">The Ruby on Rails Doctrine</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Convention_over_configuration">Convention over Configuration</a></li>
+<li><a href="https://blogs.microsoft.com/blog/2025/05/19/microsoft-build-2025-the-age-of-ai-agents-and-building-the-open-agentic-web/">Microsoft Build 2025: The Age of AI Agents</a></li>
+<li><a href="https://azure.microsoft.com/en-us/blog/agent-factory-designing-the-open-agentic-web-stack/">Azure Agent Factory</a></li>
+<li><a href="https://annaarteeva.medium.com/the-era-of-ai-prototyping-comparison-of-lovable-bolt-replit-v0-96c6c200978d">AI Prototyping Tools Comparison</a></li>
+<li><a href="https://blog.tooljet.com/lovable-vs-bolt-vs-v0/">Lovable vs Bolt vs V0</a></li>
+</ul>
+
+            </article>
+        </main>
+    </div>
+</body>
+</html>

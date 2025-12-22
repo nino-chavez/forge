@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scope | Forge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg-primary: #0d0a14;
+    --bg-secondary: #1a1625;
+    --bg-tertiary: #252033;
+    --text-primary: #f9fafb;
+    --text-secondary: #9ca3af;
+    --text-muted: #6b7280;
+    --accent-purple: #a78bfa;
+    --accent-orange: #f97316;
+    --accent-green: #34d399;
+    --accent-cyan: #00D4D7;
+    --accent-blue: #60a5fa;
+    --accent-red: #f87171;
+    --accent-yellow: #fbbf24;
+    --border-color: #2d2640;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.6;
+}
+
+.layout { display: flex; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar {
+    width: 280px;
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border-color);
+    position: fixed;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 24px 0;
+}
+
+.sidebar-header {
+    padding: 0 24px 24px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.sidebar-header h1 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--accent-purple);
+    margin-bottom: 4px;
+}
+
+.sidebar-header a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+.sidebar-header a:hover {
+    text-decoration: underline;
+}
+
+.sidebar-header .doc-type {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-section {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.nav-section:last-child { border-bottom: none; }
+
+.nav-section-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 0 24px 8px;
+}
+
+.nav-link {
+    display: block;
+    padding: 8px 24px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s ease;
+}
+
+.nav-link:hover {
+    color: var(--text-primary);
+    background: rgba(167, 139, 250, 0.05);
+}
+
+.nav-link.active {
+    color: var(--accent-purple);
+    background: rgba(167, 139, 250, 0.1);
+    border-right: 2px solid var(--accent-purple);
+}
+
+/* Main Content */
+.main-content {
+    flex: 1;
+    margin-left: 280px;
+    padding: 48px 64px;
+    max-width: 1000px;
+}
+
+.doc-header {
+    margin-bottom: 48px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.classification {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(167, 139, 250, 0.1);
+    color: var(--accent-purple);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+}
+
+.doc-header h1 {
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 12px;
+}
+
+.doc-subtitle {
+    font-size: 18px;
+    color: var(--text-secondary);
+    margin-bottom: 24px;
+}
+
+.doc-meta {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+.meta-item {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.meta-item strong { color: var(--text-secondary); }
+
+.meta-item a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+.meta-item a:hover {
+    text-decoration: underline;
+}
+
+/* Sections */
+section { margin-bottom: 48px; }
+
+h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 24px;
+}
+
+h2 {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--accent-purple);
+    margin-bottom: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color);
+}
+
+h3 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 24px 0 16px;
+}
+
+h4 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin: 20px 0 12px;
+}
+
+p {
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+}
+
+/* Data Tables */
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 24px;
+    font-size: 14px;
+}
+
+.data-table th {
+    text-align: left;
+    padding: 12px 16px;
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    font-weight: 600;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-secondary);
+}
+
+.data-table tr:hover td {
+    background: rgba(167, 139, 250, 0.03);
+}
+
+.data-table code {
+    background: var(--bg-tertiary);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--accent-purple);
+}
+
+/* Code blocks */
+pre {
+    padding: 16px;
+    overflow-x: auto;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    margin-bottom: 24px;
+}
+
+pre code { background: none; padding: 0; }
+
+/* Inline code */
+code {
+    background: var(--bg-tertiary);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--accent-purple);
+}
+
+/* Lists */
+ul {
+    list-style: none;
+    margin-bottom: 16px;
+}
+
+ul li {
+    padding-left: 20px;
+    position: relative;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+ul li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 10px;
+    width: 6px;
+    height: 6px;
+    background: var(--accent-purple);
+    border-radius: 50%;
+}
+
+ol {
+    margin-bottom: 16px;
+    padding-left: 24px;
+    color: var(--text-secondary);
+}
+
+ol li {
+    margin-bottom: 8px;
+}
+
+/* Blockquote */
+blockquote {
+    border-left: 3px solid var(--accent-purple);
+    padding-left: 20px;
+    margin: 20px 0;
+    font-style: italic;
+    color: var(--text-secondary);
+}
+
+/* Links */
+a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* HR */
+hr {
+    border: none;
+    border-top: 1px solid var(--border-color);
+    margin: 32px 0;
+}
+
+/* Index page specific */
+.doc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px;
+    margin-bottom: 48px;
+}
+
+.doc-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 24px;
+    transition: all 0.15s ease;
+}
+
+.doc-card:hover {
+    border-color: var(--accent-purple);
+    transform: translateY(-2px);
+}
+
+.doc-card h3 {
+    margin: 0 0 8px;
+    color: var(--text-primary);
+}
+
+.doc-card p {
+    margin: 0 0 16px;
+    font-size: 14px;
+}
+
+.doc-card .links {
+    display: flex;
+    gap: 16px;
+    font-size: 13px;
+}
+
+.doc-card .links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.section-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .sidebar { display: none; }
+    .main-content { margin-left: 0; padding: 32px 24px; }
+}
+
+@media print {
+    .sidebar { display: none; }
+    .main-content { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+    <div class="layout">
+        
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h1><a href="../INDEX.html">Forge</a></h1>
+            <div class="doc-type">Documentation</div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Project</div>
+            
+                <a href="overview.html" class="nav-link">Forge</a>
+            
+                <a href="architecture.html" class="nav-link">Forge Architecture: Go + HTMX + Svelte Islands</a>
+            
+                <a href="rally-hq.html" class="nav-link">rally-hq Specification</a>
+            
+                <a href="scope.html" class="nav-link active">Scope</a>
+            
+                <a href="decisions.html" class="nav-link">Stack Decisions</a>
+            
+                <a href="decision-log.html" class="nav-link">Decision Log</a>
+            
+                <a href="progress.html" class="nav-link">Progress</a>
+            
+                <a href="learnings.html" class="nav-link">Learnings</a>
+            
+                <a href="audit.html" class="nav-link">Engineering Audit</a>
+            
+                <a href="12-factor-agents.html" class="nav-link">12-Factor Agents</a>
+            
+                <a href="build-time-agents.html" class="nav-link">Build-Time Agent Stack</a>
+            
+                <a href="runtime-agents.html" class="nav-link">Runtime Agent Stack</a>
+            
+                <a href="ai-integration-levels.html" class="nav-link">AI Integration Levels</a>
+            
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Research (Archived)</div>
+            
+                <a href="research/thesis.html" class="nav-link">The AI-Native Web Framework Thesis</a>
+            
+                <a href="research/stack-comparison.html" class="nav-link">Stack Comparison Matrix</a>
+            
+                <a href="research/red-team.html" class="nav-link">Red Team Analysis: AI-Native Stack</a>
+            
+                <a href="research/opportunities.html" class="nav-link">Opportunities: What You Could Build</a>
+            
+                <a href="research/agentic-standard.html" class="nav-link">The Agentic Web Standard</a>
+            
+        </div>
+    </nav>
+  
+
+        <main class="main-content">
+            <div class="doc-header">
+                <span class="classification">Project Doc</span>
+                <h1>Scope</h1>
+                <p class="doc-subtitle">What we're building, what we're not</p>
+                <div class="doc-meta">
+                    <span class="meta-item"><strong>Updated:</strong> December 2025</span>
+                    <span class="meta-item"><strong>Source:</strong> <a href="../SCOPE.md">SCOPE.md</a></span>
+                </div>
+            </div>
+
+            <article>
+                <h1>Scope</h1>
+<p>What we&#39;re building. What we&#39;re not. What&#39;s deferred.</p>
+<hr>
+<h2>The Goal</h2>
+<p><strong>A toolchain that makes &quot;forge new → forge deploy&quot; a complete workflow for agent-built applications.</strong></p>
+<p>Success = You can describe a feature, AI generates correct code against known patterns, tests verify it works, deploy ships it. The loop is tight and repeatable.</p>
+<hr>
+<h2>What We&#39;re Building</h2>
+<h3>Phase 1: Foundation (Current)</h3>
+<p>Build rally-hq by hand, following Forge conventions. No automation yet.</p>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li><input disabled="" type="checkbox"> Working rally-hq app with tournament management</li>
+<li><input disabled="" type="checkbox"> Component registry (documented, finite set)</li>
+<li><input disabled="" type="checkbox"> Primitives library (typed functions for all operations)</li>
+<li><input disabled="" type="checkbox"> Workflow definitions (tournament lifecycle as state machine)</li>
+<li><input disabled="" type="checkbox"> Property-based tests derived from primitives</li>
+<li><input disabled="" type="checkbox"> Deploy pipeline that &quot;just works&quot;</li>
+</ul>
+<p><strong>Exit criteria:</strong> rally-hq is deployed and functional. Conventions are proven, not theoretical.</p>
+<h3>Phase 2: Extraction</h3>
+<p>Extract patterns from rally-hq into reusable tooling.</p>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li><input disabled="" type="checkbox"> <code>forge new</code> - scaffolds project structure</li>
+<li><input disabled="" type="checkbox"> <code>forge test</code> - runs property-based tests</li>
+<li><input disabled="" type="checkbox"> <code>forge deploy</code> - deploys to chosen target</li>
+<li><input disabled="" type="checkbox"> Project template with conventions baked in</li>
+</ul>
+<p><strong>Exit criteria:</strong> Can scaffold a new app and deploy it with three commands.</p>
+<h3>Phase 3: Generation</h3>
+<p>Add AI-assisted feature generation.</p>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li><input disabled="" type="checkbox"> Feature spec format (structured, not freeform prompts)</li>
+<li><input disabled="" type="checkbox"> <code>forge feature</code> - AI generates against known patterns</li>
+<li><input disabled="" type="checkbox"> Feedback loop (test failures inform fixes)</li>
+</ul>
+<p><strong>Exit criteria:</strong> Can describe a feature and get working, tested code.</p>
+<h3>Phase 4: Polish</h3>
+<p>Make it usable by others.</p>
+<p><strong>Deliverables:</strong></p>
+<ul>
+<li><input disabled="" type="checkbox"> Documentation</li>
+<li><input disabled="" type="checkbox"> <code>npx create-forge-app</code></li>
+<li><input disabled="" type="checkbox"> Example apps beyond rally-hq</li>
+<li><input disabled="" type="checkbox"> Blog post / launch</li>
+</ul>
+<p><strong>Exit criteria:</strong> Someone else can use Forge without your help.</p>
+<hr>
+<h2>What We&#39;re NOT Building</h2>
+<table class="data-table">
+<thead>
+<tr>
+<th>Not This</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A new framework</td>
+<td>Using existing tools (Next.js/SvelteKit/etc) with opinions</td>
+</tr>
+<tr>
+<td>A component library</td>
+<td>Using shadcn/ui, adding registry metadata</td>
+</tr>
+<tr>
+<td>A database ORM</td>
+<td>Using Drizzle, adding primitive wrappers</td>
+</tr>
+<tr>
+<td>A hosting platform</td>
+<td>Using Vercel/Fly/Railway, adding deploy config</td>
+</tr>
+<tr>
+<td>An AI model</td>
+<td>Using Claude/GPT, adding structured prompts</td>
+</tr>
+</tbody></table>
+<p>Forge is glue + opinions, not novel technology.</p>
+<hr>
+<h2>What&#39;s Deferred</h2>
+<table class="data-table">
+<thead>
+<tr>
+<th>Deferred</th>
+<th>Revisit When</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Multiple runtime support (SvelteKit, Phoenix)</td>
+<td>After Next.js version works</td>
+</tr>
+<tr>
+<td>Visual editor / GUI</td>
+<td>After CLI works</td>
+</tr>
+<tr>
+<td>Team collaboration features</td>
+<td>After single-developer flow works</td>
+</tr>
+<tr>
+<td>Enterprise features (SSO, audit logs)</td>
+<td>After open source adoption</td>
+</tr>
+<tr>
+<td>Paid/hosted version</td>
+<td>After proving value</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Non-Goals</h2>
+<ul>
+<li>Competing with Vercel&#39;s v0 (different problem)</li>
+<li>Replacing human judgment (AI assists, doesn&#39;t replace)</li>
+<li>Supporting every framework (opinionated means choices)</li>
+<li>Backward compatibility with existing codebases (fresh starts only)</li>
+</ul>
+
+            </article>
+        </main>
+    </div>
+</body>
+</html>

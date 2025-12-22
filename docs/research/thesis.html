@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The AI-Native Web Framework Thesis | Forge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg-primary: #0d0a14;
+    --bg-secondary: #1a1625;
+    --bg-tertiary: #252033;
+    --text-primary: #f9fafb;
+    --text-secondary: #9ca3af;
+    --text-muted: #6b7280;
+    --accent-purple: #a78bfa;
+    --accent-orange: #f97316;
+    --accent-green: #34d399;
+    --accent-cyan: #00D4D7;
+    --accent-blue: #60a5fa;
+    --accent-red: #f87171;
+    --accent-yellow: #fbbf24;
+    --border-color: #2d2640;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.6;
+}
+
+.layout { display: flex; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar {
+    width: 280px;
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border-color);
+    position: fixed;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 24px 0;
+}
+
+.sidebar-header {
+    padding: 0 24px 24px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.sidebar-header h1 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--accent-purple);
+    margin-bottom: 4px;
+}
+
+.sidebar-header a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+.sidebar-header a:hover {
+    text-decoration: underline;
+}
+
+.sidebar-header .doc-type {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-section {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.nav-section:last-child { border-bottom: none; }
+
+.nav-section-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 0 24px 8px;
+}
+
+.nav-link {
+    display: block;
+    padding: 8px 24px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s ease;
+}
+
+.nav-link:hover {
+    color: var(--text-primary);
+    background: rgba(167, 139, 250, 0.05);
+}
+
+.nav-link.active {
+    color: var(--accent-purple);
+    background: rgba(167, 139, 250, 0.1);
+    border-right: 2px solid var(--accent-purple);
+}
+
+/* Main Content */
+.main-content {
+    flex: 1;
+    margin-left: 280px;
+    padding: 48px 64px;
+    max-width: 1000px;
+}
+
+.doc-header {
+    margin-bottom: 48px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.classification {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(167, 139, 250, 0.1);
+    color: var(--accent-purple);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+}
+
+.doc-header h1 {
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 12px;
+}
+
+.doc-subtitle {
+    font-size: 18px;
+    color: var(--text-secondary);
+    margin-bottom: 24px;
+}
+
+.doc-meta {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+.meta-item {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.meta-item strong { color: var(--text-secondary); }
+
+.meta-item a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+.meta-item a:hover {
+    text-decoration: underline;
+}
+
+/* Sections */
+section { margin-bottom: 48px; }
+
+h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 24px;
+}
+
+h2 {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--accent-purple);
+    margin-bottom: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color);
+}
+
+h3 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 24px 0 16px;
+}
+
+h4 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin: 20px 0 12px;
+}
+
+p {
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+}
+
+/* Data Tables */
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 24px;
+    font-size: 14px;
+}
+
+.data-table th {
+    text-align: left;
+    padding: 12px 16px;
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    font-weight: 600;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-secondary);
+}
+
+.data-table tr:hover td {
+    background: rgba(167, 139, 250, 0.03);
+}
+
+.data-table code {
+    background: var(--bg-tertiary);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--accent-purple);
+}
+
+/* Code blocks */
+pre {
+    padding: 16px;
+    overflow-x: auto;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    margin-bottom: 24px;
+}
+
+pre code { background: none; padding: 0; }
+
+/* Inline code */
+code {
+    background: var(--bg-tertiary);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--accent-purple);
+}
+
+/* Lists */
+ul {
+    list-style: none;
+    margin-bottom: 16px;
+}
+
+ul li {
+    padding-left: 20px;
+    position: relative;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+ul li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 10px;
+    width: 6px;
+    height: 6px;
+    background: var(--accent-purple);
+    border-radius: 50%;
+}
+
+ol {
+    margin-bottom: 16px;
+    padding-left: 24px;
+    color: var(--text-secondary);
+}
+
+ol li {
+    margin-bottom: 8px;
+}
+
+/* Blockquote */
+blockquote {
+    border-left: 3px solid var(--accent-purple);
+    padding-left: 20px;
+    margin: 20px 0;
+    font-style: italic;
+    color: var(--text-secondary);
+}
+
+/* Links */
+a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* HR */
+hr {
+    border: none;
+    border-top: 1px solid var(--border-color);
+    margin: 32px 0;
+}
+
+/* Index page specific */
+.doc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px;
+    margin-bottom: 48px;
+}
+
+.doc-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 24px;
+    transition: all 0.15s ease;
+}
+
+.doc-card:hover {
+    border-color: var(--accent-purple);
+    transform: translateY(-2px);
+}
+
+.doc-card h3 {
+    margin: 0 0 8px;
+    color: var(--text-primary);
+}
+
+.doc-card p {
+    margin: 0 0 16px;
+    font-size: 14px;
+}
+
+.doc-card .links {
+    display: flex;
+    gap: 16px;
+    font-size: 13px;
+}
+
+.doc-card .links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.section-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .sidebar { display: none; }
+    .main-content { margin-left: 0; padding: 32px 24px; }
+}
+
+@media print {
+    .sidebar { display: none; }
+    .main-content { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+    <div class="layout">
+        
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h1><a href="../../INDEX.html">Forge</a></h1>
+            <div class="doc-type">Documentation</div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Project</div>
+            
+                <a href="../overview.html" class="nav-link">Forge</a>
+            
+                <a href="../architecture.html" class="nav-link">Forge Architecture: Go + HTMX + Svelte Islands</a>
+            
+                <a href="../rally-hq.html" class="nav-link">rally-hq Specification</a>
+            
+                <a href="../scope.html" class="nav-link">Scope</a>
+            
+                <a href="../decisions.html" class="nav-link">Stack Decisions</a>
+            
+                <a href="../decision-log.html" class="nav-link">Decision Log</a>
+            
+                <a href="../progress.html" class="nav-link">Progress</a>
+            
+                <a href="../learnings.html" class="nav-link">Learnings</a>
+            
+                <a href="../audit.html" class="nav-link">Engineering Audit</a>
+            
+                <a href="../12-factor-agents.html" class="nav-link">12-Factor Agents</a>
+            
+                <a href="../build-time-agents.html" class="nav-link">Build-Time Agent Stack</a>
+            
+                <a href="../runtime-agents.html" class="nav-link">Runtime Agent Stack</a>
+            
+                <a href="../ai-integration-levels.html" class="nav-link">AI Integration Levels</a>
+            
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Research (Archived)</div>
+            
+                <a href="thesis.html" class="nav-link active">The AI-Native Web Framework Thesis</a>
+            
+                <a href="stack-comparison.html" class="nav-link">Stack Comparison Matrix</a>
+            
+                <a href="red-team.html" class="nav-link">Red Team Analysis: AI-Native Stack</a>
+            
+                <a href="opportunities.html" class="nav-link">Opportunities: What You Could Build</a>
+            
+                <a href="agentic-standard.html" class="nav-link">The Agentic Web Standard</a>
+            
+        </div>
+    </nav>
+  
+
+        <main class="main-content">
+            <div class="doc-header">
+                <span class="classification">Research Archive</span>
+                <h1>The AI-Native Web Framework Thesis</h1>
+                <p class="doc-subtitle">Why React is wrong for agentic coding</p>
+                <div class="doc-meta">
+                    <span class="meta-item"><strong>Updated:</strong> December 2025</span>
+                    <span class="meta-item"><strong>Source:</strong> <a href="../../research/AI-NATIVE-WEB-THESIS.md">research/AI-NATIVE-WEB-THESIS.md</a></span>
+                </div>
+            </div>
+
+            <article>
+                <h1>The AI-Native Web Framework Thesis</h1>
+<blockquote>
+<p>Analysis Date: December 21, 2025
+Status: You&#39;re Onto Something - But Too Early to Build</p>
+</blockquote>
+<h2>The Core Question</h2>
+<p><strong>&quot;If I were starting all my projects today, would I use a different stack from React?&quot;</strong></p>
+<p><strong>Answer: Yes, but not to any of the currently available alternatives.</strong></p>
+<hr>
+<h2>Why React is Wrong for Agentic Coding</h2>
+<h3>1. Training Data Bias Creates a Trap</h3>
+<p>LLMs are biased toward React because it dominates training data. This seems like an advantage but is actually a trap:</p>
+<ul>
+<li>LLMs generate React code that <em>compiles</em> but often fails at runtime</li>
+<li><a href="https://arxiv.org/abs/2409.11667">UICoder research</a> found UI code is &lt;1% of training datasets</li>
+<li>LLMs &quot;struggle to handle domain-specific UI patterns or produce compilable code&quot;</li>
+<li>Generated code often violates accessibility guidelines and has hidden bugs</li>
+</ul>
+<p><strong>The irony:</strong> React&#39;s popularity makes AI generate <em>more</em> React code, but not <em>better</em> React code.</p>
+<h3>2. React&#39;s Complexity Exceeds AI&#39;s Reasoning Capacity</h3>
+<p>React patterns that confuse LLMs:</p>
+<ul>
+<li><strong>Hooks rules</strong> (can&#39;t call conditionally, must be top-level)</li>
+<li><strong>Closure stale state</strong> in useEffect callbacks</li>
+<li><strong>Re-render cascades</strong> from improper memoization</li>
+<li><strong>Server vs Client component boundaries</strong> (Next.js 13+)</li>
+<li><strong>Hydration mismatches</strong> between SSR and client</li>
+</ul>
+<p>When handling streaming responses, developers &quot;start wrestling with ReadableStream and intricate useEffect hooks... Suddenly, a &#39;simple&#39; AI wrapper app is 500 lines of spaghetti code.&quot;</p>
+<h3>3. The &quot;Vibe Coding Hangover&quot; is Real</h3>
+<p>The industry is learning this the hard way:</p>
+<ul>
+<li><strong>45% of AI-generated code introduces security vulnerabilities</strong> (Veracode 2025)</li>
+<li><strong>Fortune 50 companies:</strong> AI-assisted devs produce 3-4x more code but 10x more security issues</li>
+<li><strong>40% of AI-generated queries</strong> vulnerable to SQL injection</li>
+<li><strong>21.7% of open-source model outputs</strong> hallucinate non-existent packages</li>
+</ul>
+<p>Even Karpathy (who coined &quot;vibe coding&quot;) hand-coded his latest project Nanochat because &quot;Claude/Codex agents just didn&#39;t work well enough at all.&quot;</p>
+<hr>
+<h2>What AI-Friendly Code Actually Looks Like</h2>
+<p>Research and practice reveal clear patterns:</p>
+<h3>1. Deterministic &gt; Generative</h3>
+<p>From <a href="https://arxiv.org/html/2508.02721">Blueprint First research</a>:</p>
+<blockquote>
+<p>&quot;Separate the rigid, predefined process flow from the flexible, model-driven execution of individual tasks.&quot;</p>
+</blockquote>
+<p>AI should <em>select from</em> components, not <em>invent</em> components.</p>
+<h3>2. Common Patterns &gt; Novel Abstractions</h3>
+<p>From <a href="https://simonwillison.net/2025/Mar/11/using-llms-for-code/">Simon Willison</a>:</p>
+<blockquote>
+<p>&quot;The more common the kind of code you write, the more likely an AI model will do a good job.&quot;</p>
+</blockquote>
+<p>Next.js + Tailwind works because it&#39;s common. Custom architectures fail.</p>
+<h3>3. Server-Rendered HTML &gt; Client-Side State</h3>
+<p>From <a href="https://htmx.org/essays/hypermedia-driven-applications/">HTMX philosophy</a>:</p>
+<blockquote>
+<p>&quot;We can use any programming language on the server side. We don&#39;t need lots of libraries and other cruft.&quot;</p>
+</blockquote>
+<p>HTMX reduced codebases by 67% compared to React in real-world ports.</p>
+<h3>4. Declarative Registries &gt; Freeform Generation</h3>
+<p>From <a href="https://www.copilotkit.ai/blog/the-three-kinds-of-generative-ui">CopilotKit analysis</a>:</p>
+<blockquote>
+<p>&quot;Declarative UI is the sweet spot for most agentic apps. It balances creativity with safety. You get variety without chaos.&quot;</p>
+</blockquote>
+<p>AI picks from a catalog of pre-approved components, not infinite possibility space.</p>
+<hr>
+<h2>The Framework That Should Exist</h2>
+<p>Based on all research, an AI-native web framework would have:</p>
+<table class="data-table">
+<thead>
+<tr>
+<th>Principle</th>
+<th>Implementation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Server-first</strong></td>
+<td>All state lives on server, HTML over the wire</td>
+</tr>
+<tr>
+<td><strong>Deterministic routing</strong></td>
+<td>File-based, no dynamic route generation</td>
+</tr>
+<tr>
+<td><strong>Component registry</strong></td>
+<td>Finite set of composable primitives</td>
+</tr>
+<tr>
+<td><strong>No client state</strong></td>
+<td>Eliminates hooks, effects, hydration bugs</td>
+</tr>
+<tr>
+<td><strong>Typed templates</strong></td>
+<td>Compiler catches errors before AI generates them</td>
+</tr>
+<tr>
+<td><strong>Single language</strong></td>
+<td>Same code runs server and generates HTML</td>
+</tr>
+</tbody></table>
+<h3>Closest Existing Options</h3>
+<table class="data-table">
+<thead>
+<tr>
+<th>Framework</th>
+<th>Matches</th>
+<th>Gaps</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Phoenix LiveView</strong></td>
+<td>Server-first, no client JS, typed</td>
+<td>Elixir learning curve, small ecosystem</td>
+</tr>
+<tr>
+<td><strong>Go + HTMX + Templ</strong></td>
+<td>Server-first, typed templates, fast</td>
+<td>No component registry, manual assembly</td>
+</tr>
+<tr>
+<td><strong>SvelteKit</strong></td>
+<td>Compiler-based, simpler than React</td>
+<td>Still has client state, scaling issues</td>
+</tr>
+<tr>
+<td><strong>Astro</strong></td>
+<td>Server-first, component islands</td>
+<td>Still pulls in React/Vue/Svelte</td>
+</tr>
+</tbody></table>
+<p><strong>None fully implement the vision.</strong> They&#39;re steps in the right direction, not the destination.</p>
+<hr>
+<h2>Why &quot;Too Early&quot;</h2>
+<h3>The Technology Gaps</h3>
+<ol>
+<li><p><strong>No AI-aware component registry exists</strong></p>
+<ul>
+<li>A2UI is closest but v0.8 preview only</li>
+<li>AG-UI focuses on agent protocols, not component catalogs</li>
+</ul>
+</li>
+<li><p><strong>No property-based test generation</strong></p>
+<ul>
+<li>fast-check exists but isn&#39;t AI-integrated</li>
+<li>AI can&#39;t verify its own output</li>
+</ul>
+</li>
+<li><p><strong>No deterministic workflow SDK</strong></p>
+<ul>
+<li>MCP is protocol-level, not workflow-level</li>
+<li>Blueprint First is research, not product</li>
+</ul>
+</li>
+<li><p><strong>Server-first frameworks aren&#39;t AI-optimized</strong></p>
+<ul>
+<li>LiveView is great but Elixir-only</li>
+<li>HTMX is library, not framework</li>
+</ul>
+</li>
+</ol>
+<h3>The Ecosystem Gaps</h3>
+<ol>
+<li><strong>Hiring:</strong> React developers are 10x more available than Elixir/Phoenix</li>
+<li><strong>Libraries:</strong> npm has 2M+ packages; Hex (Elixir) has 15K</li>
+<li><strong>Tooling:</strong> React DevTools, Storybook, Testing Library - nothing equivalent elsewhere</li>
+<li><strong>Deployment:</strong> Vercel, Netlify optimized for React/Next.js</li>
+</ol>
+<hr>
+<h2>The Opportunity You&#39;ve Identified</h2>
+<p>You&#39;re sensing something real. The opportunity has three layers:</p>
+<h3>Layer 1: Build the Registry (Near-term)</h3>
+<p>Create a <strong>finite, AI-composable component catalog</strong> for your apps:</p>
+<ul>
+<li>E-commerce primitives (product card, cart, checkout flow)</li>
+<li>Dashboard primitives (metric card, data table, chart)</li>
+<li>Form primitives (validated inputs, multi-step wizards)</li>
+</ul>
+<p>This works <em>with</em> your existing Next.js stack while preparing for the future.</p>
+<h3>Layer 2: Define the Workflow Primitives (Medium-term)</h3>
+<p>Create a <strong>deterministic workflow SDK</strong> on top of your component registry:</p>
+<ul>
+<li>Migration steps as pure functions (bc-migration already does this)</li>
+<li>UI flows as state machines</li>
+<li>API calls as typed commands</li>
+</ul>
+<p>This is the &quot;standard library&quot; gap you identified in the original analysis.</p>
+<h3>Layer 3: Build the Framework (Long-term)</h3>
+<p>When the ecosystem is ready:</p>
+<ul>
+<li>Server-first rendering with typed templates</li>
+<li>AI-aware component selection</li>
+<li>Property-based test generation</li>
+<li>Single-language (TypeScript or Elixir)</li>
+</ul>
+<p>This is 18-24 months away from being practical.</p>
+<hr>
+<h2>Recommended Path Forward</h2>
+<h3>For Your Existing Projects</h3>
+<p><strong>Don&#39;t migrate.</strong> The cost exceeds the benefit today.</p>
+<p>Instead, <strong>introduce AI-friendly patterns incrementally:</strong></p>
+<ol>
+<li>Create component registries within your Next.js apps</li>
+<li>Use Zod schemas everywhere (typed, deterministic)</li>
+<li>Prefer server actions over client state</li>
+<li>Build pure functions that AI can compose</li>
+</ol>
+<h3>For New Projects</h3>
+<p><strong>Evaluate per-project:</strong></p>
+<table class="data-table">
+<thead>
+<tr>
+<th>Project Type</th>
+<th>Recommendation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Complex app (rally-hq scale)</strong></td>
+<td>Next.js 16 + component registry</td>
+</tr>
+<tr>
+<td><strong>Simple dashboard</strong></td>
+<td>SvelteKit or Astro</td>
+</tr>
+<tr>
+<td><strong>CLI tool</strong></td>
+<td>Bun + TypeScript</td>
+</tr>
+<tr>
+<td><strong>Agent-native product</strong></td>
+<td>Phoenix LiveView (accept learning curve)</td>
+</tr>
+<tr>
+<td><strong>Prototype/experiment</strong></td>
+<td>Go + HTMX + Templ</td>
+</tr>
+</tbody></table>
+<h3>For the Framework Opportunity</h3>
+<p><strong>Document and build the missing pieces:</strong></p>
+<ol>
+<li>Component registry specification</li>
+<li>Workflow primitive SDK</li>
+<li>Property-based test generator for AI code</li>
+</ol>
+<p>These become the foundation of the framework when timing is right.</p>
+<hr>
+<h2>Conclusion</h2>
+<p><strong>You&#39;re onto something.</strong> The thesis is correct:</p>
+<blockquote>
+<p>React is the wrong abstraction for agentic coding. The future is server-first, declarative, and deterministic.</p>
+</blockquote>
+<p><strong>But you&#39;re too early to build a framework.</strong> The alternatives aren&#39;t mature enough, the ecosystem isn&#39;t ready, and the tooling doesn&#39;t exist.</p>
+<p><strong>The revised play: Define a Standard, Not a Framework</strong></p>
+<p>The opportunity isn&#39;t to build another framework—it&#39;s to define the <strong>conventions</strong> that make any framework AI-composable. Like Rails defined &quot;convention over configuration&quot; and Spring Boot defined &quot;opinionated defaults,&quot; the agentic web needs someone to define the patterns.</p>
+<p>See: <a href="./AGENTIC-WEB-STANDARD.md">AGENTIC-WEB-STANDARD.md</a> for the full specification approach.</p>
+<p><strong>Why specification-first wins:</strong></p>
+<ol>
+<li><strong>Framework-agnostic</strong> - Works with Next.js today, Phoenix tomorrow</li>
+<li><strong>Adoption path</strong> - Teams adopt conventions without rewriting</li>
+<li><strong>Ecosystem growth</strong> - Others can build implementations</li>
+<li><strong>AI training</strong> - Specification becomes training data</li>
+</ol>
+<p><strong>The execution path:</strong></p>
+<ol>
+<li>Define specifications (component registry, primitives, workflows, tests)</li>
+<li>Build reference implementation on Next.js (path of least resistance)</li>
+<li>Expand to SvelteKit, Phoenix, Go+HTMX</li>
+<li>Let the ecosystem adopt and extend</li>
+</ol>
+<p>The standard will exist. The question is whether you define it or follow someone else&#39;s.</p>
+<hr>
+<h2>Sources</h2>
+<h3>React/AI Code Generation Problems</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2409.11667">UICoder: Finetuning Large Language Models to Generate User Interface Code</a></li>
+<li><a href="https://dl.acm.org/doi/10.1145/3715726">DeclarUI: Bridging Design and Development</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Vibe_coding">Vibe coding - Wikipedia</a></li>
+<li><a href="https://thenewstack.io/ai-contrarians-on-the-problems-with-vibe-coding/">AI Contrarians on the Problems With Vibe Coding</a></li>
+<li><a href="https://zencoder.ai/blog/vibe-coding-risks">5 Vibe Coding Risks</a></li>
+</ul>
+<h3>Deterministic/AI-Friendly Patterns</h3>
+<ul>
+<li><a href="https://arxiv.org/html/2508.02721">Blueprint First, Model Second</a></li>
+<li><a href="https://simonwillison.net/2025/Mar/11/using-llms-for-code/">Simon Willison: Using LLMs for Code</a></li>
+<li><a href="https://medium.com/@adnanmasood/from-probabilistic-to-predictable-engineering-near-deterministic-llm-systems-for-consistent-6e8e62cf45f6">From Probabilistic to Predictable LLM Systems</a></li>
+</ul>
+<h3>Server-First Frameworks</h3>
+<ul>
+<li><a href="https://htmx.org/essays/hypermedia-driven-applications/">HTMX: Hypermedia-Driven Applications</a></li>
+<li><a href="https://htmx.org/essays/a-real-world-react-to-htmx-port/">A Real World React to HTMX Port</a></li>
+<li><a href="https://www.phoenixframework.org/blog/phoenix-liveview-1.0-released">Phoenix LiveView 1.0.0</a></li>
+<li><a href="https://lukaswerner.com/post/2023-10-20@An-Exploratory-Trip-Of-Templ-HTMX-and-Go">Go + HTMX + Templ</a></li>
+</ul>
+<h3>Declarative UI and Component Registries</h3>
+<ul>
+<li><a href="https://www.copilotkit.ai/blog/the-three-kinds-of-generative-ui">The Three Types of Generative UI</a></li>
+<li><a href="https://github.com/google/A2UI">Google A2UI</a></li>
+<li><a href="https://www.copilotkit.ai/ag-ui">AG-UI Protocol</a></li>
+</ul>
+
+            </article>
+        </main>
+    </div>
+</body>
+</html>

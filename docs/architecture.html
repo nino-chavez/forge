@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forge Architecture: Go + HTMX + Svelte Islands | Forge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg-primary: #0d0a14;
+    --bg-secondary: #1a1625;
+    --bg-tertiary: #252033;
+    --text-primary: #f9fafb;
+    --text-secondary: #9ca3af;
+    --text-muted: #6b7280;
+    --accent-purple: #a78bfa;
+    --accent-orange: #f97316;
+    --accent-green: #34d399;
+    --accent-cyan: #00D4D7;
+    --accent-blue: #60a5fa;
+    --accent-red: #f87171;
+    --accent-yellow: #fbbf24;
+    --border-color: #2d2640;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.6;
+}
+
+.layout { display: flex; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar {
+    width: 280px;
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border-color);
+    position: fixed;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 24px 0;
+}
+
+.sidebar-header {
+    padding: 0 24px 24px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.sidebar-header h1 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--accent-purple);
+    margin-bottom: 4px;
+}
+
+.sidebar-header a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+.sidebar-header a:hover {
+    text-decoration: underline;
+}
+
+.sidebar-header .doc-type {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-section {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.nav-section:last-child { border-bottom: none; }
+
+.nav-section-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 0 24px 8px;
+}
+
+.nav-link {
+    display: block;
+    padding: 8px 24px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s ease;
+}
+
+.nav-link:hover {
+    color: var(--text-primary);
+    background: rgba(167, 139, 250, 0.05);
+}
+
+.nav-link.active {
+    color: var(--accent-purple);
+    background: rgba(167, 139, 250, 0.1);
+    border-right: 2px solid var(--accent-purple);
+}
+
+/* Main Content */
+.main-content {
+    flex: 1;
+    margin-left: 280px;
+    padding: 48px 64px;
+    max-width: 1000px;
+}
+
+.doc-header {
+    margin-bottom: 48px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.classification {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(167, 139, 250, 0.1);
+    color: var(--accent-purple);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+}
+
+.doc-header h1 {
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 12px;
+}
+
+.doc-subtitle {
+    font-size: 18px;
+    color: var(--text-secondary);
+    margin-bottom: 24px;
+}
+
+.doc-meta {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+.meta-item {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.meta-item strong { color: var(--text-secondary); }
+
+.meta-item a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+.meta-item a:hover {
+    text-decoration: underline;
+}
+
+/* Sections */
+section { margin-bottom: 48px; }
+
+h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 24px;
+}
+
+h2 {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--accent-purple);
+    margin-bottom: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color);
+}
+
+h3 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 24px 0 16px;
+}
+
+h4 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin: 20px 0 12px;
+}
+
+p {
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+}
+
+/* Data Tables */
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 24px;
+    font-size: 14px;
+}
+
+.data-table th {
+    text-align: left;
+    padding: 12px 16px;
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    font-weight: 600;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-secondary);
+}
+
+.data-table tr:hover td {
+    background: rgba(167, 139, 250, 0.03);
+}
+
+.data-table code {
+    background: var(--bg-tertiary);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--accent-purple);
+}
+
+/* Code blocks */
+pre {
+    padding: 16px;
+    overflow-x: auto;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    margin-bottom: 24px;
+}
+
+pre code { background: none; padding: 0; }
+
+/* Inline code */
+code {
+    background: var(--bg-tertiary);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--accent-purple);
+}
+
+/* Lists */
+ul {
+    list-style: none;
+    margin-bottom: 16px;
+}
+
+ul li {
+    padding-left: 20px;
+    position: relative;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+ul li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 10px;
+    width: 6px;
+    height: 6px;
+    background: var(--accent-purple);
+    border-radius: 50%;
+}
+
+ol {
+    margin-bottom: 16px;
+    padding-left: 24px;
+    color: var(--text-secondary);
+}
+
+ol li {
+    margin-bottom: 8px;
+}
+
+/* Blockquote */
+blockquote {
+    border-left: 3px solid var(--accent-purple);
+    padding-left: 20px;
+    margin: 20px 0;
+    font-style: italic;
+    color: var(--text-secondary);
+}
+
+/* Links */
+a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* HR */
+hr {
+    border: none;
+    border-top: 1px solid var(--border-color);
+    margin: 32px 0;
+}
+
+/* Index page specific */
+.doc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px;
+    margin-bottom: 48px;
+}
+
+.doc-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 24px;
+    transition: all 0.15s ease;
+}
+
+.doc-card:hover {
+    border-color: var(--accent-purple);
+    transform: translateY(-2px);
+}
+
+.doc-card h3 {
+    margin: 0 0 8px;
+    color: var(--text-primary);
+}
+
+.doc-card p {
+    margin: 0 0 16px;
+    font-size: 14px;
+}
+
+.doc-card .links {
+    display: flex;
+    gap: 16px;
+    font-size: 13px;
+}
+
+.doc-card .links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.section-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .sidebar { display: none; }
+    .main-content { margin-left: 0; padding: 32px 24px; }
+}
+
+@media print {
+    .sidebar { display: none; }
+    .main-content { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+    <div class="layout">
+        
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h1><a href="../INDEX.html">Forge</a></h1>
+            <div class="doc-type">Documentation</div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Project</div>
+            
+                <a href="overview.html" class="nav-link">Forge</a>
+            
+                <a href="architecture.html" class="nav-link active">Forge Architecture: Go + HTMX + Svelte Islands</a>
+            
+                <a href="rally-hq.html" class="nav-link">rally-hq Specification</a>
+            
+                <a href="scope.html" class="nav-link">Scope</a>
+            
+                <a href="decisions.html" class="nav-link">Stack Decisions</a>
+            
+                <a href="decision-log.html" class="nav-link">Decision Log</a>
+            
+                <a href="progress.html" class="nav-link">Progress</a>
+            
+                <a href="learnings.html" class="nav-link">Learnings</a>
+            
+                <a href="audit.html" class="nav-link">Engineering Audit</a>
+            
+                <a href="12-factor-agents.html" class="nav-link">12-Factor Agents</a>
+            
+                <a href="build-time-agents.html" class="nav-link">Build-Time Agent Stack</a>
+            
+                <a href="runtime-agents.html" class="nav-link">Runtime Agent Stack</a>
+            
+                <a href="ai-integration-levels.html" class="nav-link">AI Integration Levels</a>
+            
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Research (Archived)</div>
+            
+                <a href="research/thesis.html" class="nav-link">The AI-Native Web Framework Thesis</a>
+            
+                <a href="research/stack-comparison.html" class="nav-link">Stack Comparison Matrix</a>
+            
+                <a href="research/red-team.html" class="nav-link">Red Team Analysis: AI-Native Stack</a>
+            
+                <a href="research/opportunities.html" class="nav-link">Opportunities: What You Could Build</a>
+            
+                <a href="research/agentic-standard.html" class="nav-link">The Agentic Web Standard</a>
+            
+        </div>
+    </nav>
+  
+
+        <main class="main-content">
+            <div class="doc-header">
+                <span class="classification">Project Doc</span>
+                <h1>Forge Architecture: Go + HTMX + Svelte Islands</h1>
+                <p class="doc-subtitle">Full technical architecture (Go + HTMX + Svelte islands)</p>
+                <div class="doc-meta">
+                    <span class="meta-item"><strong>Updated:</strong> December 2025</span>
+                    <span class="meta-item"><strong>Source:</strong> <a href="../ARCHITECTURE.md">ARCHITECTURE.md</a></span>
+                </div>
+            </div>
+
+            <article>
+                <h1>Forge Architecture: Go + HTMX + Svelte Islands</h1>
+<blockquote>
+<p><strong>Status:</strong> Approved
+<strong>Date:</strong> December 2025
+<strong>Supersedes:</strong> SvelteKit-only approach (see DECISION-LOG.md)</p>
+</blockquote>
+<hr>
+<h2>Executive Summary</h2>
+<p>Forge uses a <strong>hybrid architecture</strong> optimized for AI code generation:</p>
+<ul>
+<li><strong>Core (80%):</strong> Go + HTMX + Templ — server-rendered HTML, minimal JS</li>
+<li><strong>Islands (20%):</strong> Svelte components — for complex interactions that exceed HTML capabilities</li>
+</ul>
+<p>This provides the simplest possible patterns for AI while offering an escape hatch for developers who need rich client-side interactions.</p>
+<hr>
+<h2>Architecture Diagram</h2>
+<pre><code>┌─────────────────────────────────────────────────────────────────┐
+│                        Browser                                   │
+│  ┌───────────────────────────────────────────────────────────┐  │
+│  │                    HTMX Shell                              │  │
+│  │  ┌─────────────┐  ┌─────────────┐  ┌─────────────────┐   │  │
+│  │  │   Header    │  │   Nav       │  │   Content       │   │  │
+│  │  │   (HTML)    │  │   (HTML)    │  │   (HTML/HTMX)   │   │  │
+│  │  └─────────────┘  └─────────────┘  └─────────────────┘   │  │
+│  │                                                            │  │
+│  │  ┌─────────────────────┐  ┌─────────────────────────┐    │  │
+│  │  │   Svelte Island     │  │   Svelte Island         │    │  │
+│  │  │   (Bracket Editor)  │  │   (Seed Drag/Drop)      │    │  │
+│  │  └─────────────────────┘  └─────────────────────────┘    │  │
+│  └───────────────────────────────────────────────────────────┘  │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+                              │ HTTP/SSE
+                              ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                        Go Server                                 │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────────────────┐ │
+│  │   Router    │  │   Handlers  │  │   Templ Templates       │ │
+│  │   (stdlib)  │  │   (HTML)    │  │   (typed HTML)          │ │
+│  └─────────────┘  └─────────────┘  └─────────────────────────┘ │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────────────────┐ │
+│  │   SSE Hub   │  │   Services  │  │   Database (Postgres)   │ │
+│  │   (realtime)│  │   (business)│  │   via sqlc              │ │
+│  └─────────────┘  └─────────────┘  └─────────────────────────┘ │
+└─────────────────────────────────────────────────────────────────┘
+</code></pre>
+<hr>
+<h2>Core Principles</h2>
+<h3>1. Server is the Source of Truth</h3>
+<pre><code>State lives in: Postgres → Go → HTML → Browser
+Not in: Browser JS stores that sync with server
+</code></pre>
+<h3>2. HTML is the API</h3>
+<pre><code class="language-go">// The response IS the UI. No JSON → JS → DOM translation.
+func GetMatch(w http.ResponseWriter, r *http.Request) {
+    match := db.GetMatch(r.PathValue(&quot;id&quot;))
+    templ.Render(w, MatchCard(match))  // Returns HTML
+}
+</code></pre>
+<h3>3. Islands are Exceptions, Not the Rule</h3>
+<p>Use Svelte islands ONLY when:</p>
+<ul>
+<li>Drag and drop is required</li>
+<li>Complex gesture handling</li>
+<li>Real-time collaborative editing</li>
+<li>Heavy client-side computation</li>
+<li>Rich data visualization</li>
+</ul>
+<p>Do NOT use islands for:</p>
+<ul>
+<li>Forms (use HTML forms + HTMX)</li>
+<li>Lists (use HTMX + SSE)</li>
+<li>Navigation (use links + hx-boost)</li>
+<li>Modals (use HTMX + CSS)</li>
+<li>Tabs/accordions (use HTMX or CSS-only)</li>
+</ul>
+<hr>
+<h2>Technology Stack</h2>
+<h3>Core (Required)</h3>
+<table class="data-table">
+<thead>
+<tr>
+<th>Layer</th>
+<th>Technology</th>
+<th>Size</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Language</td>
+<td>Go 1.23+</td>
+<td>N/A</td>
+<td>Server runtime</td>
+</tr>
+<tr>
+<td>Router</td>
+<td>net/http (stdlib)</td>
+<td>0kb</td>
+<td>HTTP routing</td>
+</tr>
+<tr>
+<td>Templates</td>
+<td>Templ</td>
+<td>0kb runtime</td>
+<td>Type-safe HTML</td>
+</tr>
+<tr>
+<td>Interactivity</td>
+<td>HTMX 2.x</td>
+<td>~14kb</td>
+<td>HTML-over-the-wire</td>
+</tr>
+<tr>
+<td>Styling</td>
+<td>Tailwind CSS 4</td>
+<td>~10kb</td>
+<td>Utility CSS</td>
+</tr>
+<tr>
+<td>Database</td>
+<td>PostgreSQL 16</td>
+<td>N/A</td>
+<td>Primary data store</td>
+</tr>
+<tr>
+<td>DB Access</td>
+<td>sqlc</td>
+<td>0kb runtime</td>
+<td>Type-safe SQL</td>
+</tr>
+<tr>
+<td>Real-time</td>
+<td>SSE (stdlib)</td>
+<td>0kb</td>
+<td>Live updates</td>
+</tr>
+</tbody></table>
+<h3>Islands (When Needed)</h3>
+<table class="data-table">
+<thead>
+<tr>
+<th>Layer</th>
+<th>Technology</th>
+<th>Size</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Framework</td>
+<td>Svelte 5</td>
+<td>~5kb per island</td>
+<td>Reactive islands</td>
+</tr>
+<tr>
+<td>Build</td>
+<td>Vite</td>
+<td>Dev only</td>
+<td>Island compilation</td>
+</tr>
+<tr>
+<td>Typing</td>
+<td>TypeScript</td>
+<td>Dev only</td>
+<td>Island type safety</td>
+</tr>
+</tbody></table>
+<h3>Infrastructure</h3>
+<table class="data-table">
+<thead>
+<tr>
+<th>Layer</th>
+<th>Technology</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Deploy</td>
+<td>Fly.io or Railway</td>
+<td>Go hosting</td>
+</tr>
+<tr>
+<td>Database</td>
+<td>Supabase or Neon</td>
+<td>Managed Postgres</td>
+</tr>
+<tr>
+<td>CDN</td>
+<td>Cloudflare</td>
+<td>Static assets</td>
+</tr>
+<tr>
+<td>Auth</td>
+<td>Supabase Auth or custom</td>
+<td>Session-based</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Project Structure</h2>
+<pre><code>rally-hq/
+├── cmd/
+│   └── server/
+│       └── main.go              # Entry point
+├── internal/
+│   ├── handler/                 # HTTP handlers
+│   │   ├── tournament.go
+│   │   ├── match.go
+│   │   ├── team.go
+│   │   └── sse.go               # SSE broadcaster
+│   ├── service/                 # Business logic
+│   │   ├── tournament.go
+│   │   ├── bracket.go
+│   │   └── scoring.go
+│   ├── db/                      # Database layer
+│   │   ├── queries.sql          # SQL queries
+│   │   ├── queries.sql.go       # Generated by sqlc
+│   │   └── migrations/
+│   └── middleware/
+│       ├── auth.go
+│       └── logging.go
+├── templates/                   # Templ templates
+│   ├── layout.templ
+│   ├── components/
+│   │   ├── scoreboard.templ
+│   │   ├── match_card.templ
+│   │   ├── team_card.templ
+│   │   └── bracket.templ        # Static bracket (non-interactive)
+│   └── pages/
+│       ├── tournament.templ
+│       ├── match.templ
+│       └── admin.templ
+├── islands/                     # Svelte islands (separate build)
+│   ├── package.json
+│   ├── vite.config.ts
+│   ├── src/
+│   │   ├── BracketEditor.svelte # Interactive bracket
+│   │   ├── SeedSorter.svelte    # Drag-drop seeding
+│   │   └── lib/
+│   │       └── types.ts         # Shared types
+│   └── dist/                    # Built islands (gitignored)
+├── static/
+│   ├── htmx.min.js              # Vendored HTMX
+│   ├── styles.css               # Compiled Tailwind
+│   └── islands/                 # Compiled Svelte islands
+├── sqlc.yaml
+├── tailwind.config.js
+├── Makefile
+├── Dockerfile
+└── go.mod
+</code></pre>
+<hr>
+<h2>Island Architecture</h2>
+<h3>How Islands Mount</h3>
+<pre><code class="language-html">&lt;!-- In Templ template --&gt;
+&lt;div id=&quot;bracket-editor&quot;
+     data-island=&quot;BracketEditor&quot;
+     data-props=&#39;{&quot;tournamentId&quot;: &quot;123&quot;, &quot;teams&quot;: [...]}&#39;&gt;
+  &lt;!-- Fallback content for no-JS / loading --&gt;
+  &lt;noscript&gt;Interactive bracket requires JavaScript&lt;/noscript&gt;
+  &lt;div class=&quot;loading&quot;&gt;Loading bracket editor...&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;script type=&quot;module&quot;&gt;
+  // Island loader (tiny, ~500 bytes)
+  document.querySelectorAll(&#39;[data-island]&#39;).forEach(async (el) =&gt; {
+    const name = el.dataset.island;
+    const props = JSON.parse(el.dataset.props || &#39;{}&#39;);
+    const { mount } = await import(`/static/islands/${name}.js`);
+    mount(el, props);
+  });
+&lt;/script&gt;
+</code></pre>
+<h3>Island Component Pattern</h3>
+<pre><code class="language-svelte">&lt;!-- islands/src/BracketEditor.svelte --&gt;
+&lt;script lang=&quot;ts&quot;&gt;
+  import type { Team, Match } from &#39;./lib/types&#39;;
+
+  interface Props {
+    tournamentId: string;
+    teams: Team[];
+    matches: Match[];
+  }
+
+  let { tournamentId, teams, matches }: Props = $props();
+
+  // Island manages its own state
+  let bracket = $state(buildBracket(teams, matches));
+
+  // Communicate changes back to server
+  async function saveMatch(matchId: string, winnerId: string) {
+    const response = await fetch(`/api/match/${matchId}/winner`, {
+      method: &#39;POST&#39;,
+      body: JSON.stringify({ winnerId }),
+      headers: { &#39;Content-Type&#39;: &#39;application/json&#39; }
+    });
+
+    if (response.ok) {
+      // Update local state
+      bracket = updateBracket(bracket, matchId, winnerId);
+
+      // Trigger HTMX refresh of other elements if needed
+      htmx.trigger(document.body, &#39;bracket-updated&#39;);
+    }
+  }
+&lt;/script&gt;
+
+&lt;div class=&quot;bracket-editor&quot;&gt;
+  {#each bracket.rounds as round, i}
+    &lt;div class=&quot;round&quot;&gt;
+      &lt;h3&gt;Round {i + 1}&lt;/h3&gt;
+      {#each round.matches as match}
+        &lt;MatchNode {match} onWinnerSelect={saveMatch} /&gt;
+      {/each}
+    &lt;/div&gt;
+  {/each}
+&lt;/div&gt;
+</code></pre>
+<h3>Island ↔ HTMX Communication</h3>
+<p>Islands can trigger HTMX updates:</p>
+<pre><code class="language-svelte">// In island: trigger HTMX to refresh scoreboard
+htmx.trigger(&#39;#scoreboard&#39;, &#39;refresh&#39;);
+</code></pre>
+<pre><code class="language-html">&lt;!-- HTMX listens for island events --&gt;
+&lt;div id=&quot;scoreboard&quot;
+     hx-get=&quot;/tournament/123/scoreboard&quot;
+     hx-trigger=&quot;refresh from:body&quot;&gt;
+  &lt;!-- Server-rendered scoreboard --&gt;
+&lt;/div&gt;
+</code></pre>
+<p>HTMX can update island props:</p>
+<pre><code class="language-html">&lt;!-- HTMX response includes new island data --&gt;
+&lt;div id=&quot;bracket-editor&quot;
+     data-island=&quot;BracketEditor&quot;
+     data-props=&#39;{&quot;tournamentId&quot;: &quot;123&quot;, &quot;teams&quot;: [UPDATED]}&#39;&gt;
+&lt;/div&gt;
+</code></pre>
+<hr>
+<h2>Data Flow Patterns</h2>
+<h3>Pattern 1: Pure HTMX (80% of app)</h3>
+<pre><code>User Action → HTMX Request → Go Handler → Templ → HTML Response → DOM Swap
+</code></pre>
+<pre><code class="language-html">&lt;button hx-post=&quot;/match/123/score&quot;
+        hx-vals=&#39;{&quot;scoreA&quot;: 2, &quot;scoreB&quot;: 1}&#39;
+        hx-target=&quot;#match-123&quot;
+        hx-swap=&quot;outerHTML&quot;&gt;
+  Submit Score
+&lt;/button&gt;
+</code></pre>
+<h3>Pattern 2: SSE Real-time (Live updates)</h3>
+<pre><code>Server Event → SSE Broadcast → HTMX Receives → DOM Swap
+</code></pre>
+<pre><code class="language-html">&lt;div hx-ext=&quot;sse&quot; sse-connect=&quot;/tournament/123/live&quot;&gt;
+  &lt;div id=&quot;scoreboard&quot; sse-swap=&quot;score-update&quot;&gt;
+    &lt;!-- Updated by SSE --&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+</code></pre>
+<h3>Pattern 3: Island Interaction</h3>
+<pre><code>User Action → Svelte State → fetch() → Go API → JSON → Svelte Update
+                                              ↓
+                              (optional) htmx.trigger() → HTMX Refresh
+</code></pre>
+<h3>Pattern 4: Island + HTMX Hybrid</h3>
+<pre><code>Initial: Go renders page with island placeholder + props
+Island: Mounts, hydrates, becomes interactive
+Save: Island POSTs to Go, triggers HTMX refresh of related content
+</code></pre>
+<hr>
+<h2>Database Schema</h2>
+<pre><code class="language-sql">-- migrations/001_initial.sql
+
+CREATE TABLE tournaments (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name TEXT NOT NULL,
+    game TEXT NOT NULL,
+    format TEXT NOT NULL CHECK (format IN (&#39;single_elimination&#39;, &#39;double_elimination&#39;)),
+    status TEXT NOT NULL DEFAULT &#39;draft&#39; CHECK (status IN (&#39;draft&#39;, &#39;registration&#39;, &#39;in_progress&#39;, &#39;completed&#39;)),
+    max_teams INTEGER NOT NULL DEFAULT 16,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    organizer_id UUID NOT NULL REFERENCES users(id)
+);
+
+CREATE TABLE teams (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    tournament_id UUID NOT NULL REFERENCES tournaments(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    seed INTEGER,
+    status TEXT NOT NULL DEFAULT &#39;registered&#39; CHECK (status IN (&#39;registered&#39;, &#39;checked_in&#39;, &#39;eliminated&#39;, &#39;winner&#39;)),
+    captain_id UUID NOT NULL REFERENCES users(id),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE(tournament_id, name)
+);
+
+CREATE TABLE matches (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    tournament_id UUID NOT NULL REFERENCES tournaments(id) ON DELETE CASCADE,
+    round INTEGER NOT NULL,
+    position INTEGER NOT NULL,
+    team_a_id UUID REFERENCES teams(id),
+    team_b_id UUID REFERENCES teams(id),
+    winner_id UUID REFERENCES teams(id),
+    score_a INTEGER,
+    score_b INTEGER,
+    status TEXT NOT NULL DEFAULT &#39;pending&#39; CHECK (status IN (&#39;pending&#39;, &#39;in_progress&#39;, &#39;completed&#39;)),
+    scheduled_at TIMESTAMPTZ,
+    UNIQUE(tournament_id, round, position)
+);
+
+CREATE TABLE users (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    email TEXT UNIQUE NOT NULL,
+    display_name TEXT NOT NULL,
+    password_hash TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- Indexes for common queries
+CREATE INDEX idx_teams_tournament ON teams(tournament_id);
+CREATE INDEX idx_matches_tournament ON matches(tournament_id);
+CREATE INDEX idx_matches_status ON matches(status) WHERE status != &#39;completed&#39;;
+</code></pre>
+<hr>
+<h2>Example: Complete Match Flow</h2>
+<h3>1. View Match Page (HTMX)</h3>
+<pre><code class="language-go">// internal/handler/match.go
+func (h *Handler) GetMatch(w http.ResponseWriter, r *http.Request) {
+    matchID := r.PathValue(&quot;id&quot;)
+    match, _ := h.db.GetMatchWithTeams(r.Context(), matchID)
+    templates.MatchPage(match).Render(r.Context(), w)
+}
+</code></pre>
+<pre><code class="language-templ">// templates/pages/match.templ
+templ MatchPage(match db.MatchWithTeams) {
+    @Layout(&quot;Match&quot;) {
+        &lt;div class=&quot;match-container&quot;&gt;
+            @MatchCard(match)
+
+            &lt;div hx-ext=&quot;sse&quot; sse-connect={ fmt.Sprintf(&quot;/match/%s/live&quot;, match.ID) }&gt;
+                &lt;div id=&quot;score&quot; sse-swap=&quot;score-update&quot;&gt;
+                    @ScoreDisplay(match)
+                &lt;/div&gt;
+            &lt;/div&gt;
+
+            if match.Status == &quot;in_progress&quot; {
+                @ScoreForm(match)
+            }
+        &lt;/div&gt;
+    }
+}
+</code></pre>
+<h3>2. Submit Score (HTMX Form)</h3>
+<pre><code class="language-templ">// templates/components/score_form.templ
+templ ScoreForm(match db.MatchWithTeams) {
+    &lt;form hx-post={ fmt.Sprintf(&quot;/match/%s/score&quot;, match.ID) }
+          hx-target=&quot;#score&quot;
+          hx-swap=&quot;outerHTML&quot;
+          class=&quot;score-form&quot;&gt;
+        &lt;div class=&quot;flex gap-4&quot;&gt;
+            &lt;input type=&quot;number&quot; name=&quot;score_a&quot;
+                   value={ strconv.Itoa(match.ScoreA) }
+                   class=&quot;w-20 text-center text-2xl&quot; /&gt;
+            &lt;span class=&quot;text-2xl&quot;&gt;-&lt;/span&gt;
+            &lt;input type=&quot;number&quot; name=&quot;score_b&quot;
+                   value={ strconv.Itoa(match.ScoreB) }
+                   class=&quot;w-20 text-center text-2xl&quot; /&gt;
+        &lt;/div&gt;
+        &lt;button type=&quot;submit&quot; class=&quot;btn btn-primary&quot;&gt;
+            Update Score
+        &lt;/button&gt;
+    &lt;/form&gt;
+}
+</code></pre>
+<h3>3. Handler Updates &amp; Broadcasts</h3>
+<pre><code class="language-go">// internal/handler/match.go
+func (h *Handler) PostScore(w http.ResponseWriter, r *http.Request) {
+    matchID := r.PathValue(&quot;id&quot;)
+    scoreA, _ := strconv.Atoi(r.FormValue(&quot;score_a&quot;))
+    scoreB, _ := strconv.Atoi(r.FormValue(&quot;score_b&quot;))
+
+    // Update database
+    match, _ := h.db.UpdateMatchScore(r.Context(), db.UpdateMatchScoreParams{
+        ID:     matchID,
+        ScoreA: scoreA,
+        ScoreB: scoreB,
+    })
+
+    // Broadcast to spectators via SSE
+    html := templ.Render(templates.ScoreDisplay(match))
+    h.sse.Broadcast(matchID, &quot;score-update&quot;, html)
+
+    // Return updated score for the admin
+    templates.ScoreDisplay(match).Render(r.Context(), w)
+}
+</code></pre>
+<h3>4. SSE Broadcaster</h3>
+<pre><code class="language-go">// internal/handler/sse.go
+type SSEHub struct {
+    clients map[string]map[chan string]bool
+    mu      sync.RWMutex
+}
+
+func (h *SSEHub) Subscribe(matchID string) chan string {
+    h.mu.Lock()
+    defer h.mu.Unlock()
+
+    ch := make(chan string, 10)
+    if h.clients[matchID] == nil {
+        h.clients[matchID] = make(map[chan string]bool)
+    }
+    h.clients[matchID][ch] = true
+    return ch
+}
+
+func (h *SSEHub) Broadcast(matchID, event, data string) {
+    h.mu.RLock()
+    defer h.mu.RUnlock()
+
+    for ch := range h.clients[matchID] {
+        select {
+        case ch &lt;- fmt.Sprintf(&quot;event: %s\ndata: %s\n\n&quot;, event, data):
+        default:
+            // Client too slow, skip
+        }
+    }
+}
+
+func (h *Handler) MatchLiveStream(w http.ResponseWriter, r *http.Request) {
+    matchID := r.PathValue(&quot;id&quot;)
+
+    w.Header().Set(&quot;Content-Type&quot;, &quot;text/event-stream&quot;)
+    w.Header().Set(&quot;Cache-Control&quot;, &quot;no-cache&quot;)
+    w.Header().Set(&quot;Connection&quot;, &quot;keep-alive&quot;)
+
+    events := h.sse.Subscribe(matchID)
+    defer h.sse.Unsubscribe(matchID, events)
+
+    for {
+        select {
+        case event := &lt;-events:
+            fmt.Fprint(w, event)
+            w.(http.Flusher).Flush()
+        case &lt;-r.Context().Done():
+            return
+        }
+    }
+}
+</code></pre>
+<hr>
+<h2>Build &amp; Deploy</h2>
+<h3>Makefile</h3>
+<pre><code class="language-makefile">.PHONY: dev build deploy
+
+# Development
+dev:
+	@make -j2 dev-server dev-islands
+
+dev-server:
+	air  # Hot reload Go
+
+dev-islands:
+	cd islands &amp;&amp; npm run dev
+
+# Build
+build: build-islands build-server
+
+build-islands:
+	cd islands &amp;&amp; npm run build
+	cp -r islands/dist/* static/islands/
+
+build-server:
+	templ generate
+	go build -o bin/server ./cmd/server
+
+# Database
+db-migrate:
+	goose -dir internal/db/migrations postgres &quot;$$DATABASE_URL&quot; up
+
+db-generate:
+	sqlc generate
+
+# Deploy
+deploy: build
+	fly deploy
+</code></pre>
+<h3>Dockerfile</h3>
+<pre><code class="language-dockerfile">FROM golang:1.23-alpine AS builder
+
+WORKDIR /app
+COPY go.mod go.sum ./
+RUN go mod download
+
+COPY . .
+RUN go build -o server ./cmd/server
+
+FROM alpine:latest
+WORKDIR /app
+COPY --from=builder /app/server .
+COPY --from=builder /app/static ./static
+COPY --from=builder /app/templates ./templates
+
+EXPOSE 8080
+CMD [&quot;./server&quot;]
+</code></pre>
+<hr>
+<h2>AI Code Generation Guidelines</h2>
+<h3>For HTMX (Main App)</h3>
+<p>AI should generate:</p>
+<pre><code class="language-go">// Handler: receive request, fetch data, render template
+func GetTournament(w http.ResponseWriter, r *http.Request) {
+    id := r.PathValue(&quot;id&quot;)
+    t, _ := db.GetTournament(ctx, id)
+    templates.TournamentPage(t).Render(ctx, w)
+}
+</code></pre>
+<pre><code class="language-templ">// Template: HTML with HTMX attributes
+templ TournamentPage(t Tournament) {
+    &lt;div hx-get=&quot;/tournament/{t.ID}/matches&quot; hx-trigger=&quot;load&quot;&gt;
+        Loading matches...
+    &lt;/div&gt;
+}
+</code></pre>
+<h3>For Islands (Escape Hatch)</h3>
+<p>AI should generate:</p>
+<pre><code class="language-svelte">// Self-contained component with props
+&lt;script&gt;
+  let { data, onSave } = $props();
+  let state = $state(data);
+&lt;/script&gt;
+
+&lt;div&gt;
+  &lt;!-- Interactive UI --&gt;
+&lt;/div&gt;
+</code></pre>
+<h3>Patterns to Avoid</h3>
+<pre><code class="language-go">// DON&#39;T: Return JSON for UI
+json.NewEncoder(w).Encode(data)  // Only for islands
+
+// DO: Return HTML
+templates.Component(data).Render(ctx, w)
+</code></pre>
+<pre><code class="language-html">&lt;!-- DON&#39;T: Complex client state --&gt;
+&lt;script&gt;
+  const [state, setState] = useState(...)  // Not in HTMX world
+&lt;/script&gt;
+
+&lt;!-- DO: Server state + HTMX --&gt;
+&lt;div hx-get=&quot;/current-state&quot; hx-trigger=&quot;every 5s&quot;&gt;
+</code></pre>
+<hr>
+<h2>Migration Path from SvelteKit</h2>
+<p>If porting existing SvelteKit code:</p>
+<table class="data-table">
+<thead>
+<tr>
+<th>SvelteKit Pattern</th>
+<th>Go + HTMX Equivalent</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>+page.svelte</code></td>
+<td><code>templates/pages/*.templ</code></td>
+</tr>
+<tr>
+<td><code>+page.server.ts</code> (load)</td>
+<td>Go handler returning HTML</td>
+</tr>
+<tr>
+<td><code>+page.server.ts</code> (actions)</td>
+<td>Go handler for POST</td>
+</tr>
+<tr>
+<td>Svelte stores</td>
+<td>SSE + HTMX swaps</td>
+</tr>
+<tr>
+<td><code>$effect()</code></td>
+<td><code>hx-trigger</code></td>
+</tr>
+<tr>
+<td><code>&lt;form use:enhance&gt;</code></td>
+<td><code>&lt;form hx-post&gt;</code></td>
+</tr>
+<tr>
+<td>Complex component</td>
+<td>Svelte island</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Success Metrics</h2>
+<p>Validate this architecture by measuring:</p>
+<table class="data-table">
+<thead>
+<tr>
+<th>Metric</th>
+<th>Target</th>
+<th>How to Measure</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Initial page load</td>
+<td>&lt;100kb</td>
+<td>Browser DevTools</td>
+</tr>
+<tr>
+<td>Time to interactive</td>
+<td>&lt;1s</td>
+<td>Lighthouse</td>
+</tr>
+<tr>
+<td>AI code gen success</td>
+<td>&gt;85%</td>
+<td>Log compile success rate</td>
+</tr>
+<tr>
+<td>Island usage</td>
+<td>&lt;20% of pages</td>
+<td>Code audit</td>
+</tr>
+<tr>
+<td>SSE latency</td>
+<td>&lt;100ms</td>
+<td>Performance monitoring</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Next Steps</h2>
+<ol>
+<li>Initialize Go project with structure above</li>
+<li>Set up Templ and create base layout</li>
+<li>Implement tournament CRUD (pure HTMX)</li>
+<li>Add SSE for live updates</li>
+<li>Create first Svelte island (bracket editor)</li>
+<li>Deploy to Fly.io</li>
+<li>Document patterns in LEARNINGS.md</li>
+</ol>
+
+            </article>
+        </main>
+    </div>
+</body>
+</html>

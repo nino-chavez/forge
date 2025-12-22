@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Opportunities: What You Could Build | Forge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg-primary: #0d0a14;
+    --bg-secondary: #1a1625;
+    --bg-tertiary: #252033;
+    --text-primary: #f9fafb;
+    --text-secondary: #9ca3af;
+    --text-muted: #6b7280;
+    --accent-purple: #a78bfa;
+    --accent-orange: #f97316;
+    --accent-green: #34d399;
+    --accent-cyan: #00D4D7;
+    --accent-blue: #60a5fa;
+    --accent-red: #f87171;
+    --accent-yellow: #fbbf24;
+    --border-color: #2d2640;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.6;
+}
+
+.layout { display: flex; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar {
+    width: 280px;
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border-color);
+    position: fixed;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 24px 0;
+}
+
+.sidebar-header {
+    padding: 0 24px 24px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.sidebar-header h1 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--accent-purple);
+    margin-bottom: 4px;
+}
+
+.sidebar-header a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+.sidebar-header a:hover {
+    text-decoration: underline;
+}
+
+.sidebar-header .doc-type {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-section {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.nav-section:last-child { border-bottom: none; }
+
+.nav-section-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 0 24px 8px;
+}
+
+.nav-link {
+    display: block;
+    padding: 8px 24px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s ease;
+}
+
+.nav-link:hover {
+    color: var(--text-primary);
+    background: rgba(167, 139, 250, 0.05);
+}
+
+.nav-link.active {
+    color: var(--accent-purple);
+    background: rgba(167, 139, 250, 0.1);
+    border-right: 2px solid var(--accent-purple);
+}
+
+/* Main Content */
+.main-content {
+    flex: 1;
+    margin-left: 280px;
+    padding: 48px 64px;
+    max-width: 1000px;
+}
+
+.doc-header {
+    margin-bottom: 48px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.classification {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(167, 139, 250, 0.1);
+    color: var(--accent-purple);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+}
+
+.doc-header h1 {
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 12px;
+}
+
+.doc-subtitle {
+    font-size: 18px;
+    color: var(--text-secondary);
+    margin-bottom: 24px;
+}
+
+.doc-meta {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+.meta-item {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.meta-item strong { color: var(--text-secondary); }
+
+.meta-item a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+.meta-item a:hover {
+    text-decoration: underline;
+}
+
+/* Sections */
+section { margin-bottom: 48px; }
+
+h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 24px;
+}
+
+h2 {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--accent-purple);
+    margin-bottom: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color);
+}
+
+h3 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 24px 0 16px;
+}
+
+h4 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin: 20px 0 12px;
+}
+
+p {
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+}
+
+/* Data Tables */
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 24px;
+    font-size: 14px;
+}
+
+.data-table th {
+    text-align: left;
+    padding: 12px 16px;
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    font-weight: 600;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-secondary);
+}
+
+.data-table tr:hover td {
+    background: rgba(167, 139, 250, 0.03);
+}
+
+.data-table code {
+    background: var(--bg-tertiary);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--accent-purple);
+}
+
+/* Code blocks */
+pre {
+    padding: 16px;
+    overflow-x: auto;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    margin-bottom: 24px;
+}
+
+pre code { background: none; padding: 0; }
+
+/* Inline code */
+code {
+    background: var(--bg-tertiary);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--accent-purple);
+}
+
+/* Lists */
+ul {
+    list-style: none;
+    margin-bottom: 16px;
+}
+
+ul li {
+    padding-left: 20px;
+    position: relative;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+ul li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 10px;
+    width: 6px;
+    height: 6px;
+    background: var(--accent-purple);
+    border-radius: 50%;
+}
+
+ol {
+    margin-bottom: 16px;
+    padding-left: 24px;
+    color: var(--text-secondary);
+}
+
+ol li {
+    margin-bottom: 8px;
+}
+
+/* Blockquote */
+blockquote {
+    border-left: 3px solid var(--accent-purple);
+    padding-left: 20px;
+    margin: 20px 0;
+    font-style: italic;
+    color: var(--text-secondary);
+}
+
+/* Links */
+a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* HR */
+hr {
+    border: none;
+    border-top: 1px solid var(--border-color);
+    margin: 32px 0;
+}
+
+/* Index page specific */
+.doc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px;
+    margin-bottom: 48px;
+}
+
+.doc-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 24px;
+    transition: all 0.15s ease;
+}
+
+.doc-card:hover {
+    border-color: var(--accent-purple);
+    transform: translateY(-2px);
+}
+
+.doc-card h3 {
+    margin: 0 0 8px;
+    color: var(--text-primary);
+}
+
+.doc-card p {
+    margin: 0 0 16px;
+    font-size: 14px;
+}
+
+.doc-card .links {
+    display: flex;
+    gap: 16px;
+    font-size: 13px;
+}
+
+.doc-card .links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.section-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .sidebar { display: none; }
+    .main-content { margin-left: 0; padding: 32px 24px; }
+}
+
+@media print {
+    .sidebar { display: none; }
+    .main-content { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+    <div class="layout">
+        
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h1><a href="../../INDEX.html">Forge</a></h1>
+            <div class="doc-type">Documentation</div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Project</div>
+            
+                <a href="../overview.html" class="nav-link">Forge</a>
+            
+                <a href="../architecture.html" class="nav-link">Forge Architecture: Go + HTMX + Svelte Islands</a>
+            
+                <a href="../rally-hq.html" class="nav-link">rally-hq Specification</a>
+            
+                <a href="../scope.html" class="nav-link">Scope</a>
+            
+                <a href="../decisions.html" class="nav-link">Stack Decisions</a>
+            
+                <a href="../decision-log.html" class="nav-link">Decision Log</a>
+            
+                <a href="../progress.html" class="nav-link">Progress</a>
+            
+                <a href="../learnings.html" class="nav-link">Learnings</a>
+            
+                <a href="../audit.html" class="nav-link">Engineering Audit</a>
+            
+                <a href="../12-factor-agents.html" class="nav-link">12-Factor Agents</a>
+            
+                <a href="../build-time-agents.html" class="nav-link">Build-Time Agent Stack</a>
+            
+                <a href="../runtime-agents.html" class="nav-link">Runtime Agent Stack</a>
+            
+                <a href="../ai-integration-levels.html" class="nav-link">AI Integration Levels</a>
+            
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Research (Archived)</div>
+            
+                <a href="thesis.html" class="nav-link">The AI-Native Web Framework Thesis</a>
+            
+                <a href="stack-comparison.html" class="nav-link">Stack Comparison Matrix</a>
+            
+                <a href="red-team.html" class="nav-link">Red Team Analysis: AI-Native Stack</a>
+            
+                <a href="opportunities.html" class="nav-link active">Opportunities: What You Could Build</a>
+            
+                <a href="agentic-standard.html" class="nav-link">The Agentic Web Standard</a>
+            
+        </div>
+    </nav>
+  
+
+        <main class="main-content">
+            <div class="doc-header">
+                <span class="classification">Research Archive</span>
+                <h1>Opportunities: What You Could Build</h1>
+                <p class="doc-subtitle">Four buildable opportunities</p>
+                <div class="doc-meta">
+                    <span class="meta-item"><strong>Updated:</strong> December 2025</span>
+                    <span class="meta-item"><strong>Source:</strong> <a href="../../research/OPPORTUNITIES.md">research/OPPORTUNITIES.md</a></span>
+                </div>
+            </div>
+
+            <article>
+                <h1>Opportunities: What You Could Build</h1>
+<blockquote>
+<p>The gaps that nobody is filling</p>
+</blockquote>
+<h2>The Big Picture: Define a Standard</h2>
+<p>Before diving into specific opportunities, recognize the meta-opportunity:</p>
+<p><strong>You could define &quot;Spring Boot for Agentic Web Development&quot;</strong> - not by building a framework, but by defining the conventions that make any framework AI-composable.</p>
+<p>See: <a href="./AGENTIC-WEB-STANDARD.md">AGENTIC-WEB-STANDARD.md</a> for the full specification approach.</p>
+<p>The four opportunities below become the <strong>building blocks of that standard</strong>.</p>
+<hr>
+<h2>The Four Missing Pieces</h2>
+<p>You&#39;ve identified four gaps that remain unfilled:</p>
+<ol>
+<li><strong>Component Registry Specification</strong> (UI AI can assemble)</li>
+<li><strong>AI-Composable Primitives Library</strong> (Functions AI can compose)</li>
+<li><strong>Property-Based Testing Protocol</strong> (Verification AI can run)</li>
+<li><strong>Secure Tool Protocol</strong> (Tools AI can invoke safely)</li>
+</ol>
+<p>Each represents both a standalone opportunity AND a piece of the larger standard.</p>
+<hr>
+<h2>Opportunity 1: AI-Composable Primitives Library</h2>
+<h3>The Problem</h3>
+<p>There&#39;s no standard library of functions that AI can reliably compose. Every app reinvents:</p>
+<ul>
+<li>Data validation</li>
+<li>Error handling</li>
+<li>State machines</li>
+<li>API response shapes</li>
+<li>Form handling</li>
+</ul>
+<p>LLMs struggle because these patterns vary wildly between codebases.</p>
+<h3>The Solution</h3>
+<p>A <strong>finite, typed, documented set of primitives</strong> designed for AI composition:</p>
+<pre><code class="language-typescript">// Example: Migration primitive from bc-migration
+type MigrationStep&lt;TInput, TOutput&gt; = {
+  name: string;
+  description: string;  // For AI to understand
+  input: ZodSchema&lt;TInput&gt;;
+  output: ZodSchema&lt;TOutput&gt;;
+  execute: (input: TInput) =&gt; Promise&lt;TOutput&gt;;
+  rollback?: (output: TOutput) =&gt; Promise&lt;void&gt;;
+  validate?: (output: TOutput) =&gt; ValidationResult;
+};
+
+// AI can compose these reliably:
+const migrateCategoriesStep: MigrationStep&lt;WCCategory[], BCCategory[]&gt;;
+const migrateProductsStep: MigrationStep&lt;WCProduct[], BCProduct[]&gt;;
+const linkProductsStep: MigrationStep&lt;{products: BCProduct[], categories: BCCategory[]}, void&gt;;
+</code></pre>
+<h3>Implementation Path</h3>
+<ol>
+<li><strong>Extract from bc-migration</strong> - You already have migration primitives</li>
+<li><strong>Generalize patterns</strong> - Forms, API calls, state machines</li>
+<li><strong>Add AI metadata</strong> - Descriptions, constraints, examples</li>
+<li><strong>Publish as package</strong> - <code>@signal-forge/primitives</code></li>
+</ol>
+<h3>Market Fit</h3>
+<ul>
+<li>Every AI coding tool needs this</li>
+<li>No one has built it yet</li>
+<li>Your e-commerce expertise is differentiator</li>
+</ul>
+<hr>
+<h2>Opportunity 2: Property-Based Testing for AI Code</h2>
+<h3>The Problem</h3>
+<p>AI generates code that looks right but has edge cases. Current testing:</p>
+<ul>
+<li>Requires humans to write test cases</li>
+<li>Misses edge cases humans don&#39;t imagine</li>
+<li>Doesn&#39;t scale with AI code generation speed</li>
+</ul>
+<h3>The Solution</h3>
+<p><strong>AI generates property-based tests alongside code:</strong></p>
+<pre><code class="language-typescript">// AI generates this function:
+function calculateDiscount(price: number, percent: number): number {
+  return price * (1 - percent / 100);
+}
+
+// AI also generates these properties:
+import { fc } from &#39;fast-check&#39;;
+
+fc.assert(
+  // Property 1: Discount is always less than or equal to original
+  fc.property(fc.float({ min: 0 }), fc.float({ min: 0, max: 100 }),
+    (price, percent) =&gt; calculateDiscount(price, percent) &lt;= price
+  )
+);
+
+fc.assert(
+  // Property 2: 0% discount returns original price
+  fc.property(fc.float({ min: 0 }),
+    (price) =&gt; calculateDiscount(price, 0) === price
+  )
+);
+
+fc.assert(
+  // Property 3: 100% discount returns 0
+  fc.property(fc.float({ min: 0 }),
+    (price) =&gt; calculateDiscount(price, 100) === 0
+  )
+);
+</code></pre>
+<h3>Implementation Path</h3>
+<ol>
+<li><strong>Create prompt templates</strong> for property extraction</li>
+<li><strong>Build integration with fast-check</strong></li>
+<li><strong>Add to Claude Code workflow</strong> - Generate tests with code</li>
+<li><strong>Create VS Code extension</strong> - Run properties on save</li>
+</ol>
+<h3>Market Fit</h3>
+<ul>
+<li>fast-check has 3M+ weekly downloads</li>
+<li>No AI integration exists</li>
+<li>Addresses the &quot;vibe coding hangover&quot; problem directly</li>
+</ul>
+<hr>
+<h2>Opportunity 3: Secure Tool Protocol (MCP Alternative)</h2>
+<h3>The Problem</h3>
+<p>MCP has critical security gaps:</p>
+<ul>
+<li>2,000 exposed servers with zero auth</li>
+<li>No enterprise certifications (SOC2, PCI-DSS)</li>
+<li>OAuth 2.1 still draft</li>
+<li>Production incidents (Replit database deletion)</li>
+</ul>
+<h3>The Solution</h3>
+<p><strong>Enterprise-grade tool protocol</strong> with security-first design:</p>
+<table class="data-table">
+<thead>
+<tr>
+<th>Feature</th>
+<th>MCP</th>
+<th>Secure Alternative</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Authentication</td>
+<td>Draft OAuth</td>
+<td>mTLS + API keys</td>
+</tr>
+<tr>
+<td>Authorization</td>
+<td>None</td>
+<td>RBAC per tool</td>
+</tr>
+<tr>
+<td>Audit logging</td>
+<td>None</td>
+<td>Every invocation</td>
+</tr>
+<tr>
+<td>Data residency</td>
+<td>None</td>
+<td>Configurable</td>
+</tr>
+<tr>
+<td>Tool sandboxing</td>
+<td>None</td>
+<td>Container isolation</td>
+</tr>
+</tbody></table>
+<h3>Implementation Path</h3>
+<ol>
+<li><strong>Define security requirements</strong> based on your e-commerce context</li>
+<li><strong>Build reference implementation</strong> for bc-migration tools</li>
+<li><strong>Create compliance documentation</strong> (SOC2 controls mapping)</li>
+<li><strong>Open source with enterprise tier</strong></li>
+</ol>
+<h3>Market Fit</h3>
+<ul>
+<li>Every enterprise needs this</li>
+<li>MCP won&#39;t fix security fast enough</li>
+<li>Your BigCommerce/WooCommerce context = real compliance needs</li>
+</ul>
+<hr>
+<h2>Opportunity 4: The Component Registry (Near-term)</h2>
+<h3>The Problem</h3>
+<p>A2UI has the right idea (declarative component catalog) but:</p>
+<ul>
+<li>Only Web + Flutter</li>
+<li>v0.8 preview</li>
+<li>Limited component types</li>
+</ul>
+<h3>The Solution</h3>
+<p><strong>React-compatible component registry with AI metadata:</strong></p>
+<pre><code class="language-typescript">// Registry definition
+const registry = createRegistry({
+  components: {
+    ProductCard: {
+      description: &quot;Display a product with image, title, price, and add-to-cart&quot;,
+      props: ProductCardPropsSchema,
+      variants: [&#39;compact&#39;, &#39;detailed&#39;, &#39;featured&#39;],
+      examples: [
+        { title: &quot;Basic&quot;, props: { product: exampleProduct } },
+        { title: &quot;On Sale&quot;, props: { product: saleProduct, showBadge: true } },
+      ],
+    },
+    // ... more components
+  },
+});
+
+// AI can query the registry
+const available = registry.findComponents({
+  capability: &#39;display-product&#39;,
+  context: &#39;product-listing-page&#39;
+});
+// Returns: [&#39;ProductCard&#39;, &#39;ProductGrid&#39;, &#39;ProductCarousel&#39;]
+</code></pre>
+<h3>Implementation Path</h3>
+<ol>
+<li><strong>Audit your existing components</strong> across projects</li>
+<li><strong>Extract common patterns</strong> (cards, tables, forms, charts)</li>
+<li><strong>Add AI metadata</strong> (descriptions, capabilities, examples)</li>
+<li><strong>Build registry package</strong> with query API</li>
+</ol>
+<h3>Market Fit</h3>
+<ul>
+<li>Works with your existing Next.js apps</li>
+<li>No migration required</li>
+<li>Immediate productivity gain with Claude Code</li>
+</ul>
+<hr>
+<h2>Prioritization Matrix</h2>
+<table class="data-table">
+<thead>
+<tr>
+<th>Opportunity</th>
+<th>Effort</th>
+<th>Impact</th>
+<th>Timing</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Component Registry</strong></td>
+<td>Low</td>
+<td>High</td>
+<td>Now</td>
+</tr>
+<tr>
+<td><strong>AI Primitives Library</strong></td>
+<td>Medium</td>
+<td>High</td>
+<td>Q1 2025</td>
+</tr>
+<tr>
+<td><strong>Property-Based Tests</strong></td>
+<td>Medium</td>
+<td>Medium</td>
+<td>Q2 2025</td>
+</tr>
+<tr>
+<td><strong>Secure Tool Protocol</strong></td>
+<td>High</td>
+<td>High</td>
+<td>Q3 2025</td>
+</tr>
+</tbody></table>
+<h3>Recommended Sequence</h3>
+<ol>
+<li><strong>Component Registry</strong> - Immediate value, no migration</li>
+<li><strong>AI Primitives</strong> - Extract from bc-migration while fresh</li>
+<li><strong>Property Tests</strong> - Add to your workflow first, then package</li>
+<li><strong>Secure Protocol</strong> - When MCP limitations block you</li>
+</ol>
+<hr>
+<h2>How These Connect</h2>
+<pre><code>┌─────────────────────────────────────────────────────────────┐
+│                    AI-Native Framework                       │
+│  ┌─────────────────────────────────────────────────────┐    │
+│  │              Secure Tool Protocol                    │    │
+│  │         (Tools AI can invoke safely)                 │    │
+│  └─────────────────────────────────────────────────────┘    │
+│                           │                                  │
+│  ┌─────────────────────────────────────────────────────┐    │
+│  │           AI Primitives Library                      │    │
+│  │    (Functions AI can compose reliably)               │    │
+│  └─────────────────────────────────────────────────────┘    │
+│                           │                                  │
+│  ┌─────────────────────────────────────────────────────┐    │
+│  │           Component Registry                         │    │
+│  │     (UI AI can assemble predictably)                 │    │
+│  └─────────────────────────────────────────────────────┘    │
+│                           │                                  │
+│  ┌─────────────────────────────────────────────────────┐    │
+│  │        Property-Based Test Generator                 │    │
+│  │      (Verification AI can run automatically)         │    │
+│  └─────────────────────────────────────────────────────┘    │
+└─────────────────────────────────────────────────────────────┘
+</code></pre>
+<p>These four pieces ARE the agentic web standard. Build them as specifications first, then reference implementations, then let the ecosystem adopt.</p>
+<hr>
+<h2>The Standard Approach</h2>
+<p>Instead of building four separate libraries, define <strong>one cohesive standard</strong> with four specifications:</p>
+<pre><code>@forge/standard
+├── specs/
+│   ├── component-registry.schema.json
+│   ├── primitive-function.schema.json
+│   ├── workflow-state-machine.schema.json
+│   └── test-generation.schema.json
+├── reference/
+│   ├── nextjs/           # Reference implementation
+│   ├── sveltekit/        # Future
+│   └── phoenix/          # Future
+└── docs/
+    └── THE-FORGE-DOCTRINE.md
+</code></pre>
+<h3>Why This Wins</h3>
+<table class="data-table">
+<thead>
+<tr>
+<th>Approach</th>
+<th>Outcome</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Build 4 libraries</td>
+<td>Fragmented adoption, competing with existing tools</td>
+</tr>
+<tr>
+<td>Define 1 standard</td>
+<td>Unified vision, others build implementations, you own the spec</td>
+</tr>
+</tbody></table>
+<p>This is how Rails won (doctrine + conventions), how Spring Boot won (opinionated starters), and how REST/GraphQL became universal (specification + reference implementations).</p>
+<hr>
+<h2>Competitive Landscape</h2>
+<h3>Who Could Build This (But Hasn&#39;t)</h3>
+<table class="data-table">
+<thead>
+<tr>
+<th>Player</th>
+<th>Why They Haven&#39;t</th>
+<th>Your Advantage</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Vercel</strong></td>
+<td>Platform-focused (v0), not convention-focused</td>
+<td>You&#39;re framework-agnostic</td>
+</tr>
+<tr>
+<td><strong>Anthropic</strong></td>
+<td>Protocol-focused (MCP), not application-focused</td>
+<td>You&#39;re full-stack</td>
+</tr>
+<tr>
+<td><strong>Microsoft</strong></td>
+<td>Enterprise-focused (Azure AI Foundry)</td>
+<td>You&#39;re developer-focused</td>
+</tr>
+<tr>
+<td><strong>Google</strong></td>
+<td>Just launched A2UI, still maturing</td>
+<td>You can move faster</td>
+</tr>
+</tbody></table>
+<h3>Market Timing</h3>
+<p>The &quot;vibe coding hangover&quot; creates demand NOW:</p>
+<ul>
+<li>45% of AI-generated code has security vulnerabilities</li>
+<li>Senior engineers burning out on AI-generated spaghetti</li>
+<li>Even Karpathy abandoned vibe coding</li>
+</ul>
+<p><strong>Window: 12-18 months before a major player defines this.</strong></p>
+<hr>
+<h2>Next Steps</h2>
+<h3>Phase 1: Define (Q1 2025)</h3>
+<ul>
+<li><input disabled="" type="checkbox"> Write THE-FORGE-DOCTRINE.md (philosophy document)</li>
+<li><input disabled="" type="checkbox"> Draft component-registry.schema.json</li>
+<li><input disabled="" type="checkbox"> Draft primitive-function.schema.json</li>
+<li><input disabled="" type="checkbox"> Get feedback from 5-10 developers</li>
+</ul>
+<h3>Phase 2: Implement (Q2 2025)</h3>
+<ul>
+<li><input disabled="" type="checkbox"> Build Next.js reference implementation</li>
+<li><input disabled="" type="checkbox"> Create <code>npx create-forge-app</code> scaffold</li>
+<li><input disabled="" type="checkbox"> Extract primitives from bc-migration</li>
+<li><input disabled="" type="checkbox"> Build component registry from rally-hq/six</li>
+</ul>
+<h3>Phase 3: Launch (Q3 2025)</h3>
+<ul>
+<li><input disabled="" type="checkbox"> Publish specifications</li>
+<li><input disabled="" type="checkbox"> Release reference implementation</li>
+<li><input disabled="" type="checkbox"> Write launch blog post: &quot;The Agentic Web Needs Conventions&quot;</li>
+<li><input disabled="" type="checkbox"> Submit to Hacker News / dev.to / etc.</li>
+</ul>
+<h3>Phase 4: Grow (Q4 2025+)</h3>
+<ul>
+<li><input disabled="" type="checkbox"> SvelteKit implementation</li>
+<li><input disabled="" type="checkbox"> Phoenix LiveView implementation</li>
+<li><input disabled="" type="checkbox"> VS Code extension</li>
+<li><input disabled="" type="checkbox"> Claude Code native integration</li>
+</ul>
+
+            </article>
+        </main>
+    </div>
+</body>
+</html>

@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Integration Levels | Forge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg-primary: #0d0a14;
+    --bg-secondary: #1a1625;
+    --bg-tertiary: #252033;
+    --text-primary: #f9fafb;
+    --text-secondary: #9ca3af;
+    --text-muted: #6b7280;
+    --accent-purple: #a78bfa;
+    --accent-orange: #f97316;
+    --accent-green: #34d399;
+    --accent-cyan: #00D4D7;
+    --accent-blue: #60a5fa;
+    --accent-red: #f87171;
+    --accent-yellow: #fbbf24;
+    --border-color: #2d2640;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.6;
+}
+
+.layout { display: flex; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar {
+    width: 280px;
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border-color);
+    position: fixed;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 24px 0;
+}
+
+.sidebar-header {
+    padding: 0 24px 24px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.sidebar-header h1 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--accent-purple);
+    margin-bottom: 4px;
+}
+
+.sidebar-header a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+.sidebar-header a:hover {
+    text-decoration: underline;
+}
+
+.sidebar-header .doc-type {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-section {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.nav-section:last-child { border-bottom: none; }
+
+.nav-section-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 0 24px 8px;
+}
+
+.nav-link {
+    display: block;
+    padding: 8px 24px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s ease;
+}
+
+.nav-link:hover {
+    color: var(--text-primary);
+    background: rgba(167, 139, 250, 0.05);
+}
+
+.nav-link.active {
+    color: var(--accent-purple);
+    background: rgba(167, 139, 250, 0.1);
+    border-right: 2px solid var(--accent-purple);
+}
+
+/* Main Content */
+.main-content {
+    flex: 1;
+    margin-left: 280px;
+    padding: 48px 64px;
+    max-width: 1000px;
+}
+
+.doc-header {
+    margin-bottom: 48px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.classification {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(167, 139, 250, 0.1);
+    color: var(--accent-purple);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+}
+
+.doc-header h1 {
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 12px;
+}
+
+.doc-subtitle {
+    font-size: 18px;
+    color: var(--text-secondary);
+    margin-bottom: 24px;
+}
+
+.doc-meta {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+.meta-item {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.meta-item strong { color: var(--text-secondary); }
+
+.meta-item a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+.meta-item a:hover {
+    text-decoration: underline;
+}
+
+/* Sections */
+section { margin-bottom: 48px; }
+
+h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 24px;
+}
+
+h2 {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--accent-purple);
+    margin-bottom: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color);
+}
+
+h3 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 24px 0 16px;
+}
+
+h4 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin: 20px 0 12px;
+}
+
+p {
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+}
+
+/* Data Tables */
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 24px;
+    font-size: 14px;
+}
+
+.data-table th {
+    text-align: left;
+    padding: 12px 16px;
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    font-weight: 600;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-secondary);
+}
+
+.data-table tr:hover td {
+    background: rgba(167, 139, 250, 0.03);
+}
+
+.data-table code {
+    background: var(--bg-tertiary);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--accent-purple);
+}
+
+/* Code blocks */
+pre {
+    padding: 16px;
+    overflow-x: auto;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    margin-bottom: 24px;
+}
+
+pre code { background: none; padding: 0; }
+
+/* Inline code */
+code {
+    background: var(--bg-tertiary);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--accent-purple);
+}
+
+/* Lists */
+ul {
+    list-style: none;
+    margin-bottom: 16px;
+}
+
+ul li {
+    padding-left: 20px;
+    position: relative;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+ul li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 10px;
+    width: 6px;
+    height: 6px;
+    background: var(--accent-purple);
+    border-radius: 50%;
+}
+
+ol {
+    margin-bottom: 16px;
+    padding-left: 24px;
+    color: var(--text-secondary);
+}
+
+ol li {
+    margin-bottom: 8px;
+}
+
+/* Blockquote */
+blockquote {
+    border-left: 3px solid var(--accent-purple);
+    padding-left: 20px;
+    margin: 20px 0;
+    font-style: italic;
+    color: var(--text-secondary);
+}
+
+/* Links */
+a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* HR */
+hr {
+    border: none;
+    border-top: 1px solid var(--border-color);
+    margin: 32px 0;
+}
+
+/* Index page specific */
+.doc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px;
+    margin-bottom: 48px;
+}
+
+.doc-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 24px;
+    transition: all 0.15s ease;
+}
+
+.doc-card:hover {
+    border-color: var(--accent-purple);
+    transform: translateY(-2px);
+}
+
+.doc-card h3 {
+    margin: 0 0 8px;
+    color: var(--text-primary);
+}
+
+.doc-card p {
+    margin: 0 0 16px;
+    font-size: 14px;
+}
+
+.doc-card .links {
+    display: flex;
+    gap: 16px;
+    font-size: 13px;
+}
+
+.doc-card .links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.section-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .sidebar { display: none; }
+    .main-content { margin-left: 0; padding: 32px 24px; }
+}
+
+@media print {
+    .sidebar { display: none; }
+    .main-content { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+    <div class="layout">
+        
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h1><a href="../INDEX.html">Forge</a></h1>
+            <div class="doc-type">Documentation</div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Project</div>
+            
+                <a href="overview.html" class="nav-link">Forge</a>
+            
+                <a href="architecture.html" class="nav-link">Forge Architecture: Go + HTMX + Svelte Islands</a>
+            
+                <a href="rally-hq.html" class="nav-link">rally-hq Specification</a>
+            
+                <a href="scope.html" class="nav-link">Scope</a>
+            
+                <a href="decisions.html" class="nav-link">Stack Decisions</a>
+            
+                <a href="decision-log.html" class="nav-link">Decision Log</a>
+            
+                <a href="progress.html" class="nav-link">Progress</a>
+            
+                <a href="learnings.html" class="nav-link">Learnings</a>
+            
+                <a href="audit.html" class="nav-link">Engineering Audit</a>
+            
+                <a href="12-factor-agents.html" class="nav-link">12-Factor Agents</a>
+            
+                <a href="build-time-agents.html" class="nav-link">Build-Time Agent Stack</a>
+            
+                <a href="runtime-agents.html" class="nav-link">Runtime Agent Stack</a>
+            
+                <a href="ai-integration-levels.html" class="nav-link active">AI Integration Levels</a>
+            
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Research (Archived)</div>
+            
+                <a href="research/thesis.html" class="nav-link">The AI-Native Web Framework Thesis</a>
+            
+                <a href="research/stack-comparison.html" class="nav-link">Stack Comparison Matrix</a>
+            
+                <a href="research/red-team.html" class="nav-link">Red Team Analysis: AI-Native Stack</a>
+            
+                <a href="research/opportunities.html" class="nav-link">Opportunities: What You Could Build</a>
+            
+                <a href="research/agentic-standard.html" class="nav-link">The Agentic Web Standard</a>
+            
+        </div>
+    </nav>
+  
+
+        <main class="main-content">
+            <div class="doc-header">
+                <span class="classification">Project Doc</span>
+                <h1>AI Integration Levels</h1>
+                <p class="doc-subtitle">Decision framework for AI integration depth</p>
+                <div class="doc-meta">
+                    <span class="meta-item"><strong>Updated:</strong> December 2025</span>
+                    <span class="meta-item"><strong>Source:</strong> <a href="../AI-INTEGRATION-LEVELS.md">AI-INTEGRATION-LEVELS.md</a></span>
+                </div>
+            </div>
+
+            <article>
+                <h1>AI Integration Levels</h1>
+<blockquote>
+<p><strong>Status:</strong> Draft
+<strong>Purpose:</strong> Decision framework for how deeply to integrate AI into an application</p>
+</blockquote>
+<hr>
+<h2>The Four Dimensions</h2>
+<p>AI integration isn&#39;t just one spectrum. There are <strong>four orthogonal dimensions</strong>:</p>
+<pre><code>┌─────────────────────────────────────────────────────────────────────┐
+│  DIMENSION 1: AI CONSUMER                                           │
+│  How your app USES AI                                               │
+│  Level 0 → Level 1 → Level 2 → Level 3                             │
+│  (none)   (assist)   (generate) (co-create)                        │
+└─────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────┐
+│  DIMENSION 2: AI PRODUCER                                           │
+│  How your app IS CONSUMED BY external AI                            │
+│  Invisible → Crawlable → Agent-Ready → Agent-Enabled               │
+└─────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────┐
+│  DIMENSION 3: AGENT ORCHESTRATION                                   │
+│  How your app COORDINATES with other agents                         │
+│  None → MCP Tools → A2A Protocol → Orchestration Hub               │
+└─────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────┐
+│  DIMENSION 4: AGENT COMMERCE                                        │
+│  How your app TRANSACTS via agents                                  │
+│  None → Read-Only → ACP Checkout → AP2 Delegated                   │
+└─────────────────────────────────────────────────────────────────────┘
+</code></pre>
+<p>An app can be at any combination. For example:</p>
+<ul>
+<li><strong>SIX:</strong> Consumer L3, Producer Agent-Ready, No Orchestration, No Commerce</li>
+<li><strong>Walmart (Sparky):</strong> Consumer L2, Producer Agent-Enabled, Orchestration Hub, Full Commerce</li>
+</ul>
+<hr>
+<h2>Dimension 1: AI Consumer (Original L0-L3)</h2>
+<p>How your app USES AI at runtime.</p>
+<pre><code>Level 0          Level 1          Level 2          Level 3
+No Runtime AI    AI-Assisted      AI-Generated     AI Co-Creation
+     │               │                │                │
+     ▼               ▼                ▼                ▼
+Static CRUD      Enhanced         Agent picks      Bidirectional
+                 queries          components       state sync
+</code></pre>
+<hr>
+<h2>Level 0: No Runtime AI</h2>
+<p><strong>What it is:</strong> Traditional web application. AI may assist development (build-time), but the running app has no AI features.</p>
+<p><strong>User experience:</strong> Deterministic. Same input → same output.</p>
+<p><strong>Examples from workspace:</strong></p>
+<ul>
+<li>Home Dashboard (IoT control)</li>
+<li>Signal Dispatch Blog (static content)</li>
+<li>Signal X Studio Website (portfolio)</li>
+</ul>
+<p><strong>Tech requirements:</strong></p>
+<ul>
+<li>Standard Go + HTMX + Templ</li>
+<li>No LLM API calls</li>
+<li>No streaming complexity</li>
+<li>No AI cost management</li>
+</ul>
+<p><strong>When to use:</strong></p>
+<ul>
+<li>CRUD applications</li>
+<li>Content sites</li>
+<li>Admin dashboards</li>
+<li>Apps where determinism is critical</li>
+</ul>
+<p><strong>Forge stack mapping:</strong></p>
+<pre><code>Go + net/http + Templ + HTMX + PostgreSQL
+No additional AI infrastructure needed
+</code></pre>
+<hr>
+<h2>Level 1: AI-Assisted Queries</h2>
+<p><strong>What it is:</strong> AI enhances existing features but doesn&#39;t drive the UI. Search is smarter. Analytics include insights. Suggestions appear.</p>
+<p><strong>User experience:</strong> Mostly deterministic with AI-enhanced features. User may not realize AI is involved.</p>
+<p><strong>Examples from workspace:</strong></p>
+<ul>
+<li>RIX (tournament management with smart scheduling)</li>
+<li>Nino Chavez Gallery (AI-powered photo tagging)</li>
+<li>Nino Chavez Website (SEO insights)</li>
+</ul>
+<p><strong>AI Features:</strong></p>
+<ul>
+<li>Search enhancement (semantic search, query expansion)</li>
+<li>Content enrichment (auto-tagging, summarization)</li>
+<li>Recommendations (based on embeddings)</li>
+<li>Analytics insights (trend detection)</li>
+</ul>
+<p><strong>Tech requirements:</strong></p>
+<ul>
+<li>AI service layer (internal/ai/)</li>
+<li>Rate limiting (simple, per-IP)</li>
+<li>Error fallback (degrade to non-AI)</li>
+<li>Cost tracking (basic logging)</li>
+</ul>
+<p><strong>Forge stack mapping:</strong></p>
+<pre><code>Go + HTMX + Templ
++ internal/ai/ package
++ Rate limiting middleware
++ Fallback to non-AI
+
+SSE optional (for streaming summaries)
+Svelte islands NOT needed
+</code></pre>
+<p><strong>Decision criteria:</strong></p>
+<table class="data-table">
+<thead>
+<tr>
+<th>Question</th>
+<th>If Yes → Level 1</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Can the feature work without AI?</td>
+<td>Yes, AI just makes it better</td>
+</tr>
+<tr>
+<td>Is AI output one of many data sources?</td>
+<td>Yes, mixed with DB queries</td>
+</tr>
+<tr>
+<td>Does user interact directly with AI?</td>
+<td>No, AI is behind the scenes</td>
+</tr>
+<tr>
+<td>Is streaming necessary?</td>
+<td>No, batch response is fine</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Level 2: AI-Generated Content</h2>
+<p><strong>What it is:</strong> AI decides what to show. Agent selects components, generates layouts, creates content. But it&#39;s <strong>one-way</strong>: user requests → AI responds.</p>
+<p><strong>User experience:</strong> AI-driven output. User sees what AI chose. No back-and-forth refinement.</p>
+<p><strong>Examples from workspace:</strong></p>
+<ul>
+<li>Signal Forge (generates decks, POVs, papers)</li>
+<li>Commerce Prompt Analyzer (generates visibility analysis)</li>
+<li>BIX (generates analytics dashboards)</li>
+</ul>
+<p><strong>AI Features:</strong></p>
+<ul>
+<li>Layout generation (AI picks components from registry)</li>
+<li>Content creation (documents, reports, summaries)</li>
+<li>Multi-model comparison (council pattern)</li>
+<li>Structured output (JSON specs → rendered components)</li>
+</ul>
+<p><strong>Tech requirements:</strong></p>
+<ul>
+<li>Everything from Level 1, plus:</li>
+<li>Output validation (schema validation)</li>
+<li>Component registry (whitelist what AI can use)</li>
+<li>SSE streaming (for real-time generation feedback)</li>
+<li>Cost guards (per-request and per-session limits)</li>
+</ul>
+<p><strong>Forge stack mapping:</strong></p>
+<pre><code>Go + HTMX + Templ
++ internal/ai/ with validation
++ Component registry
++ SSE streaming for progress
++ Cost tracking middleware
+
+For complex visualizations:
++ Svelte island (renders AI-selected components)
++ A2UI-like pattern (specs → components)
+</code></pre>
+<p><strong>A2UI-like pattern in Go + Templ:</strong></p>
+<pre><code class="language-go">// AI returns spec
+type ComponentSpec struct {
+    Type  string         `json:&quot;type&quot;`
+    Props map[string]any `json:&quot;props&quot;`
+}
+
+// Server renders based on spec
+func RenderFromSpec(spec ComponentSpec) templ.Component {
+    switch spec.Type {
+    case &quot;tournament-card&quot;:
+        return TournamentCard(spec.Props)
+    case &quot;match-grid&quot;:
+        return MatchGrid(spec.Props)
+    case &quot;bracket-view&quot;:
+        // Svelte island for complex interactivity
+        return BracketIsland(spec.Props)
+    default:
+        return ErrorComponent(&quot;Unknown component&quot;)
+    }
+}
+</code></pre>
+<p><strong>Decision criteria:</strong></p>
+<table class="data-table">
+<thead>
+<tr>
+<th>Question</th>
+<th>If Yes → Level 2</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Does AI decide what components to show?</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Is output structured (not just text)?</td>
+<td>Yes, JSON specs or structured data</td>
+</tr>
+<tr>
+<td>Does user need to see generation progress?</td>
+<td>Yes, streaming helps UX</td>
+</tr>
+<tr>
+<td>Is this one-shot? (request → response, done)</td>
+<td>Yes, no refinement loop</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Level 3: AI Co-Creation</h2>
+<p><strong>What it is:</strong> User and AI collaborate in real-time. Bidirectional state sync. User can refine, redirect, iterate with AI.</p>
+<p><strong>User experience:</strong> Conversational. &quot;Make it cheaper.&quot; &quot;Add more variety.&quot; AI responds, user adjusts, repeat.</p>
+<p><strong>Examples from workspace:</strong></p>
+<ul>
+<li>SIX (real-time layout generation with refinement)</li>
+<li>AIX (multi-LLM analysis with iteration)</li>
+<li>CIX (AI advisor for commerce transformation)</li>
+</ul>
+<p><strong>AI Features:</strong></p>
+<ul>
+<li>Bidirectional state sync (AG-UI pattern)</li>
+<li>Conversational refinement (&quot;make it X&quot;)</li>
+<li>Real-time updates (live inventory, live data)</li>
+<li>Collaborative editing (user + AI modify same artifact)</li>
+</ul>
+<p><strong>Tech requirements:</strong></p>
+<ul>
+<li>Everything from Level 2, plus:</li>
+<li>AG-UI protocol (or equivalent)</li>
+<li>Shared state model (validated, synchronized)</li>
+<li>Refinement history (track conversation)</li>
+<li>Complex streaming (events, not just text)</li>
+</ul>
+<p><strong>Forge stack mapping:</strong></p>
+<pre><code>Go + HTMX + Templ (for static parts)
++ Svelte island (for co-creation UI)
++ AG-UI streaming (SSE with event types)
++ Shared state (Go ↔ Svelte sync)
++ A2UI widget specs (validated JSON)
+
+This is where the &quot;20% islands&quot; justification comes in.
+</code></pre>
+<p><strong>AG-UI in Go context:</strong></p>
+<pre><code class="language-go">// Event types
+type EventType string
+const (
+    RunStarted   EventType = &quot;RUN_STARTED&quot;
+    RunFinished  EventType = &quot;RUN_FINISHED&quot;
+    StateSnapshot EventType = &quot;STATE_SNAPSHOT&quot;
+    StateDelta    EventType = &quot;STATE_DELTA&quot;
+    ToolCallStart EventType = &quot;TOOL_CALL_START&quot;
+    ToolCallEnd   EventType = &quot;TOOL_CALL_END&quot;
+)
+
+type Event struct {
+    Type      EventType      `json:&quot;type&quot;`
+    Timestamp int64          `json:&quot;timestamp&quot;`
+    Data      map[string]any `json:&quot;data,omitempty&quot;`
+}
+
+// Stream events via SSE
+func StreamAGUI(w http.ResponseWriter, events &lt;-chan Event) {
+    for event := range events {
+        data, _ := json.Marshal(event)
+        fmt.Fprintf(w, &quot;data: %s\n\n&quot;, data)
+        w.(http.Flusher).Flush()
+    }
+}
+</code></pre>
+<p><strong>Decision criteria:</strong></p>
+<table class="data-table">
+<thead>
+<tr>
+<th>Question</th>
+<th>If Yes → Level 3</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Does user refine AI output conversationally?</td>
+<td>Yes, &quot;make it X&quot;</td>
+</tr>
+<tr>
+<td>Is there real-time state sync?</td>
+<td>Yes, both sides update</td>
+</tr>
+<tr>
+<td>Does the interaction feel like collaboration?</td>
+<td>Yes, back-and-forth</td>
+</tr>
+<tr>
+<td>Is complex client-side logic needed?</td>
+<td>Yes, can&#39;t do with HTMX alone</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Decision Matrix</h2>
+<p>Use this to pick the right level:</p>
+<table class="data-table">
+<thead>
+<tr>
+<th>Factor</th>
+<th>Level 0</th>
+<th>Level 1</th>
+<th>Level 2</th>
+<th>Level 3</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AI runtime calls</td>
+<td>None</td>
+<td>Few</td>
+<td>Many</td>
+<td>Continuous</td>
+</tr>
+<tr>
+<td>User awareness of AI</td>
+<td>N/A</td>
+<td>Low</td>
+<td>Medium</td>
+<td>High</td>
+</tr>
+<tr>
+<td>Output structure</td>
+<td>N/A</td>
+<td>Simple</td>
+<td>Structured</td>
+<td>Complex</td>
+</tr>
+<tr>
+<td>Interactivity</td>
+<td>None</td>
+<td>Async</td>
+<td>One-shot</td>
+<td>Real-time</td>
+</tr>
+<tr>
+<td>State model</td>
+<td>Server</td>
+<td>Server</td>
+<td>Server</td>
+<td>Shared</td>
+</tr>
+<tr>
+<td>Cost concern</td>
+<td>None</td>
+<td>Low</td>
+<td>Medium</td>
+<td>High</td>
+</tr>
+<tr>
+<td>Fallback complexity</td>
+<td>N/A</td>
+<td>Simple</td>
+<td>Medium</td>
+<td>Complex</td>
+</tr>
+<tr>
+<td>Svelte islands</td>
+<td>No</td>
+<td>No</td>
+<td>Maybe</td>
+<td>Yes</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Forge Default: Level 0-1</h2>
+<p><strong>The Forge opinion:</strong></p>
+<blockquote>
+<p>Default to Level 0 or 1. Escalate to Level 2 only when AI-driven output is a core feature. Escalate to Level 3 only when collaborative refinement is essential to the UX.</p>
+</blockquote>
+<p><strong>Why:</strong></p>
+<ul>
+<li>Levels 0-1 work entirely with Go + HTMX + Templ</li>
+<li>Levels 2-3 require Svelte islands and additional infrastructure</li>
+<li>Higher levels have higher costs, complexity, and failure modes</li>
+<li>Most features don&#39;t need co-creation</li>
+</ul>
+<hr>
+<h2>Level by Feature (rally-hq Example)</h2>
+<table class="data-table">
+<thead>
+<tr>
+<th>Feature</th>
+<th>Level</th>
+<th>Rationale</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Create tournament</td>
+<td>0</td>
+<td>Form submission, no AI</td>
+</tr>
+<tr>
+<td>Team registration</td>
+<td>0</td>
+<td>CRUD, no AI</td>
+</tr>
+<tr>
+<td>Browse tournaments</td>
+<td>0-1</td>
+<td>Maybe AI search enhancement</td>
+</tr>
+<tr>
+<td>Bracket generation</td>
+<td>2</td>
+<td>AI suggests optimal brackets</td>
+</tr>
+<tr>
+<td>Match scheduling</td>
+<td>2</td>
+<td>AI optimizes schedule</td>
+</tr>
+<tr>
+<td>Live scoring</td>
+<td>0</td>
+<td>SSE, but no AI (just real-time data)</td>
+</tr>
+<tr>
+<td>&quot;Rebalance bracket&quot;</td>
+<td>3</td>
+<td>Conversational refinement</td>
+</tr>
+<tr>
+<td>Tournament insights</td>
+<td>1</td>
+<td>AI-generated analytics</td>
+</tr>
+</tbody></table>
+<p><strong>Result for rally-hq:</strong></p>
+<ul>
+<li>80% Level 0-1 (Go + HTMX + Templ)</li>
+<li>15% Level 2 (AI generation, maybe island)</li>
+<li>5% Level 3 (Svelte island with AG-UI)</li>
+</ul>
+<p>This matches the &quot;Svelte islands for 20%&quot; hypothesis.</p>
+<hr>
+<h2>Cost and Complexity by Level</h2>
+<table class="data-table">
+<thead>
+<tr>
+<th>Level</th>
+<th>Infra Cost</th>
+<th>AI Cost</th>
+<th>Complexity</th>
+<th>Failure Modes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>Low</td>
+<td>$0</td>
+<td>Low</td>
+<td>Standard web</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Low</td>
+<td>Low ($10-50/mo)</td>
+<td>Low-Medium</td>
+<td>AI fallback</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Medium</td>
+<td>Medium ($50-200/mo)</td>
+<td>Medium</td>
+<td>Validation, streaming</td>
+</tr>
+<tr>
+<td>3</td>
+<td>High</td>
+<td>High ($200+/mo)</td>
+<td>High</td>
+<td>State sync, real-time</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Migration Path</h2>
+<p>Start low, escalate when needed:</p>
+<pre><code>Level 0 → Level 1
+  Add: internal/ai/ package
+  Add: Rate limiting
+  Add: Fallback handlers
+  Keep: All existing HTMX/Templ
+
+Level 1 → Level 2
+  Add: Output validation
+  Add: Component registry
+  Add: SSE streaming
+  Add: Cost tracking
+  Maybe: Svelte island for complex renders
+
+Level 2 → Level 3
+  Add: AG-UI event streaming
+  Add: Shared state model
+  Add: Svelte island (required)
+  Add: Refinement history
+  Add: Complex error handling
+</code></pre>
+<hr>
+<h2>When NOT to Escalate</h2>
+<p><strong>Stay at Level 0 if:</strong></p>
+<ul>
+<li>Feature works fine without AI</li>
+<li>Determinism is important</li>
+<li>Cost is a concern</li>
+<li>You&#39;re building MVP</li>
+</ul>
+<p><strong>Stay at Level 1 if:</strong></p>
+<ul>
+<li>AI is &quot;nice to have&quot; not core</li>
+<li>Simple enhancement is enough</li>
+<li>No need for structured AI output</li>
+</ul>
+<p><strong>Stay at Level 2 if:</strong></p>
+<ul>
+<li>One-shot generation is sufficient</li>
+<li>No conversational refinement needed</li>
+<li>Server-side rendering works</li>
+</ul>
+<p><strong>Only go to Level 3 if:</strong></p>
+<ul>
+<li>Collaboration is the core UX</li>
+<li>Real-time sync is essential</li>
+<li>You&#39;ve validated the need with users</li>
+</ul>
+<hr>
+<h2>Dimension 2: AI Producer</h2>
+<p>How your app IS CONSUMED BY external AI agents.</p>
+<pre><code>Invisible → Crawlable → Agent-Ready → Agent-Enabled
+    │           │            │              │
+    ▼           ▼            ▼              ▼
+No AI      Schema.org    LLMs.txt      MCP/A2A
+consideration  markup    + feeds      endpoints
+</code></pre>
+<h3>Invisible (Default)</h3>
+<ul>
+<li>No consideration for AI consumers</li>
+<li>Standard HTML, no structured data</li>
+<li>AI can scrape but gets poor results</li>
+</ul>
+<h3>Crawlable</h3>
+<ul>
+<li>Schema.org markup for products, organizations, etc.</li>
+<li>OpenGraph/meta tags for social sharing</li>
+<li>Sitemap for discovery</li>
+<li>AI gets better context from structured data</li>
+</ul>
+<p><strong>Forge opinion:</strong> All apps should be at least Crawlable.</p>
+<pre><code class="language-html">&lt;!-- Templ component with Schema.org --&gt;
+&lt;script type=&quot;application/ld+json&quot;&gt;
+{
+  &quot;@context&quot;: &quot;https://schema.org&quot;,
+  &quot;@type&quot;: &quot;Product&quot;,
+  &quot;name&quot;: &quot;{{ .Name }}&quot;,
+  &quot;description&quot;: &quot;{{ .Description }}&quot;,
+  &quot;offers&quot;: {
+    &quot;@type&quot;: &quot;Offer&quot;,
+    &quot;price&quot;: &quot;{{ .Price }}&quot;,
+    &quot;availability&quot;: &quot;https://schema.org/InStock&quot;
+  }
+}
+&lt;/script&gt;
+</code></pre>
+<h3>Agent-Ready</h3>
+<p><strong>Source:</strong> Walmart GEO Architecture</p>
+<ul>
+<li><strong>LLMs.txt</strong> — Governance file for AI crawlers (like robots.txt for agents)</li>
+<li><strong>Agent-exclusive feeds</strong> — Real-time inventory, pricing, availability APIs</li>
+<li><strong>Standardized formats</strong> — JSON feeds optimized for LLM consumption</li>
+<li><strong>GEO optimization</strong> — Content structured for AI extraction</li>
+</ul>
+<pre><code>/.well-known/llms.txt          # What agents can/can&#39;t access
+/api/feeds/products.json       # Structured product feed
+/api/feeds/inventory.json      # Real-time stock
+/api/feeds/pricing.json        # Current prices
+</code></pre>
+<p><strong>LLMs.txt example:</strong></p>
+<pre><code># LLMs.txt - AI Agent Access Policy
+User-agent: *
+Allow: /api/feeds/
+Disallow: /api/internal/
+Rate-limit: 100/minute
+Attribution-required: yes
+</code></pre>
+<h3>Agent-Enabled</h3>
+<p><strong>Source:</strong> Walmart Sparky, Best Buy ACP/AP2</p>
+<ul>
+<li><strong>MCP Server</strong> — Expose tools for AI agents to use</li>
+<li><strong>A2A Protocol</strong> — Agent-to-agent communication endpoints</li>
+<li><strong>Orchestration hub</strong> — Central point coordinating multiple agents</li>
+</ul>
+<pre><code class="language-go">// MCP Server exposing tools
+mcp.NewServer().
+    Tool(&quot;get_product&quot;, getProductHandler).
+    Tool(&quot;check_inventory&quot;, checkInventoryHandler).
+    Tool(&quot;get_recommendations&quot;, getRecommendationsHandler).
+    Serve()
+</code></pre>
+<p><strong>Decision criteria:</strong></p>
+<table class="data-table">
+<thead>
+<tr>
+<th>Question</th>
+<th>If Yes → Level</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Do you want AI to understand your content?</td>
+<td>→ Crawlable</td>
+</tr>
+<tr>
+<td>Do external AI agents need real-time data?</td>
+<td>→ Agent-Ready</td>
+</tr>
+<tr>
+<td>Should AI agents be able to take actions?</td>
+<td>→ Agent-Enabled</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Dimension 3: Agent Orchestration</h2>
+<p>How your app COORDINATES with other agents.</p>
+<pre><code>None → MCP Tools → A2A Protocol → Orchestration Hub
+  │        │            │               │
+  ▼        ▼            ▼               ▼
+Solo    Expose      Talk to        Coordinate
+app     tools      other agents    many agents
+</code></pre>
+<h3>None (Default)</h3>
+<ul>
+<li>App doesn&#39;t interact with other AI agents</li>
+<li>All AI is internal (if any)</li>
+</ul>
+<h3>MCP Tools</h3>
+<p><strong>Source:</strong> Anthropic MCP Protocol</p>
+<ul>
+<li>Expose discrete tools for AI agents to call</li>
+<li>Each tool has schema, description, handler</li>
+<li>Stateless operations</li>
+</ul>
+<pre><code class="language-go">// internal/mcp/server.go
+type Tool struct {
+    Name        string
+    Description string
+    InputSchema json.RawMessage
+    Handler     func(input json.RawMessage) (json.RawMessage, error)
+}
+
+var tools = []Tool{
+    {
+        Name:        &quot;get_tournament&quot;,
+        Description: &quot;Get tournament details by ID&quot;,
+        InputSchema: `{&quot;type&quot;:&quot;object&quot;,&quot;properties&quot;:{&quot;id&quot;:{&quot;type&quot;:&quot;string&quot;}}}`,
+        Handler:     getTournamentHandler,
+    },
+    {
+        Name:        &quot;list_matches&quot;,
+        Description: &quot;List matches for a tournament&quot;,
+        InputSchema: `{&quot;type&quot;:&quot;object&quot;,&quot;properties&quot;:{&quot;tournament_id&quot;:{&quot;type&quot;:&quot;string&quot;}}}`,
+        Handler:     listMatchesHandler,
+    },
+}
+</code></pre>
+<h3>A2A Protocol</h3>
+<p><strong>Source:</strong> Google A2A Protocol</p>
+<ul>
+<li>Agent-to-agent communication</li>
+<li>Capability discovery</li>
+<li>Task delegation between agents</li>
+</ul>
+<pre><code class="language-go">// A2A capability advertisement
+type AgentCapabilities struct {
+    AgentID      string   `json:&quot;agent_id&quot;`
+    Capabilities []string `json:&quot;capabilities&quot;`
+    Endpoint     string   `json:&quot;endpoint&quot;`
+}
+
+// A2A task request
+type TaskRequest struct {
+    FromAgent string         `json:&quot;from_agent&quot;`
+    ToAgent   string         `json:&quot;to_agent&quot;`
+    Task      string         `json:&quot;task&quot;`
+    Context   map[string]any `json:&quot;context&quot;`
+}
+</code></pre>
+<h3>Orchestration Hub</h3>
+<p><strong>Source:</strong> Walmart Sparky</p>
+<ul>
+<li>Central agent that coordinates multiple sub-agents</li>
+<li>Protocol mediation (MCP, A2A, ACP)</li>
+<li>Governance and rate limiting</li>
+<li>Response assembly</li>
+</ul>
+<pre><code>┌─────────────────────────────────────────────────────────────┐
+│                    ORCHESTRATION HUB                         │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐         │
+│  │  Product    │  │  Inventory  │  │  Pricing    │         │
+│  │  Agent      │  │  Agent      │  │  Agent      │         │
+│  └──────┬──────┘  └──────┬──────┘  └──────┬──────┘         │
+│         └────────────────┼────────────────┘                 │
+│                          ▼                                   │
+│                   ┌─────────────┐                           │
+│                   │   Sparky    │ ← External agent requests │
+│                   │   (Hub)     │                           │
+│                   └─────────────┘                           │
+└─────────────────────────────────────────────────────────────┘
+</code></pre>
+<p><strong>Forge opinion:</strong> Most apps need None or MCP Tools. A2A and Hub are for platform-scale applications.</p>
+<hr>
+<h2>Dimension 4: Agent Commerce</h2>
+<p>How your app TRANSACTS via agents.</p>
+<pre><code>None → Read-Only → ACP Checkout → AP2 Delegated
+  │        │            │              │
+  ▼        ▼            ▼              ▼
+No       Product      Agent can     Autonomous
+commerce   info       checkout       purchase
+</code></pre>
+<h3>None (Default)</h3>
+<ul>
+<li>No commerce via agents</li>
+<li>Deep-link to website for transactions</li>
+</ul>
+<h3>Read-Only</h3>
+<ul>
+<li>Agents can query products, inventory, pricing</li>
+<li>Cannot complete transactions</li>
+<li>Must redirect to website for checkout</li>
+</ul>
+<h3>ACP Checkout</h3>
+<p><strong>Source:</strong> OpenAI + Stripe Agentic Commerce Protocol</p>
+<ul>
+<li>Agent can complete checkout within agent interface</li>
+<li>Merchant remains Merchant of Record</li>
+<li>Delegated payment tokens (Stripe SPT)</li>
+</ul>
+<p><strong>Required endpoints:</strong></p>
+<pre><code>POST /checkout_sessions           # Create session with cart
+POST /checkout_sessions/{id}      # Update (shipping, discounts)
+POST /checkout_sessions/{id}/complete  # Finalize with payment token
+POST /checkout_sessions/{id}/cancel    # Cancel session
+GET  /checkout_sessions/{id}      # Get current state
+</code></pre>
+<p><strong>Webhook events:</strong></p>
+<pre><code>order.created   # Order placed
+order.updated   # Status change (shipped, fulfilled, canceled)
+</code></pre>
+<h3>AP2 Delegated</h3>
+<p><strong>Source:</strong> Google + 60 Partners Agent Payments Protocol</p>
+<ul>
+<li>Human-not-present transactions</li>
+<li>Cryptographic mandates for authorization</li>
+<li>Autonomous purchase when conditions met</li>
+</ul>
+<p><strong>Mandate types:</strong></p>
+<pre><code>Intent Mandate  → &quot;Buy when price drops below $X&quot;
+Cart Mandate    → &quot;I approve this specific cart&quot;
+Payment Mandate → Issuer authorization with agent context
+</code></pre>
+<p><strong>Forge opinion:</strong></p>
+<table class="data-table">
+<thead>
+<tr>
+<th>App Type</th>
+<th>Commerce Level</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Non-commerce</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Content/SaaS</td>
+<td>None or Read-Only</td>
+</tr>
+<tr>
+<td>E-commerce</td>
+<td>ACP Checkout (start here)</td>
+</tr>
+<tr>
+<td>Enterprise retail</td>
+<td>ACP + AP2 (full stack)</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>The Full Matrix</h2>
+<table class="data-table">
+<thead>
+<tr>
+<th>App</th>
+<th>Consumer</th>
+<th>Producer</th>
+<th>Orchestration</th>
+<th>Commerce</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Home Dashboard</strong></td>
+<td>L0</td>
+<td>Invisible</td>
+<td>None</td>
+<td>None</td>
+</tr>
+<tr>
+<td><strong>Signal Dispatch</strong></td>
+<td>L0</td>
+<td>Crawlable</td>
+<td>None</td>
+<td>None</td>
+</tr>
+<tr>
+<td><strong>RIX</strong></td>
+<td>L1</td>
+<td>Crawlable</td>
+<td>None</td>
+<td>None</td>
+</tr>
+<tr>
+<td><strong>Signal Forge</strong></td>
+<td>L2</td>
+<td>Invisible</td>
+<td>None</td>
+<td>None</td>
+</tr>
+<tr>
+<td><strong>SIX</strong></td>
+<td>L3</td>
+<td>Agent-Ready</td>
+<td>None</td>
+<td>Read-Only</td>
+</tr>
+<tr>
+<td><strong>AIX</strong></td>
+<td>L3</td>
+<td>Crawlable</td>
+<td>MCP Tools</td>
+<td>None</td>
+</tr>
+<tr>
+<td><strong>Best Buy</strong></td>
+<td>L1</td>
+<td>Agent-Ready</td>
+<td>None</td>
+<td>ACP + AP2</td>
+</tr>
+<tr>
+<td><strong>Walmart</strong></td>
+<td>L2</td>
+<td>Agent-Enabled</td>
+<td>Hub</td>
+<td>ACP + AP2</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Forge Defaults by Dimension</h2>
+<table class="data-table">
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Default</th>
+<th>When to Escalate</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Consumer</strong></td>
+<td>L0-L1</td>
+<td>AI is core feature</td>
+</tr>
+<tr>
+<td><strong>Producer</strong></td>
+<td>Crawlable</td>
+<td>External AI needs your data</td>
+</tr>
+<tr>
+<td><strong>Orchestration</strong></td>
+<td>None</td>
+<td>Platform-scale coordination</td>
+</tr>
+<tr>
+<td><strong>Commerce</strong></td>
+<td>None</td>
+<td>E-commerce with agent checkout</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>References</h2>
+<ul>
+<li><strong>Level 0 examples:</strong> Home Dashboard, Signal Dispatch Blog</li>
+<li><strong>Level 1 examples:</strong> RIX, Gallery sites</li>
+<li><strong>Level 2 examples:</strong> Signal Forge, Commerce Prompt Analyzer, BIX</li>
+<li><strong>Level 3 examples:</strong> SIX, AIX, CIX</li>
+<li><strong>AG-UI Protocol:</strong> <code>six/src/lib/ag-ui/</code></li>
+<li><strong>A2UI Specs:</strong> <code>six/src/lib/a2ui/</code></li>
+<li><strong>ACP Protocol:</strong> <code>bby/docs/ACP-AP2-INTEGRATION-PLAN.md</code></li>
+<li><strong>GEO Architecture:</strong> <code>wlmt/decks/geo-agentic-enablement.html</code></li>
+<li><strong>Walmart Sparky:</strong> <code>wlmt/decks/architecture-stack.html</code></li>
+</ul>
+
+            </article>
+        </main>
+    </div>
+</body>
+</html>
