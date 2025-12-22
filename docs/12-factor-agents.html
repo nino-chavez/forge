@@ -1318,12 +1318,40 @@ func MinimalAgent(ctx context.Context, db *sql.DB, ai *ai.Client, input string) 
 }
 </code></pre>
 <hr>
+<h2>Related: Data Architecture Decisions</h2>
+<p>The 12 factors above focus on agent behavior. For <strong>data architecture</strong> decisions that enable multi-agent systems, see:</p>
+<ul>
+<li><strong><a href="./RUNTIME-AGENTS.md#data-architecture-for-multi-agent-systems">Data Architecture for Multi-Agent Systems</a></strong> — Unified data layer, real-time over batch, durable memory, co-located security (RLS)</li>
+</ul>
+<p>Key alignment:</p>
+<table class="data-table">
+<thead>
+<tr>
+<th>12-Factor Agent</th>
+<th>Data Architecture Decision</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Factor 5: Unify State</td>
+<td>Unified data layer (single Postgres)</td>
+</tr>
+<tr>
+<td>Factor 6: Launch/Pause/Resume</td>
+<td>Durable agent memory (checkpoints in DB)</td>
+</tr>
+<tr>
+<td>Factor 12: Stateless Reducer</td>
+<td>Agent state in database, not memory</td>
+</tr>
+</tbody></table>
+<hr>
 <h2>References</h2>
 <ul>
 <li><a href="https://github.com/humanlayer/12-factor-agents">12-Factor Agents (HumanLayer)</a></li>
 <li><a href="https://www.humanlayer.dev/12-factor-agents">12-Factor Agents Website</a></li>
 <li><a href="https://12factor.net/">Original 12-Factor App</a></li>
 <li><a href="https://home.mlops.community/public/videos/12-factor-agents-patterns-of-reliable-llm-applications-dexter-horthy-agents-in-production-2025-2025-08-06">Patterns of Reliable LLM Applications (MLOps Community)</a></li>
+<li><a href="https://thenewstack.io/4-data-architecture-decisions-that-make-or-break-agentic-systems/">4 Data Architecture Decisions That Make or Break Agentic Systems</a> (The New Stack)</li>
 </ul>
 
             </article>

@@ -889,9 +889,26 @@ func MinimalAgent(ctx context.Context, db *sql.DB, ai *ai.Client, input string) 
 
 ---
 
+## Related: Data Architecture Decisions
+
+The 12 factors above focus on agent behavior. For **data architecture** decisions that enable multi-agent systems, see:
+
+- **[Data Architecture for Multi-Agent Systems](./RUNTIME-AGENTS.md#data-architecture-for-multi-agent-systems)** — Unified data layer, real-time over batch, durable memory, co-located security (RLS)
+
+Key alignment:
+
+| 12-Factor Agent | Data Architecture Decision |
+|-----------------|---------------------------|
+| Factor 5: Unify State | Unified data layer (single Postgres) |
+| Factor 6: Launch/Pause/Resume | Durable agent memory (checkpoints in DB) |
+| Factor 12: Stateless Reducer | Agent state in database, not memory |
+
+---
+
 ## References
 
 - [12-Factor Agents (HumanLayer)](https://github.com/humanlayer/12-factor-agents)
 - [12-Factor Agents Website](https://www.humanlayer.dev/12-factor-agents)
 - [Original 12-Factor App](https://12factor.net/)
 - [Patterns of Reliable LLM Applications (MLOps Community)](https://home.mlops.community/public/videos/12-factor-agents-patterns-of-reliable-llm-applications-dexter-horthy-agents-in-production-2025-2025-08-06)
+- [4 Data Architecture Decisions That Make or Break Agentic Systems](https://thenewstack.io/4-data-architecture-decisions-that-make-or-break-agentic-systems/) (The New Stack)

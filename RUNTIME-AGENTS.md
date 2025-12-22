@@ -786,6 +786,309 @@ func (p *AnthropicProvider) Complete(ctx context.Context, prompt string, opts Op
 
 ---
 
+## Data Architecture for Multi-Agent Systems
+
+> **Source:** [4 Data Architecture Decisions That Make or Break Agentic Systems](https://thenewstack.io/4-data-architecture-decisions-that-make-or-break-agentic-systems/) (The New Stack, Dec 2025)
+
+When multiple agents operate on the same data, architecture decisions determine success or failure.
+
+### The Four Decisions
+
+| Decision | Summary | Forge Stance |
+|----------|---------|--------------|
+| **1. Unified Data Layer** | Single source of truth, identity-resolved | PostgreSQL via sqlc |
+| **2. Real-time over Batch** | Agents on stale data = dangerous decisions | SSE, no batch dependencies |
+| **3. Durable Agent Memory** | Persistent state for resumable workflows | 12-Factor Agents Factor 6 |
+| **4. Co-located Security** | RLS in database, not application layer | Pattern below |
+
+### Decision 1: Unified Data Layer as "Shared Memory"
+
+> "A unified, identity-resolved layer becomes the shared memory. It's what keeps agents grounded and lets them collaborate instead of stepping on each other."
+
+**Forge Implementation:**
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│  UNIFIED DATA LAYER                                              │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                   │
+│  PostgreSQL (Single Instance)                                    │
+│  ├─ Business data (tournaments, matches, teams)                 │
+│  ├─ Agent execution state (agent_runs, steps, checkpoints)      │
+│  ├─ Semantic layer (views encoding business logic)              │
+│  └─ Vector search (pgvector, when needed)                       │
+│                                                                   │
+│  NO SEPARATE:                                                    │
+│  ✗ AI-specific database                                         │
+│  ✗ Vector store as separate service                             │
+│  ✗ Agent state in Redis (use Postgres)                          │
+│  ✗ Batch-processed analytics tables                             │
+│                                                                   │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+**Entity Resolution Pattern:**
+
+```go
+// internal/db/entities.go
+// All entities use deterministic UUIDs for identity resolution
+
+type Entity struct {
+    ID        uuid.UUID `db:"id"`          // Primary identity
+    ExternalID string   `db:"external_id"` // Optional external system ID
+    EntityType string   `db:"entity_type"` // tournament, team, match, etc.
+}
+
+// Agents resolve entities by ID, never by name or fuzzy match
+func (q *Queries) ResolveEntity(ctx context.Context, id uuid.UUID) (Entity, error) {
+    return q.db.QueryRow(ctx, `
+        SELECT id, external_id, entity_type
+        FROM entities
+        WHERE id = $1
+    `, id).Scan(...)
+}
+```
+
+### Decision 2: Real-time over Batch
+
+**Why Forge is Already Aligned:**
+
+```
+TRADITIONAL (DANGEROUS):
+┌─────────┐    Nightly    ┌─────────┐    Query    ┌─────────┐
+│  OLTP   │ ──────────▶  │  OLAP   │ ◀──────── │  Agent  │
+└─────────┘   ETL/Batch   └─────────┘            └─────────┘
+                              ↑
+                    Agent reasons on STALE data
+
+FORGE (SAFE):
+┌─────────┐                ┌─────────┐
+│Postgres │ ◀──────────▶  │  Agent  │
+└─────────┘   Real-time    └─────────┘
+     │
+     │ SSE
+     ▼
+┌─────────┐
+│ Browser │
+└─────────┘
+```
+
+- SSE broadcasts changes immediately
+- No batch ETL pipelines
+- Agents query live data
+- HTMX swaps reflect current state
+
+### Decision 3: Durable Agent Memory
+
+**Already covered in [12-FACTOR-AGENTS.md](./12-FACTOR-AGENTS.md) Factor 6:**
+
+```go
+// Checkpoint after every step
+run.Steps[run.CurrentStep].Result = result
+run.CurrentStep++
+if err := run.Save(ctx, r.db); err != nil {
+    return err
+}
+
+// Resume = load state + continue
+func (r *Runner) Resume(ctx context.Context, runID string) error {
+    return r.Run(ctx, runID) // Picks up from CurrentStep
+}
+```
+
+### Decision 4: Co-located Security (Row-Level Security)
+
+Push authorization into the database layer:
+
+```sql
+-- migrations/002_agent_rls.sql
+
+-- Enable RLS on agent-accessible tables
+ALTER TABLE tournaments ENABLE ROW LEVEL SECURITY;
+ALTER TABLE matches ENABLE ROW LEVEL SECURITY;
+ALTER TABLE teams ENABLE ROW LEVEL SECURITY;
+
+-- Agent permissions table
+CREATE TABLE agent_permissions (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    agent_id UUID NOT NULL,
+    tournament_id UUID NOT NULL REFERENCES tournaments(id),
+    permission_level TEXT NOT NULL CHECK (permission_level IN ('read', 'write', 'admin')),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE(agent_id, tournament_id)
+);
+
+-- RLS policy: Agents only see authorized tournaments
+CREATE POLICY agent_tournament_access ON tournaments
+    FOR ALL
+    USING (
+        -- Human users bypass (authenticated session)
+        current_setting('app.user_id', true) IS NOT NULL
+        OR
+        -- Agents check permission table
+        id IN (
+            SELECT tournament_id FROM agent_permissions
+            WHERE agent_id = current_setting('app.agent_id', true)::uuid
+        )
+    );
+
+-- Apply same pattern to related tables
+CREATE POLICY agent_match_access ON matches
+    FOR ALL
+    USING (
+        current_setting('app.user_id', true) IS NOT NULL
+        OR
+        tournament_id IN (
+            SELECT tournament_id FROM agent_permissions
+            WHERE agent_id = current_setting('app.agent_id', true)::uuid
+        )
+    );
+```
+
+**Go Integration:**
+
+```go
+// internal/db/context.go
+func (db *DB) WithAgentContext(ctx context.Context, agentID uuid.UUID) (*sql.Conn, error) {
+    conn, err := db.pool.Conn(ctx)
+    if err != nil {
+        return nil, err
+    }
+
+    // Set agent context for RLS
+    _, err = conn.ExecContext(ctx,
+        "SELECT set_config('app.agent_id', $1, true)",
+        agentID.String())
+    if err != nil {
+        conn.Close()
+        return nil, err
+    }
+
+    return conn, nil
+}
+
+// Usage in agent handler
+func (h *Handler) ExecuteAgentAction(ctx context.Context, agentID uuid.UUID, action Action) error {
+    conn, err := h.db.WithAgentContext(ctx, agentID)
+    if err != nil {
+        return err
+    }
+    defer conn.Close()
+
+    // All queries through this connection respect RLS
+    return h.service.Execute(ctx, conn, action)
+}
+```
+
+### Semantic Layer (When Needed)
+
+**Level 0-2: NOT NEEDED**
+- Direct SQL queries via sqlc
+- Agents operate on explicit data, not inferred meaning
+
+**Level 3+: CONSIDER**
+
+```sql
+-- views/semantic_layer.sql
+-- Encode business concepts as views
+
+-- "Active tournament" = business concept
+CREATE VIEW active_tournaments AS
+SELECT t.*,
+       COUNT(DISTINCT tm.id) as team_count,
+       COUNT(DISTINCT m.id) FILTER (WHERE m.status = 'completed') as completed_matches,
+       COUNT(DISTINCT m.id) as total_matches
+FROM tournaments t
+LEFT JOIN teams tm ON tm.tournament_id = t.id
+LEFT JOIN matches m ON m.tournament_id = t.id
+WHERE t.status IN ('registration', 'in_progress')
+GROUP BY t.id;
+
+-- "Ready to advance" = business logic encoded
+CREATE VIEW matches_ready_to_advance AS
+SELECT m.*,
+       t_a.name as team_a_name,
+       t_b.name as team_b_name
+FROM matches m
+JOIN teams t_a ON t_a.id = m.team_a_id
+JOIN teams t_b ON t_b.id = m.team_b_id
+WHERE m.status = 'completed'
+  AND m.winner_id IS NOT NULL
+  AND NOT EXISTS (
+      SELECT 1 FROM matches next_m
+      WHERE next_m.round = m.round + 1
+        AND (next_m.team_a_id = m.winner_id OR next_m.team_b_id = m.winner_id)
+  );
+```
+
+**When to add dedicated semantic layer:**
+- Multiple agents need shared understanding of business entities
+- Natural language queries against business concepts
+- Cross-domain reasoning (orders ↔ inventory ↔ shipping)
+
+### Vector Search (When Needed)
+
+**Add pgvector only when semantic retrieval is required:**
+
+```sql
+-- Only add if you need semantic search
+CREATE EXTENSION IF NOT EXISTS vector;
+
+ALTER TABLE documents ADD COLUMN embedding vector(1536);
+
+CREATE INDEX documents_embedding_idx ON documents
+    USING ivfflat (embedding vector_cosine_ops)
+    WITH (lists = 100);
+```
+
+```go
+// internal/ai/retrieval.go
+func (r *Retriever) SemanticSearch(ctx context.Context, query string, limit int) ([]Document, error) {
+    // Generate embedding for query
+    embedding, err := r.ai.Embed(ctx, query)
+    if err != nil {
+        return nil, err
+    }
+
+    // Vector similarity search
+    return r.db.SearchDocuments(ctx, embedding, limit)
+}
+```
+
+**Don't add vector search if:**
+- Keyword/full-text search is sufficient
+- You're only doing structured queries
+- You don't have embeddings infrastructure
+
+### Summary: Data Architecture Checklist
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│  FORGE DATA ARCHITECTURE CHECKLIST                               │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                   │
+│  ✓ Single PostgreSQL instance (unified layer)                   │
+│  ✓ UUID-based entity resolution (identity)                      │
+│  ✓ SSE for real-time updates (no batch)                         │
+│  ✓ Agent state in Postgres (durable memory)                     │
+│  ✓ RLS for agent authorization (co-located security)            │
+│                                                                   │
+│  ADD WHEN NEEDED:                                                │
+│  ○ Semantic views (Level 3+ AI integration)                     │
+│  ○ pgvector (semantic retrieval)                                │
+│  ○ Materialized views (performance optimization)                │
+│                                                                   │
+│  AVOID:                                                          │
+│  ✗ Separate AI/vector database                                  │
+│  ✗ Batch ETL pipelines                                          │
+│  ✗ Agent state in Redis/memory only                             │
+│  ✗ Application-layer authorization for agents                   │
+│                                                                   │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+---
+
 ## References
 
 - **Ask Dad:** `signal-forge/projects/ask-dad/` (RAG, rate limiting, security)

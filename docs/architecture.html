@@ -1194,6 +1194,148 @@ templates.Component(data).Render(ctx, w)
 </tr>
 </tbody></table>
 <hr>
+<h2>Security Patterns</h2>
+<h3>Authentication (Sessions)</h3>
+<pre><code class="language-go">// internal/middleware/auth.go
+func AuthMiddleware(next http.Handler) http.Handler {
+    return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+        session, err := store.Get(r, &quot;session&quot;)
+        if err != nil || session.Values[&quot;user_id&quot;] == nil {
+            http.Redirect(w, r, &quot;/login&quot;, http.StatusSeeOther)
+            return
+        }
+
+        // Add user to context
+        ctx := context.WithValue(r.Context(), &quot;user_id&quot;, session.Values[&quot;user_id&quot;])
+        next.ServeHTTP(w, r.WithContext(ctx))
+    })
+}
+</code></pre>
+<h3>Authorization (Row-Level Security)</h3>
+<p>For applications with runtime agents, push authorization into the database layer:</p>
+<pre><code class="language-sql">-- migrations/003_rls.sql
+
+-- Enable RLS on protected tables
+ALTER TABLE tournaments ENABLE ROW LEVEL SECURITY;
+ALTER TABLE matches ENABLE ROW LEVEL SECURITY;
+
+-- User access policy
+CREATE POLICY user_tournament_access ON tournaments
+    FOR ALL
+    USING (
+        -- Owners can access their tournaments
+        owner_id = current_setting(&#39;app.user_id&#39;, true)::uuid
+        OR
+        -- Public tournaments visible to all
+        visibility = &#39;public&#39;
+    );
+
+-- Agent access policy (when runtime agents are used)
+CREATE POLICY agent_tournament_access ON tournaments
+    FOR ALL
+    USING (
+        -- Check agent permission table
+        id IN (
+            SELECT tournament_id FROM agent_permissions
+            WHERE agent_id = current_setting(&#39;app.agent_id&#39;, true)::uuid
+        )
+    );
+</code></pre>
+<p><strong>Go integration:</strong></p>
+<pre><code class="language-go">// internal/db/context.go
+func (db *DB) WithUserContext(ctx context.Context, userID uuid.UUID) (*sql.Conn, error) {
+    conn, err := db.pool.Conn(ctx)
+    if err != nil {
+        return nil, err
+    }
+
+    _, err = conn.ExecContext(ctx,
+        &quot;SELECT set_config(&#39;app.user_id&#39;, $1, true)&quot;,
+        userID.String())
+    if err != nil {
+        conn.Close()
+        return nil, err
+    }
+
+    return conn, nil
+}
+</code></pre>
+<p><strong>Why RLS over application-layer checks:</strong></p>
+<table class="data-table">
+<thead>
+<tr>
+<th>Approach</th>
+<th>Pros</th>
+<th>Cons</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Application-layer</td>
+<td>Flexible, easy to test</td>
+<td>Easy to forget, N+1 queries</td>
+</tr>
+<tr>
+<td>Row-Level Security</td>
+<td>Impossible to bypass, single source of truth</td>
+<td>Requires Postgres, harder to test</td>
+</tr>
+</tbody></table>
+<p><strong>Forge recommends RLS</strong> for multi-tenant apps and apps with runtime agents.</p>
+<h3>CSRF Protection</h3>
+<pre><code class="language-go">// internal/middleware/csrf.go
+func CSRFMiddleware(next http.Handler) http.Handler {
+    return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+        if r.Method == &quot;POST&quot; || r.Method == &quot;PUT&quot; || r.Method == &quot;DELETE&quot; {
+            token := r.Header.Get(&quot;X-CSRF-Token&quot;)
+            if token == &quot;&quot; {
+                token = r.FormValue(&quot;csrf_token&quot;)
+            }
+            if !validateCSRFToken(r, token) {
+                http.Error(w, &quot;Invalid CSRF token&quot;, http.StatusForbidden)
+                return
+            }
+        }
+        next.ServeHTTP(w, r)
+    })
+}
+</code></pre>
+<pre><code class="language-templ">// Include in forms
+templ CSRFInput(token string) {
+    &lt;input type=&quot;hidden&quot; name=&quot;csrf_token&quot; value={ token } /&gt;
+}
+
+// Include in HTMX headers
+templ CSRFMeta(token string) {
+    &lt;meta name=&quot;csrf-token&quot; content={ token } /&gt;
+}
+</code></pre>
+<h3>Input Validation</h3>
+<pre><code class="language-go">// internal/validation/tournament.go
+type CreateTournamentInput struct {
+    Name        string `validate:&quot;required,min=3,max=100&quot;`
+    Description string `validate:&quot;max=1000&quot;`
+    Format      string `validate:&quot;required,oneof=single_elimination double_elimination round_robin&quot;`
+    MaxTeams    int    `validate:&quot;required,min=2,max=128&quot;`
+}
+
+func ValidateCreateTournament(r *http.Request) (*CreateTournamentInput, error) {
+    input := &amp;CreateTournamentInput{
+        Name:        r.FormValue(&quot;name&quot;),
+        Description: r.FormValue(&quot;description&quot;),
+        Format:      r.FormValue(&quot;format&quot;),
+        MaxTeams:    parseInt(r.FormValue(&quot;max_teams&quot;)),
+    }
+
+    validate := validator.New()
+    if err := validate.Struct(input); err != nil {
+        return nil, err
+    }
+
+    return input, nil
+}
+</code></pre>
+<p>For detailed agent-specific security patterns, see <a href="./RUNTIME-AGENTS.md#data-architecture-for-multi-agent-systems">RUNTIME-AGENTS.md</a>.</p>
+<hr>
 <h2>Next Steps</h2>
 <ol>
 <li>Initialize Go project with structure above</li>

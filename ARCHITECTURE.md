@@ -687,6 +687,157 @@ Validate this architecture by measuring:
 
 ---
 
+## Security Patterns
+
+### Authentication (Sessions)
+
+```go
+// internal/middleware/auth.go
+func AuthMiddleware(next http.Handler) http.Handler {
+    return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+        session, err := store.Get(r, "session")
+        if err != nil || session.Values["user_id"] == nil {
+            http.Redirect(w, r, "/login", http.StatusSeeOther)
+            return
+        }
+
+        // Add user to context
+        ctx := context.WithValue(r.Context(), "user_id", session.Values["user_id"])
+        next.ServeHTTP(w, r.WithContext(ctx))
+    })
+}
+```
+
+### Authorization (Row-Level Security)
+
+For applications with runtime agents, push authorization into the database layer:
+
+```sql
+-- migrations/003_rls.sql
+
+-- Enable RLS on protected tables
+ALTER TABLE tournaments ENABLE ROW LEVEL SECURITY;
+ALTER TABLE matches ENABLE ROW LEVEL SECURITY;
+
+-- User access policy
+CREATE POLICY user_tournament_access ON tournaments
+    FOR ALL
+    USING (
+        -- Owners can access their tournaments
+        owner_id = current_setting('app.user_id', true)::uuid
+        OR
+        -- Public tournaments visible to all
+        visibility = 'public'
+    );
+
+-- Agent access policy (when runtime agents are used)
+CREATE POLICY agent_tournament_access ON tournaments
+    FOR ALL
+    USING (
+        -- Check agent permission table
+        id IN (
+            SELECT tournament_id FROM agent_permissions
+            WHERE agent_id = current_setting('app.agent_id', true)::uuid
+        )
+    );
+```
+
+**Go integration:**
+
+```go
+// internal/db/context.go
+func (db *DB) WithUserContext(ctx context.Context, userID uuid.UUID) (*sql.Conn, error) {
+    conn, err := db.pool.Conn(ctx)
+    if err != nil {
+        return nil, err
+    }
+
+    _, err = conn.ExecContext(ctx,
+        "SELECT set_config('app.user_id', $1, true)",
+        userID.String())
+    if err != nil {
+        conn.Close()
+        return nil, err
+    }
+
+    return conn, nil
+}
+```
+
+**Why RLS over application-layer checks:**
+
+| Approach | Pros | Cons |
+|----------|------|------|
+| Application-layer | Flexible, easy to test | Easy to forget, N+1 queries |
+| Row-Level Security | Impossible to bypass, single source of truth | Requires Postgres, harder to test |
+
+**Forge recommends RLS** for multi-tenant apps and apps with runtime agents.
+
+### CSRF Protection
+
+```go
+// internal/middleware/csrf.go
+func CSRFMiddleware(next http.Handler) http.Handler {
+    return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+        if r.Method == "POST" || r.Method == "PUT" || r.Method == "DELETE" {
+            token := r.Header.Get("X-CSRF-Token")
+            if token == "" {
+                token = r.FormValue("csrf_token")
+            }
+            if !validateCSRFToken(r, token) {
+                http.Error(w, "Invalid CSRF token", http.StatusForbidden)
+                return
+            }
+        }
+        next.ServeHTTP(w, r)
+    })
+}
+```
+
+```templ
+// Include in forms
+templ CSRFInput(token string) {
+    <input type="hidden" name="csrf_token" value={ token } />
+}
+
+// Include in HTMX headers
+templ CSRFMeta(token string) {
+    <meta name="csrf-token" content={ token } />
+}
+```
+
+### Input Validation
+
+```go
+// internal/validation/tournament.go
+type CreateTournamentInput struct {
+    Name        string `validate:"required,min=3,max=100"`
+    Description string `validate:"max=1000"`
+    Format      string `validate:"required,oneof=single_elimination double_elimination round_robin"`
+    MaxTeams    int    `validate:"required,min=2,max=128"`
+}
+
+func ValidateCreateTournament(r *http.Request) (*CreateTournamentInput, error) {
+    input := &CreateTournamentInput{
+        Name:        r.FormValue("name"),
+        Description: r.FormValue("description"),
+        Format:      r.FormValue("format"),
+        MaxTeams:    parseInt(r.FormValue("max_teams")),
+    }
+
+    validate := validator.New()
+    if err := validate.Struct(input); err != nil {
+        return nil, err
+    }
+
+    return input, nil
+}
+```
+
+For detailed agent-specific security patterns, see [RUNTIME-AGENTS.md](./RUNTIME-AGENTS.md#data-architecture-for-multi-agent-systems).
+
+---
+
 ## Next Steps
 
 1. Initialize Go project with structure above
