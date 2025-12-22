@@ -820,6 +820,10 @@ tools: [
 </tr>
 </thead>
 <tbody><tr>
+<td><code>AGENTS.md</code></td>
+<td><strong>Project-level coding standards</strong> (industry standard)</td>
+</tr>
+<tr>
 <td><code>.claude/context.md</code></td>
 <td>Project overview, domain model, key decisions</td>
 </tr>
@@ -842,6 +846,144 @@ tools: [
 <tr>
 <td><code>ARCHITECTURE.md</code></td>
 <td>Technical architecture (already exists)</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>AGENTS.md: Project-Level Standards</h2>
+<blockquote>
+<p><strong>Source:</strong> <a href="https://agents.md/">AGENTS.md Specification</a>, <a href="https://github.blog/ai-and-ml/github-copilot/how-to-write-a-great-agents-md-lessons-from-over-2500-repositories/">GitHub Blog</a></p>
+</blockquote>
+<p><strong>AGENTS.md</strong> is an open standard for guiding AI coding agents, now under the Linux Foundation&#39;s Agentic AI Foundation. Over 60,000 projects use it, and it&#39;s supported by 20+ AI tools (Claude, GitHub Copilot, Cursor, etc.).</p>
+<h3>Why AGENTS.md?</h3>
+<pre><code>FORGE DOCUMENTATION LAYERS:
+┌─────────────────────────────────────────────────────────────────┐
+│  Framework Layer (Forge docs)                                    │
+│  &quot;How to build with AI agents&quot;                                  │
+│  └─ 12-Factor, BUILD-TIME, RUNTIME, AI-INTEGRATION-LEVELS      │
+│                                                                   │
+│  Project Layer (AGENTS.md)                               ◀── NEW │
+│  &quot;What standards AI should follow in THIS project&quot;              │
+│  └─ Commands, testing, style, git workflow, boundaries          │
+│                                                                   │
+│  Skill Layer (Skills framework)                                  │
+│  &quot;How to generate specific artifacts&quot;                           │
+│  └─ handler, templ-component, sqlc-query, svelte-island         │
+└─────────────────────────────────────────────────────────────────┘
+</code></pre>
+<h3>Forge AGENTS.md Template</h3>
+<p>Every Forge project should include an <code>AGENTS.md</code> at the root:</p>
+<pre><code class="language-markdown"># AGENTS.md
+
+## Stack
+- Go 1.23+ with net/http stdlib router
+- Templ for HTML templates
+- HTMX 2.x for interactivity
+- Svelte 5 for islands (escape hatch only)
+- PostgreSQL 16 with sqlc
+- Tailwind CSS 4.0
+
+## Commands
+- `make dev` — Start development server with hot reload
+- `make test` — Run all tests
+- `make build` — Production build
+- `templ generate` — Regenerate templates after .templ changes
+- `sqlc generate` — Regenerate queries after .sql changes
+
+## Code Style
+
+### Go
+- Handlers return HTML via Templ, not JSON (except for islands)
+- All database access via sqlc-generated code
+- No ORMs — write SQL directly
+- Use `internal/` for non-exported packages
+- Error handling: wrap with context, use errors.Is/As
+
+### Templates (Templ)
+- Components in `templates/components/`
+- Pages in `templates/pages/`
+- Layouts in `templates/layouts/`
+- All components must be in ComponentRegistry
+
+### HTMX
+- Prefer `hx-get`/`hx-post` over JavaScript
+- Use SSE (`hx-ext=&quot;sse&quot;`) for real-time updates
+- Return HTML partials, not JSON
+- Always include `hx-swap` attribute
+
+### Islands (Svelte)
+- ONLY use for: drag-drop, rich text, complex charts, gestures
+- If HTMX can do it, don&#39;t use an island
+- Self-contained with props, no global state
+- Mount via `data-island` attribute
+
+### SQL (sqlc)
+- Queries in `internal/repository/queries.sql`
+- Use named parameters ($1, $2, etc.)
+- Include `-- name: QueryName :one/:many/:exec` annotations
+- No raw SQL in handlers
+
+## Testing
+- Handler tests use `httptest`
+- Templates have snapshot tests
+- sqlc queries have integration tests
+- Run `go test -race ./...` before push
+
+## Git Workflow
+- Run `make test` before committing
+- Commit messages: `type(scope): description`
+- No force pushes to main
+- PRs require passing CI
+
+## Boundaries (Do Not Touch)
+- Never commit `.env` files
+- Never use `any` in TypeScript (islands)
+- Never inline SQL in handlers
+- Never return JSON from handlers (except `/api/` for islands)
+- `migrations/` — Schema changes require manual review
+- `internal/auth/` — Security-critical, no AI edits
+</code></pre>
+<h3>Nested AGENTS.md</h3>
+<p>Monorepos can include multiple AGENTS.md files. The closest one to the edited file takes precedence:</p>
+<pre><code>project/
+├── AGENTS.md                    # Root: general standards
+├── internal/
+│   └── ai/
+│       └── AGENTS.md            # AI-specific: prompt patterns, validation
+├── web/
+│   └── islands/
+│       └── AGENTS.md            # Islands-specific: Svelte patterns
+</code></pre>
+<h3>Key Sections</h3>
+<table class="data-table">
+<thead>
+<tr>
+<th>Section</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Stack</strong></td>
+<td>Technologies and versions</td>
+</tr>
+<tr>
+<td><strong>Commands</strong></td>
+<td>Executable commands AI can run</td>
+</tr>
+<tr>
+<td><strong>Code Style</strong></td>
+<td>Language-specific conventions</td>
+</tr>
+<tr>
+<td><strong>Testing</strong></td>
+<td>How to verify changes</td>
+</tr>
+<tr>
+<td><strong>Git Workflow</strong></td>
+<td>Commit and PR standards</td>
+</tr>
+<tr>
+<td><strong>Boundaries</strong></td>
+<td>What AI should never touch</td>
 </tr>
 </tbody></table>
 <hr>
@@ -1190,33 +1332,327 @@ for i in {1..15}; do curl -s http://localhost:8080/api/health; done
 <pre><code>
 ---
 
-## Anti-Patterns to Avoid
+## Pattern 12: Verification Layer (Pre-commit AI Review)
 
-| Anti-Pattern | Why It&#39;s Bad | Better Approach |
-|--------------|--------------|-----------------|
-| No component registry | AI invents inconsistent components | Finite registry + approval process |
-| No verification | AI code may not compile | Fast feedback loop (pre-commit) |
-| Generic prompts | AI doesn&#39;t know project conventions | Project-specific context files |
-| Manual code review only | Slow, inconsistent | Automated checks + targeted review |
-| Single workflow mode | Over-verifies trivial changes | Fast/careful based on risk |
-| No repo map | Agent makes blind, broad refactors | Machine-readable project snapshot |
-| Unlimited edits | Agent changes too much at once | Diff budget (120 lines default) |
-| Implementation first | Vague requirements, wrong code | Test-first workflow |
-| Silent assumptions | Wrong architectural decisions | Assumption checkpoint before coding |
-| No reproducibility | Team can&#39;t verify agent work | Run recipes for every change |
+&gt; **Source:** [Gentleman Guardian Angel](https://github.com/Gentleman-Programming/gentleman-guardian-angel)
 
----
+A **verification layer** uses AI to validate code against AGENTS.md standards before commits—catching violations at the earliest possible point.
 
-## References
-
-- **Signal Forge Skills:** `signal-forge/.claude/skills/`
-- **AIX Agents:** `aix/.claude/AGENTS.md`
-- **AES Workflow:** `agentic-engineering-system/.claude/`
-- **Shared Rules:** `dev/.shared/cursorrules/`
-- **Agentic Coding Tips:** [Machine Learning Mastery](https://machinelearningmastery.com/5-agentic-coding-tips-tricks/)
-- **Claude Code Best Practices:** [Anthropic Engineering](https://www.anthropic.com/engineering/claude-code-best-practices)
-- **Agentic Coding Principles:** [agentic-coding.github.io](https://agentic-coding.github.io/)
+### The Problem
 </code></pre>
+<p>WITHOUT VERIFICATION:
+┌─────────┐     ┌─────────┐     ┌─────────┐     ┌─────────┐
+│ Generate│ ──▶ │ Commit  │ ──▶ │  Push   │ ──▶ │ Review  │
+│  (AI)   │     │  (git)  │     │ (remote)│     │ (human) │
+└─────────┘     └─────────┘     └─────────┘     └─────────┘
+                                                     │
+                                    Violations found LATE
+                                    (expensive to fix)</p>
+<p>WITH VERIFICATION:
+┌─────────┐     ┌─────────┐     ┌─────────┐     ┌─────────┐
+│ Generate│ ──▶ │ Verify  │ ──▶ │ Commit  │ ──▶ │  Push   │
+│  (AI)   │     │  (AI)   │     │  (git)  │     │ (remote)│
+└─────────┘     └─────────┘     └─────────┘     └─────────┘
+                    │
+        Violations caught EARLY
+        (cheap to fix)</p>
+<pre><code>
+### GGA: Pre-commit AI Validation
+
+[Gentleman Guardian Angel (GGA)](https://github.com/Gentleman-Programming/gentleman-guardian-angel) is a provider-agnostic AI-powered code review tool that runs as a Git pre-commit hook.
+
+**Key features:**
+- Validates staged files against AGENTS.md rules
+- Supports Claude, Gemini, OpenAI, Ollama
+- Smart caching (skips unchanged files)
+- Pure Bash, zero runtime dependencies
+
+### Installation
+
+```bash
+# macOS
+brew tap Gentleman-Programming/gga
+brew install gga
+
+# Initialize in project
+cd your-forge-project
+gga init      # Creates .gga config and AGENTS.md template
+gga install   # Installs pre-commit hook
+</code></pre>
+<h3>Configuration</h3>
+<pre><code class="language-bash"># .gga (project config)
+PROVIDER=claude                    # AI provider
+RULES_FILE=AGENTS.md               # Standards file
+INCLUDE_PATTERNS=&quot;*.go,*.templ,*.svelte,*.sql&quot;
+EXCLUDE_PATTERNS=&quot;*_test.go,vendor/*,node_modules/*&quot;
+STRICT_MODE=false                  # Fail on ambiguous responses
+</code></pre>
+<h3>How It Works</h3>
+<pre><code>PRE-COMMIT FLOW:
+┌─────────────────────────────────────────────────────────────────┐
+│  1. Developer runs `git commit`                                  │
+│  2. GGA pre-commit hook triggers                                 │
+│  3. GGA checks cache for unchanged files                        │
+│  4. For changed files: sends to AI with AGENTS.md rules         │
+│  5. AI returns: PASS, FAIL (with violations), or AMBIGUOUS      │
+│  6. If FAIL: commit blocked, violations displayed               │
+│  7. If PASS: commit proceeds                                     │
+│  8. Results cached (until AGENTS.md changes)                    │
+└─────────────────────────────────────────────────────────────────┘
+</code></pre>
+<h3>Cache Invalidation</h3>
+<p>GGA maintains a smart cache to avoid re-reviewing unchanged files:</p>
+<table class="data-table">
+<thead>
+<tr>
+<th>Event</th>
+<th>Cache Behavior</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>File unchanged</td>
+<td>Use cached result</td>
+</tr>
+<tr>
+<td>File modified</td>
+<td>Re-review file</td>
+</tr>
+<tr>
+<td>AGENTS.md changed</td>
+<td>Invalidate ALL cache, re-review everything</td>
+</tr>
+<tr>
+<td>.gga config changed</td>
+<td>Invalidate ALL cache</td>
+</tr>
+</tbody></table>
+<pre><code class="language-bash"># Cache management
+gga cache status     # Show cache stats
+gga cache clear      # Clear project cache
+gga cache clear-all  # Clear all caches (all projects)
+
+# Bypass cache for one commit
+gga run --no-cache
+</code></pre>
+<h3>Forge Integration</h3>
+<p>For Forge projects, use this verification flow:</p>
+<pre><code class="language-bash"># Makefile
+.PHONY: verify
+verify:
+	@echo &quot;Running verification pipeline...&quot;
+	templ generate
+	sqlc compile
+	go build ./...
+	golangci-lint run
+	gga run              # AI verification against AGENTS.md
+
+.PHONY: commit
+commit: verify
+	git add -A
+	git commit
+</code></pre>
+<p><strong>Pre-commit hook (alternative to GGA):</strong></p>
+<pre><code class="language-bash">#!/bin/bash
+# .git/hooks/pre-commit
+
+# Fast checks first
+templ generate || exit 1
+sqlc compile || exit 1
+go build ./... || exit 1
+golangci-lint run || exit 1
+
+# AI verification (only staged Go/Templ files)
+STAGED=$(git diff --cached --name-only --diff-filter=ACM | grep -E &#39;\.(go|templ|svelte)$&#39;)
+if [ -n &quot;$STAGED&quot; ]; then
+    gga run || exit 1
+fi
+
+echo &quot;✅ All checks passed&quot;
+</code></pre>
+<h3>What AI Validates</h3>
+<p>The AI reviews staged files against AGENTS.md rules:</p>
+<table class="data-table">
+<thead>
+<tr>
+<th>Category</th>
+<th>Example Violations</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Code Style</strong></td>
+<td>JSON returned from handler (should be HTML)</td>
+</tr>
+<tr>
+<td><strong>Patterns</strong></td>
+<td>Raw SQL in handler (should use sqlc)</td>
+</tr>
+<tr>
+<td><strong>Boundaries</strong></td>
+<td>Modifications to <code>internal/auth/</code></td>
+</tr>
+<tr>
+<td><strong>Testing</strong></td>
+<td>Missing tests for new handlers</td>
+</tr>
+<tr>
+<td><strong>HTMX</strong></td>
+<td>Missing <code>hx-swap</code> attribute</td>
+</tr>
+<tr>
+<td><strong>Islands</strong></td>
+<td>Island used where HTMX would suffice</td>
+</tr>
+</tbody></table>
+<h3>Output Format</h3>
+<pre><code>$ gga run
+
+Reviewing 3 staged files...
+
+✅ internal/handler/tournament.go
+   PASS: Follows handler patterns
+
+❌ internal/handler/team.go
+   FAIL: Line 45: Returns JSON instead of HTML
+         Rule: &quot;Handlers return HTML via Templ, not JSON&quot;
+         Suggestion: Use templates.TeamCard(team).Render(ctx, w)
+
+❌ web/islands/ScoreInput.svelte
+   FAIL: Line 12: Uses global state
+         Rule: &quot;Self-contained with props, no global state&quot;
+         Suggestion: Pass score as prop instead of importing from store
+
+1 passed, 2 failed
+Commit blocked. Fix violations and try again.
+</code></pre>
+<h3>Forge Opinion</h3>
+<table class="data-table">
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Recommendation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Solo developer</td>
+<td>Optional—use for learning standards</td>
+</tr>
+<tr>
+<td>Team (2-5)</td>
+<td>Recommended—consistent enforcement</td>
+</tr>
+<tr>
+<td>Enterprise</td>
+<td>Required—governance compliance</td>
+</tr>
+<tr>
+<td>CI/CD</td>
+<td>Run <code>gga run</code> in pipeline for auditing</td>
+</tr>
+</tbody></table>
+<p><strong>Benefits:</strong></p>
+<ul>
+<li>Catches violations before commit (not in PR review)</li>
+<li>Enforces AGENTS.md standards automatically</li>
+<li>Reduces cognitive load on human reviewers</li>
+<li>Creates audit trail of compliance</li>
+</ul>
+<hr>
+<h2>Anti-Patterns to Avoid</h2>
+<table class="data-table">
+<thead>
+<tr>
+<th>Anti-Pattern</th>
+<th>Why It&#39;s Bad</th>
+<th>Better Approach</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>No component registry</td>
+<td>AI invents inconsistent components</td>
+<td>Finite registry + approval process</td>
+</tr>
+<tr>
+<td>No verification</td>
+<td>AI code may not compile</td>
+<td>Fast feedback loop (pre-commit)</td>
+</tr>
+<tr>
+<td>Generic prompts</td>
+<td>AI doesn&#39;t know project conventions</td>
+<td>Project-specific context files</td>
+</tr>
+<tr>
+<td>Manual code review only</td>
+<td>Slow, inconsistent</td>
+<td>Automated checks + targeted review</td>
+</tr>
+<tr>
+<td>Single workflow mode</td>
+<td>Over-verifies trivial changes</td>
+<td>Fast/careful based on risk</td>
+</tr>
+<tr>
+<td>No repo map</td>
+<td>Agent makes blind, broad refactors</td>
+<td>Machine-readable project snapshot</td>
+</tr>
+<tr>
+<td>Unlimited edits</td>
+<td>Agent changes too much at once</td>
+<td>Diff budget (120 lines default)</td>
+</tr>
+<tr>
+<td>Implementation first</td>
+<td>Vague requirements, wrong code</td>
+<td>Test-first workflow</td>
+</tr>
+<tr>
+<td>Silent assumptions</td>
+<td>Wrong architectural decisions</td>
+<td>Assumption checkpoint before coding</td>
+</tr>
+<tr>
+<td>No reproducibility</td>
+<td>Team can&#39;t verify agent work</td>
+<td>Run recipes for every change</td>
+</tr>
+<tr>
+<td>No AGENTS.md</td>
+<td>AI doesn&#39;t know project standards</td>
+<td>AGENTS.md at project root</td>
+</tr>
+<tr>
+<td>No verification layer</td>
+<td>Violations caught late in PR</td>
+<td>Pre-commit AI review (GGA)</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>References</h2>
+<h3>Internal</h3>
+<ul>
+<li><strong>Signal Forge Skills:</strong> <code>signal-forge/.claude/skills/</code></li>
+<li><strong>AIX Agents:</strong> <code>aix/.claude/AGENTS.md</code></li>
+<li><strong>AES Workflow:</strong> <code>agentic-engineering-system/.claude/</code></li>
+<li><strong>Shared Rules:</strong> <code>dev/.shared/cursorrules/</code></li>
+</ul>
+<h3>AGENTS.md Standard</h3>
+<ul>
+<li><strong>AGENTS.md Specification:</strong> <a href="https://agents.md/">agents.md</a></li>
+<li><strong>How to Write a Great AGENTS.md:</strong> <a href="https://github.blog/ai-and-ml/github-copilot/how-to-write-a-great-agents-md-lessons-from-over-2500-repositories/">GitHub Blog</a></li>
+<li><strong>Improve AI Code Output:</strong> <a href="https://www.builder.io/blog/agents-md">Builder.io</a></li>
+<li><strong>Factory Documentation:</strong> <a href="https://docs.factory.ai/cli/configuration/agents-md">docs.factory.ai</a></li>
+</ul>
+<h3>Verification Tools</h3>
+<ul>
+<li><strong>Gentleman Guardian Angel:</strong> <a href="https://github.com/Gentleman-Programming/gentleman-guardian-angel">GitHub</a></li>
+</ul>
+<h3>Best Practices</h3>
+<ul>
+<li><strong>Agentic Coding Tips:</strong> <a href="https://machinelearningmastery.com/5-agentic-coding-tips-tricks/">Machine Learning Mastery</a></li>
+<li><strong>Claude Code Best Practices:</strong> <a href="https://www.anthropic.com/engineering/claude-code-best-practices">Anthropic Engineering</a></li>
+<li><strong>Agentic Coding Principles:</strong> <a href="https://agentic-coding.github.io/">agentic-coding.github.io</a></li>
+</ul>
 
             </article>
         </main>
