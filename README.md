@@ -1,6 +1,6 @@
 # Forge
 
-[![Deploy](https://img.shields.io/badge/docs-live-brightgreen)](https://forge-iota-jet.vercel.app)
+[![Docs](https://img.shields.io/badge/docs-forge.signalx.studio-blue)](https://forge.signalx.studio)
 
 **An opinionated toolchain for building applications with coding agents.**
 
