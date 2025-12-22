@@ -1,5 +1,7 @@
 # Forge
 
+[![Deploy](https://img.shields.io/badge/docs-live-brightgreen)](https://forge-iota-jet.vercel.app)
+
 **An opinionated toolchain for building applications with coding agents.**
 
 ```
