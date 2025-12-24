@@ -1,0 +1,81 @@
+direction: down
+
+title: React Era AI Failure Pattern {
+  near: top-center
+  shape: text
+  style: {
+    font-size: 24
+    bold: true
+  }
+}
+
+user_action: User clicks button {
+  shape: rectangle
+  style.fill: "#1a1625"
+  style.stroke: "#a78bfa"
+}
+
+usestate: useState hook {
+  shape: rectangle
+  style.fill: "#1a1625"
+  style.stroke: "#a78bfa"
+}
+
+useeffect: useEffect triggers {
+  shape: rectangle
+  style.fill: "#1a1625"
+  style.stroke: "#a78bfa"
+}
+
+fetch: fetch API {
+  shape: rectangle
+  style.fill: "#1a1625"
+  style.stroke: "#a78bfa"
+}
+
+json: JSON response {
+  shape: rectangle
+  style.fill: "#1a1625"
+  style.stroke: "#a78bfa"
+}
+
+setstate: setState updates {
+  shape: rectangle
+  style.fill: "#1a1625"
+  style.stroke: "#a78bfa"
+}
+
+rerender: Component re-renders {
+  shape: rectangle
+  style.fill: "#1a1625"
+  style.stroke: "#a78bfa"
+}
+
+hydration: Hydration mismatch {
+  shape: rectangle
+  style.fill: "#1a1625"
+  style.stroke: "#a78bfa"
+}
+
+confused: AI gets confused {
+  shape: rectangle
+  style.fill: "#1a1625"
+  style.stroke: "#a78bfa"
+}
+
+result: 45% has security vulnerabilities {
+  shape: rectangle
+  style.fill: "#2d1f3f"
+  style.stroke: "#f87171"
+  style.bold: true
+}
+
+user_action -> usestate
+usestate -> useeffect
+useeffect -> fetch
+fetch -> json
+json -> setstate
+setstate -> rerender
+rerender -> hydration
+hydration -> confused
+confused -> result

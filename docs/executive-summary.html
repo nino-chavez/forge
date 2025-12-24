@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forge: Executive Summary | Forge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg-primary: #0d0a14;
+    --bg-secondary: #1a1625;
+    --bg-tertiary: #252033;
+    --text-primary: #f9fafb;
+    --text-secondary: #9ca3af;
+    --text-muted: #6b7280;
+    --accent-purple: #a78bfa;
+    --accent-orange: #f97316;
+    --accent-green: #34d399;
+    --accent-cyan: #00D4D7;
+    --accent-blue: #60a5fa;
+    --accent-red: #f87171;
+    --accent-yellow: #fbbf24;
+    --border-color: #2d2640;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.6;
+}
+
+.layout { display: flex; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar {
+    width: 280px;
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border-color);
+    position: fixed;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 24px 0;
+}
+
+.sidebar-header {
+    padding: 0 24px 24px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.sidebar-header h1 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--accent-purple);
+    margin-bottom: 4px;
+}
+
+.sidebar-header a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+.sidebar-header a:hover {
+    text-decoration: underline;
+}
+
+.sidebar-header .doc-type {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-section {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.nav-section:last-child { border-bottom: none; }
+
+.nav-section-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 0 24px 8px;
+}
+
+.nav-link {
+    display: block;
+    padding: 8px 24px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s ease;
+}
+
+.nav-link:hover {
+    color: var(--text-primary);
+    background: rgba(167, 139, 250, 0.05);
+}
+
+.nav-link.active {
+    color: var(--accent-purple);
+    background: rgba(167, 139, 250, 0.1);
+    border-right: 2px solid var(--accent-purple);
+}
+
+/* Main Content */
+.main-content {
+    flex: 1;
+    margin-left: 280px;
+    padding: 48px 64px;
+    max-width: 1000px;
+}
+
+.doc-header {
+    margin-bottom: 48px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.classification {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(167, 139, 250, 0.1);
+    color: var(--accent-purple);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+}
+
+.doc-header h1 {
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 12px;
+}
+
+.doc-subtitle {
+    font-size: 18px;
+    color: var(--text-secondary);
+    margin-bottom: 24px;
+}
+
+.doc-meta {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+.meta-item {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.meta-item strong { color: var(--text-secondary); }
+
+.meta-item a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+.meta-item a:hover {
+    text-decoration: underline;
+}
+
+/* Sections */
+section { margin-bottom: 48px; }
+
+h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 24px;
+}
+
+h2 {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--accent-purple);
+    margin-bottom: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color);
+}
+
+h3 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 24px 0 16px;
+}
+
+h4 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin: 20px 0 12px;
+}
+
+p {
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+}
+
+/* Data Tables */
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 24px;
+    font-size: 14px;
+}
+
+.data-table th {
+    text-align: left;
+    padding: 12px 16px;
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    font-weight: 600;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-secondary);
+}
+
+.data-table tr:hover td {
+    background: rgba(167, 139, 250, 0.03);
+}
+
+.data-table code {
+    background: var(--bg-tertiary);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--accent-purple);
+}
+
+/* Code blocks */
+pre {
+    padding: 16px;
+    overflow-x: auto;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    margin-bottom: 24px;
+}
+
+pre code { background: none; padding: 0; }
+
+/* Inline code */
+code {
+    background: var(--bg-tertiary);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--accent-purple);
+}
+
+/* Lists */
+ul {
+    list-style: none;
+    margin-bottom: 16px;
+}
+
+ul li {
+    padding-left: 20px;
+    position: relative;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+ul li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 10px;
+    width: 6px;
+    height: 6px;
+    background: var(--accent-purple);
+    border-radius: 50%;
+}
+
+ol {
+    margin-bottom: 16px;
+    padding-left: 24px;
+    color: var(--text-secondary);
+}
+
+ol li {
+    margin-bottom: 8px;
+}
+
+/* Blockquote */
+blockquote {
+    border-left: 3px solid var(--accent-purple);
+    padding-left: 20px;
+    margin: 20px 0;
+    font-style: italic;
+    color: var(--text-secondary);
+}
+
+/* Links */
+a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* HR */
+hr {
+    border: none;
+    border-top: 1px solid var(--border-color);
+    margin: 32px 0;
+}
+
+/* Index page specific */
+.doc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px;
+    margin-bottom: 48px;
+}
+
+.doc-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 24px;
+    transition: all 0.15s ease;
+}
+
+.doc-card:hover {
+    border-color: var(--accent-purple);
+    transform: translateY(-2px);
+}
+
+.doc-card h3 {
+    margin: 0 0 8px;
+    color: var(--text-primary);
+}
+
+.doc-card p {
+    margin: 0 0 16px;
+    font-size: 14px;
+}
+
+.doc-card .links {
+    display: flex;
+    gap: 16px;
+    font-size: 13px;
+}
+
+.doc-card .links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.section-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .sidebar { display: none; }
+    .main-content { margin-left: 0; padding: 32px 24px; }
+}
+
+@media print {
+    .sidebar { display: none; }
+    .main-content { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+    <div class="layout">
+        
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h1><a href="../INDEX.html">Forge</a></h1>
+            <div class="doc-type">Documentation</div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Project</div>
+            
+                <a href="overview.html" class="nav-link">Forge</a>
+            
+                <a href="one-pager.html" class="nav-link">Forge: One-Pager</a>
+            
+                <a href="executive-summary.html" class="nav-link active">Forge: Executive Summary</a>
+            
+                <a href="architecture.html" class="nav-link">Forge Architecture: Go + HTMX + Svelte Islands</a>
+            
+                <a href="rally-hq.html" class="nav-link">rally-hq Specification</a>
+            
+                <a href="scope.html" class="nav-link">Scope</a>
+            
+                <a href="decisions.html" class="nav-link">Stack Decisions</a>
+            
+                <a href="decision-log.html" class="nav-link">Decision Log</a>
+            
+                <a href="progress.html" class="nav-link">Progress</a>
+            
+                <a href="learnings.html" class="nav-link">Learnings</a>
+            
+                <a href="audit.html" class="nav-link">Engineering Audit</a>
+            
+                <a href="12-factor-agents.html" class="nav-link">12-Factor Agents</a>
+            
+                <a href="tool-design.html" class="nav-link">Tool Design for Forge Agents</a>
+            
+                <a href="build-time-agents.html" class="nav-link">Build-Time Agent Stack</a>
+            
+                <a href="runtime-agents.html" class="nav-link">Runtime Agent Stack</a>
+            
+                <a href="ai-integration-levels.html" class="nav-link">AI Integration Levels</a>
+            
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Research (Archived)</div>
+            
+                <a href="research/context-engineering.html" class="nav-link">Context Engineering Skills Analysis for Forge</a>
+            
+                <a href="research/context-implementation.html" class="nav-link">Context Engineering Implementation Summary</a>
+            
+                <a href="research/thesis.html" class="nav-link">The AI-Native Web Framework Thesis</a>
+            
+                <a href="research/stack-comparison.html" class="nav-link">Stack Comparison Matrix</a>
+            
+                <a href="research/red-team.html" class="nav-link">Red Team Analysis: AI-Native Stack</a>
+            
+                <a href="research/opportunities.html" class="nav-link">Opportunities: What You Could Build</a>
+            
+                <a href="research/agentic-standard.html" class="nav-link">The Agentic Web Standard</a>
+            
+                <a href="research/framework-comparison.html" class="nav-link">Forge Framework Comparison Matrix</a>
+            
+        </div>
+    </nav>
+  
+
+        <main class="main-content">
+            <div class="doc-header">
+                <span class="classification">Project Doc</span>
+                <h1>Forge: Executive Summary</h1>
+                <p class="doc-subtitle">Comprehensive summary - read this first</p>
+                <div class="doc-meta">
+                    <span class="meta-item"><strong>Updated:</strong> December 2025</span>
+                    <span class="meta-item"><strong>Source:</strong> <a href="../EXECUTIVE-SUMMARY.md">EXECUTIVE-SUMMARY.md</a></span>
+                </div>
+            </div>
+
+            <article>
+                <h1>Forge: Executive Summary</h1>
+<blockquote>
+<p><strong>Read this first.</strong> Everything else is supporting documentation.</p>
+</blockquote>
+<hr>
+<h2>The One-Line Pitch</h2>
+<p><strong>Opinionated toolchain that makes AI-generated code actually work by using primitives instead of frameworks.</strong></p>
+<hr>
+<h2>The Problem (30 seconds)</h2>
+<p>React-era web development is too complex for AI to reason about reliably:</p>
+<ul>
+<li><strong>45% of AI-generated code has security vulnerabilities</strong> (Veracode 2025)</li>
+<li>Hooks, effects, hydration, client state = too many abstractions</li>
+<li>Senior engineers burn out fixing &quot;vibe coded&quot; spaghetti</li>
+<li>Nobody has proven conventions that make AI code generation reliable</li>
+</ul>
+<hr>
+<h2>The Thesis (1 minute)</h2>
+<p>AI struggles with React because the pattern is complex:</p>
+<pre><code>User action → useState → useEffect → fetch → JSON → state update → re-render
+</code></pre>
+<p>But AI understands primitives:</p>
+<pre><code>User action → HTTP request → Server handler → HTML response → Browser renders
+</code></pre>
+<p><strong>If you give AI simpler patterns, it generates more reliable code.</strong></p>
+<hr>
+<h2>The Stack (90 seconds)</h2>
+<h3>Core (80% of app)</h3>
+<ul>
+<li><strong>Go 1.23+</strong> — Fast, typed, single binary</li>
+<li><strong>HTMX 2.x</strong> — HTML-over-the-wire (~14kb)</li>
+<li><strong>Templ</strong> — Type-safe HTML templates</li>
+<li><strong>sqlc</strong> — SQL → type-safe Go code</li>
+</ul>
+<h3>Islands (20% escape hatch)</h3>
+<ul>
+<li><strong>Svelte 5</strong> — For drag-drop, rich editors (~5kb per island)</li>
+</ul>
+<h3>Why This Works</h3>
+<ul>
+<li><strong>Go stdlib</strong> = 20+ year old proven primitive (AI trained on billions of examples)</li>
+<li><strong>HTMX</strong> = Browser-native HTTP + HTML (no framework abstractions)</li>
+<li><strong>SQL</strong> = 50-year-old standard (AI knows SQL better than ORMs)</li>
+<li><strong>Svelte islands</strong> = Opt-in complexity, not default</li>
+</ul>
+<hr>
+<h2>The Approach (2 minutes)</h2>
+<h3>Phase 1: Foundation (Current)</h3>
+<p><strong>Build rally-hq by hand</strong> following primitive-first conventions.</p>
+<ul>
+<li>No AI automation yet</li>
+<li>Prove conventions work</li>
+<li>Track every code generation attempt</li>
+</ul>
+<h3>Phase 2: Extraction</h3>
+<p><strong>Extract <code>forge new/test/deploy</code></strong> from what worked.</p>
+<ul>
+<li>Scaffold projects with conventions baked in</li>
+<li>Property-based tests from types</li>
+<li>One-command deploy</li>
+</ul>
+<h3>Phase 3: Generation</h3>
+<p><strong>Add <code>forge feature &quot;&lt;description&gt;&quot;</code></strong> for AI-assisted development.</p>
+<ul>
+<li>AI generates against known patterns</li>
+<li>Tests verify correctness</li>
+<li>Tight feedback loop</li>
+</ul>
+<h3>Phase 4: Polish</h3>
+<p><strong>Make it usable by others.</strong></p>
+<ul>
+<li>Documentation</li>
+<li>Example apps</li>
+<li>Blog post / launch</li>
+</ul>
+<hr>
+<h2>The Proof (What We&#39;re Building)</h2>
+<p><strong>rally-hq</strong> — Tournament management app (existing Next.js version being rebuilt)</p>
+<p><strong>Why rebuild?</strong></p>
+<ul>
+<li>Known functional requirements</li>
+<li>Direct comparison: Next.js vs Go+HTMX</li>
+<li>Real app, not toy example</li>
+<li>Extract patterns that work</li>
+</ul>
+<p><strong>Features:</strong></p>
+<ul>
+<li>Tournament CRUD</li>
+<li>Team registration</li>
+<li>Bracket generation (Svelte island)</li>
+<li>Match scoring</li>
+<li>Live updates (SSE)</li>
+</ul>
+<hr>
+<h2>The Hypotheses (Being Validated)</h2>
+<table class="data-table">
+<thead>
+<tr>
+<th>ID</th>
+<th>Hypothesis</th>
+<th>Target</th>
+<th>Tracking</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>H1</strong></td>
+<td>Go + HTMX → more reliable AI code</td>
+<td>&gt;85% compile success</td>
+<td><code>.forge/ai-generations/</code></td>
+</tr>
+<tr>
+<td><strong>H2</strong></td>
+<td>HTML simpler than JSON→JS→DOM</td>
+<td>Fewer bugs vs Next.js</td>
+<td>Code comparison</td>
+</tr>
+<tr>
+<td><strong>H3</strong></td>
+<td>Islands needed for &lt;20% of features</td>
+<td>&lt;20% island usage</td>
+<td>Feature audit</td>
+</tr>
+<tr>
+<td><strong>H4</strong></td>
+<td>SSE handles real-time without WebSockets</td>
+<td>&lt;100ms latency</td>
+<td>Performance tests</td>
+</tr>
+<tr>
+<td><strong>H5</strong></td>
+<td>sqlc more AI-friendly than ORMs</td>
+<td>&gt;90% correct queries</td>
+<td>Generation tracking</td>
+</tr>
+<tr>
+<td><strong>H6</strong></td>
+<td>Bundle stays under 50kb</td>
+<td>&lt;50kb most pages</td>
+<td>Build analysis</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Context Engineering Integration (New: Dec 23, 2025)</h2>
+<p>We analyzed <a href="https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering">Agent Skills for Context Engineering</a> and found <strong>HIGHLY ALIGNED</strong> with Forge&#39;s thesis.</p>
+<h3>Key Validations</h3>
+<ol>
+<li><p><strong>Tool Consolidation</strong> — &quot;If a human can&#39;t pick the right tool, AI can&#39;t either&quot;</p>
+<ul>
+<li>Forge: Finite component registries (10-20 tools max)</li>
+</ul>
+</li>
+<li><p><strong>Primitive Exposure</strong> — &quot;Models understand proven abstractions deeply&quot;</p>
+<ul>
+<li>Forge: Go stdlib + HTMX + SQL (not frameworks)</li>
+</ul>
+</li>
+<li><p><strong>Progressive Disclosure</strong> — &quot;Load info only when needed&quot;</p>
+<ul>
+<li>Forge: File-based structure (not config files)</li>
+</ul>
+</li>
+<li><p><strong>Context Degradation</strong> — &quot;Smaller token count = better results&quot;</p>
+<ul>
+<li>HTMX: ~50% fewer tokens than React for same interaction</li>
+</ul>
+</li>
+</ol>
+<h3>What We Implemented</h3>
+<ul>
+<li><strong>File-system-as-memory</strong> — Track AI generations in <code>.forge/ai-generations/YYYY-MM-DD/</code></li>
+<li><strong>Tool Design Guidelines</strong> — 4-question framework for AI-friendly tools</li>
+<li><strong>Enhanced descriptions</strong> — All tools answer: What, When, Inputs, Outputs</li>
+<li><strong>Hypothesis tracking</strong> — <code>forge validate H1</code> checks success rate</li>
+</ul>
+<hr>
+<h2>The Six Conventions</h2>
+<p>These make AI-generated code reliable:</p>
+<ol>
+<li><strong>Finite Component Registry</strong> — AI selects from known components, doesn&#39;t invent</li>
+<li><strong>Server-First State</strong> — No client state management to confuse AI</li>
+<li><strong>Typed Primitives</strong> — All functions have schemas AI can reason about</li>
+<li><strong>Workflow State Machines</strong> — Explicit states, not implicit control flow</li>
+<li><strong>Property-Based Tests</strong> — Derived from types automatically</li>
+<li><strong>File-Based Discovery</strong> — Structure in filesystem, not config</li>
+</ol>
+<hr>
+<h2>Current Status (Dec 23, 2025)</h2>
+<table class="data-table">
+<thead>
+<tr>
+<th>Milestone</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Research phase</td>
+<td>✅ Done</td>
+</tr>
+<tr>
+<td>Stack decisions</td>
+<td>✅ Done (Go + HTMX + Svelte islands)</td>
+</tr>
+<tr>
+<td>Context engineering adoption</td>
+<td>✅ Done</td>
+</tr>
+<tr>
+<td>rally-hq initialization</td>
+<td>🔲 Next</td>
+</tr>
+<tr>
+<td>First feature (tournament CRUD)</td>
+<td>🔲 Planned</td>
+</tr>
+<tr>
+<td>Deploy to Fly.io</td>
+<td>🔲 Planned</td>
+</tr>
+<tr>
+<td><code>forge new</code> extraction</td>
+<td>🔲 Phase 2</td>
+</tr>
+<tr>
+<td><code>forge feature</code> AI generation</td>
+<td>🔲 Phase 3</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Success Criteria</h2>
+<p><strong>Phase 1 succeeds if:</strong></p>
+<ul>
+<li>✅ rally-hq deployed and functional</li>
+<li>✅ H1-H6 hypotheses validated with data</li>
+<li>✅ Svelte islands used for &lt;20% of features</li>
+<li>✅ Bundle size &lt;50kb for most pages</li>
+<li>✅ Compile success rate &gt;85% (H1)</li>
+</ul>
+<p><strong>The project fails if:</strong></p>
+<ul>
+<li>Go + HTMX blocks 2+ features with no workaround</li>
+<li>AI error rate exceeds SvelteKit equivalent</li>
+<li>Island integration proves too complex</li>
+</ul>
+<hr>
+<h2>The Anti-Patterns We&#39;re Avoiding</h2>
+<table class="data-table">
+<thead>
+<tr>
+<th>Don&#39;t Do This</th>
+<th>Why Not</th>
+<th>Do This Instead</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Build a new framework</td>
+<td>Too much work, not the problem</td>
+<td>Use existing tools with opinions</td>
+</tr>
+<tr>
+<td>Solve for every framework</td>
+<td>Can&#39;t be opinionated</td>
+<td>Pick one stack, optimize it</td>
+</tr>
+<tr>
+<td>Start with spec</td>
+<td>Leads to ivory tower designs</td>
+<td>Build real app, extract patterns</td>
+</tr>
+<tr>
+<td>Promise timeline</td>
+<td>Software is unpredictable</td>
+<td>Show progress, no dates</td>
+</tr>
+<tr>
+<td>Support everything</td>
+<td>Dilutes the thesis</td>
+<td>Opinionated = make choices</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Why This Matters</h2>
+<p><strong>If Forge works:</strong></p>
+<ul>
+<li>AI code generation becomes reliable enough for production</li>
+<li>Developers spend less time debugging AI output</li>
+<li>&quot;AI-assisted development&quot; graduates from toy demos to real tools</li>
+</ul>
+<p><strong>If Forge fails:</strong></p>
+<ul>
+<li>Document why in LEARNINGS.md</li>
+<li>Share lessons learned</li>
+<li>Still contributed to the field</li>
+</ul>
+<hr>
+<h2>Quick Start (For Newcomers)</h2>
+<p><strong>1. Understand the thesis</strong> → Read this document (you&#39;re doing it!)</p>
+<p><strong>2. See the stack decision</strong> → <a href="./DECISION-LOG.md">DECISION-LOG.md</a> (why Go + HTMX)</p>
+<p><strong>3. Understand the architecture</strong> → <a href="./ARCHITECTURE.md">ARCHITECTURE.md</a> (how it works)</p>
+<p><strong>4. See what we&#39;re building</strong> → <a href="./RALLY-HQ.md">RALLY-HQ.md</a> (the proof app)</p>
+<p><strong>5. Track progress</strong> → <a href="./PROGRESS.md">PROGRESS.md</a> (what&#39;s done, what&#39;s next)</p>
+<p><strong>Want deeper understanding?</strong></p>
+<ul>
+<li><strong>AI agent patterns</strong> → <a href="./12-FACTOR-AGENTS.md">12-FACTOR-AGENTS.md</a></li>
+<li><strong>Tool design</strong> → <a href="./TOOL-DESIGN.md">TOOL-DESIGN.md</a></li>
+<li><strong>Context engineering</strong> → <a href="./research/CONTEXT-ENGINEERING-ANALYSIS.md">research/CONTEXT-ENGINEERING-ANALYSIS.md</a></li>
+</ul>
+<hr>
+<h2>The Origin Story (Optional)</h2>
+<p>This started as research into &quot;AI-native web frameworks&quot; (December 2025).</p>
+<p><strong>Key insight:</strong> Don&#39;t write specs first. Build something real, extract what works.</p>
+<p><strong>rally-hq exists</strong> as a Next.js app. Rebuilding it with primitives provides:</p>
+<ul>
+<li>Known functional requirements</li>
+<li>Controlled comparison</li>
+<li>Real patterns to extract</li>
+</ul>
+<p>See <a href="./research/AI-NATIVE-WEB-THESIS.md">research/AI-NATIVE-WEB-THESIS.md</a> for the full backstory.</p>
+<hr>
+<h2>FAQ</h2>
+<p><strong>Q: Why not just use Next.js?</strong>
+A: We&#39;re testing if primitives produce more reliable AI code. Can&#39;t test that without trying primitives.</p>
+<p><strong>Q: Why Go instead of TypeScript?</strong>
+A: Go is closer to HTTP primitives, has no framework churn, compiles to single binary. See <a href="./DECISION-LOG.md">DECISION-LOG.md</a>.</p>
+<p><strong>Q: Why rebuild instead of building new?</strong>
+A: Known requirements eliminate &quot;what should we build?&quot; and let us focus on &quot;how should AI build it?&quot;</p>
+<p><strong>Q: What if this doesn&#39;t work?</strong>
+A: We document learnings in <a href="./LEARNINGS.md">LEARNINGS.md</a> and share them. Still valuable research.</p>
+<p><strong>Q: Can I use Forge now?</strong>
+A: Not yet. Phase 1 is proving conventions. Phase 2 extracts tooling. Phase 4 makes it public.</p>
+<p><strong>Q: How can I follow progress?</strong>
+A: Check <a href="./PROGRESS.md">PROGRESS.md</a> regularly. Updated as we build.</p>
+<hr>
+<h2>The Bottom Line</h2>
+<p><strong>Forge is an experiment to see if opinionated conventions can make AI code generation reliable enough for production.</strong></p>
+<p>We&#39;re building rally-hq by hand first, tracking every generation attempt, and extracting patterns that work. If it works, we&#39;ll share tooling. If not, we&#39;ll share learnings.</p>
+<p><strong>Current phase:</strong> Foundation (proving conventions)
+<strong>Next milestone:</strong> rally-hq deployed to Fly.io
+<strong>Timeline:</strong> No promises. Progress updates in <a href="./PROGRESS.md">PROGRESS.md</a></p>
+<hr>
+<h2>One-Page Version</h2>
+<p>For an even shorter overview, here&#39;s the elevator pitch:</p>
+<p><strong>The Problem:</strong> AI-generated code fails because React patterns are too complex.</p>
+<p><strong>The Solution:</strong> Use primitives (Go + HTMX + SQL) that AI actually understands.</p>
+<p><strong>The Proof:</strong> Rebuild rally-hq with primitives, track success rate, extract patterns.</p>
+<p><strong>The Bet:</strong> Primitive-first conventions will produce &gt;85% compile success vs industry&#39;s 55%.</p>
+<p><strong>The Status:</strong> Phase 1 (proving) — building rally-hq by hand with tracked generations.</p>
+<p><strong>The Output:</strong> If it works, <code>forge new</code> tool. If not, published learnings.</p>
+<p>That&#39;s Forge.</p>
+<hr>
+<p><strong>Last Updated:</strong> December 23, 2025
+<strong>Status:</strong> Foundation Phase
+<strong>Progress:</strong> <a href="./PROGRESS.md">PROGRESS.md</a>
+<strong>Full Docs:</strong> <a href="./INDEX.html">INDEX.html</a></p>
+
+            </article>
+        </main>
+    </div>
+</body>
+</html>

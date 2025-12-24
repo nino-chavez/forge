@@ -1,0 +1,82 @@
+direction: down
+
+title: Six Conventions for AI-Friendly Code {
+  near: top-center
+  shape: text
+  style: {
+    font-size: 20
+    bold: true
+  }
+}
+
+grid: {
+  shape: rectangle
+  style.fill: transparent
+  style.stroke: transparent
+
+  conv1: 1. Finite Component Registry {
+    shape: rectangle
+    style.fill: "#1a1625"
+    style.stroke: "#a78bfa"
+
+    desc1: AI selects from list\ndoesn't invent {
+      shape: text
+      style.font-size: 12
+    }
+  }
+
+  conv2: 2. Server-First State {
+    shape: rectangle
+    style.fill: "#1a1625"
+    style.stroke: "#a78bfa"
+
+    desc2: No client state\nmanagement {
+      shape: text
+      style.font-size: 12
+    }
+  }
+
+  conv3: 3. Typed Primitives {
+    shape: rectangle
+    style.fill: "#1a1625"
+    style.stroke: "#a78bfa"
+
+    desc3: All functions\nhave schemas {
+      shape: text
+      style.font-size: 12
+    }
+  }
+
+  conv4: 4. Workflow State Machines {
+    shape: rectangle
+    style.fill: "#1a1625"
+    style.stroke: "#a78bfa"
+
+    desc4: Explicit states\nnot implicit logic {
+      shape: text
+      style.font-size: 12
+    }
+  }
+
+  conv5: 5. Property-Based Tests {
+    shape: rectangle
+    style.fill: "#1a1625"
+    style.stroke: "#a78bfa"
+
+    desc5: Generated from types\nautomatically {
+      shape: text
+      style.font-size: 12
+    }
+  }
+
+  conv6: 6. File-Based Discovery {
+    shape: rectangle
+    style.fill: "#1a1625"
+    style.stroke: "#a78bfa"
+
+    desc6: Structure in filesystem\nnot config {
+      shape: text
+      style.font-size: 12
+    }
+  }
+}

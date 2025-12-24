@@ -562,6 +562,15 @@ hr {
     transform: translateX(4px);
 }
 
+.journey-step.highlight {
+    background: rgba(167, 139, 250, 0.05);
+    border-color: var(--accent-purple);
+}
+
+.journey-step.highlight:hover {
+    background: rgba(167, 139, 250, 0.08);
+}
+
 .step-number {
     width: 36px;
     height: 36px;
@@ -801,6 +810,10 @@ hr {
             
                 <a href="docs/overview.html" class="nav-link">Forge</a>
             
+                <a href="docs/one-pager.html" class="nav-link">Forge: One-Pager</a>
+            
+                <a href="docs/executive-summary.html" class="nav-link">Forge: Executive Summary</a>
+            
                 <a href="docs/architecture.html" class="nav-link">Forge Architecture: Go + HTMX + Svelte Islands</a>
             
                 <a href="docs/rally-hq.html" class="nav-link">rally-hq Specification</a>
@@ -819,6 +832,8 @@ hr {
             
                 <a href="docs/12-factor-agents.html" class="nav-link">12-Factor Agents</a>
             
+                <a href="docs/tool-design.html" class="nav-link">Tool Design for Forge Agents</a>
+            
                 <a href="docs/build-time-agents.html" class="nav-link">Build-Time Agent Stack</a>
             
                 <a href="docs/runtime-agents.html" class="nav-link">Runtime Agent Stack</a>
@@ -829,6 +844,10 @@ hr {
 
         <div class="nav-section">
             <div class="nav-section-title">Research (Archived)</div>
+            
+                <a href="docs/research/context-engineering.html" class="nav-link">Context Engineering Skills Analysis for Forge</a>
+            
+                <a href="docs/research/context-implementation.html" class="nav-link">Context Engineering Implementation Summary</a>
             
                 <a href="docs/research/thesis.html" class="nav-link">The AI-Native Web Framework Thesis</a>
             
@@ -881,22 +900,47 @@ forge deploy                <span class="comment"># ships to production</span></
                 </div>
             </section>
 
-            <!-- Start Here -->
+            <!-- Quick Start -->
             <section class="start-section">
-                <h2>Start Here</h2>
-                <p class="section-intro">New to Forge? Read these in order.</p>
+                <h2>Quick Start</h2>
+                <p class="section-intro">Pick your reading level.</p>
 
                 <div class="journey-path">
-                    <a href="docs/overview.html" class="journey-step">
-                        <span class="step-number">1</span>
+                    <a href="docs/one-pager.html" class="journey-step highlight">
+                        <span class="step-number">⚡</span>
                         <div class="step-content">
-                            <h3>Overview</h3>
-                            <p>What Forge is and why it exists</p>
+                            <h3>One-Pager</h3>
+                            <p>Everything in 60 seconds</p>
                         </div>
                         <span class="step-arrow">→</span>
                     </a>
+                    <a href="docs/executive-summary.html" class="journey-step highlight">
+                        <span class="step-number">📋</span>
+                        <div class="step-content">
+                            <h3>Executive Summary</h3>
+                            <p>Comprehensive overview (5 minutes)</p>
+                        </div>
+                        <span class="step-arrow">→</span>
+                    </a>
+                    <a href="docs/overview.html" class="journey-step">
+                        <span class="step-number">📖</span>
+                        <div class="step-content">
+                            <h3>Full README</h3>
+                            <p>Complete project documentation</p>
+                        </div>
+                        <span class="step-arrow">→</span>
+                    </a>
+                </div>
+            </section>
+
+            <!-- Deep Dive -->
+            <section class="start-section">
+                <h2>Deep Dive</h2>
+                <p class="section-intro">Technical documentation in reading order.</p>
+
+                <div class="journey-path">
                     <a href="docs/architecture.html" class="journey-step">
-                        <span class="step-number">2</span>
+                        <span class="step-number">1</span>
                         <div class="step-content">
                             <h3>Architecture</h3>
                             <p>Go + HTMX + Svelte islands technical design</p>
@@ -904,7 +948,7 @@ forge deploy                <span class="comment"># ships to production</span></
                         <span class="step-arrow">→</span>
                     </a>
                     <a href="docs/rally-hq.html" class="journey-step">
-                        <span class="step-number">3</span>
+                        <span class="step-number">2</span>
                         <div class="step-content">
                             <h3>rally-hq</h3>
                             <p>The proof-of-concept app specification</p>
@@ -912,10 +956,18 @@ forge deploy                <span class="comment"># ships to production</span></
                         <span class="step-arrow">→</span>
                     </a>
                     <a href="docs/decisions.html" class="journey-step">
-                        <span class="step-number">4</span>
+                        <span class="step-number">3</span>
                         <div class="step-content">
                             <h3>Decisions</h3>
                             <p>Stack choices and rationale</p>
+                        </div>
+                        <span class="step-arrow">→</span>
+                    </a>
+                    <a href="docs/12-factor-agents.html" class="journey-step">
+                        <span class="step-number">4</span>
+                        <div class="step-content">
+                            <h3>12-Factor Agents</h3>
+                            <p>Principles for production-ready AI agents</p>
                         </div>
                         <span class="step-arrow">→</span>
                     </a>

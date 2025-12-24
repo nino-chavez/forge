@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Context Engineering Skills Analysis for Forge | Forge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg-primary: #0d0a14;
+    --bg-secondary: #1a1625;
+    --bg-tertiary: #252033;
+    --text-primary: #f9fafb;
+    --text-secondary: #9ca3af;
+    --text-muted: #6b7280;
+    --accent-purple: #a78bfa;
+    --accent-orange: #f97316;
+    --accent-green: #34d399;
+    --accent-cyan: #00D4D7;
+    --accent-blue: #60a5fa;
+    --accent-red: #f87171;
+    --accent-yellow: #fbbf24;
+    --border-color: #2d2640;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.6;
+}
+
+.layout { display: flex; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar {
+    width: 280px;
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border-color);
+    position: fixed;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 24px 0;
+}
+
+.sidebar-header {
+    padding: 0 24px 24px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.sidebar-header h1 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--accent-purple);
+    margin-bottom: 4px;
+}
+
+.sidebar-header a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+.sidebar-header a:hover {
+    text-decoration: underline;
+}
+
+.sidebar-header .doc-type {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-section {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.nav-section:last-child { border-bottom: none; }
+
+.nav-section-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 0 24px 8px;
+}
+
+.nav-link {
+    display: block;
+    padding: 8px 24px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s ease;
+}
+
+.nav-link:hover {
+    color: var(--text-primary);
+    background: rgba(167, 139, 250, 0.05);
+}
+
+.nav-link.active {
+    color: var(--accent-purple);
+    background: rgba(167, 139, 250, 0.1);
+    border-right: 2px solid var(--accent-purple);
+}
+
+/* Main Content */
+.main-content {
+    flex: 1;
+    margin-left: 280px;
+    padding: 48px 64px;
+    max-width: 1000px;
+}
+
+.doc-header {
+    margin-bottom: 48px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.classification {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(167, 139, 250, 0.1);
+    color: var(--accent-purple);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+}
+
+.doc-header h1 {
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 12px;
+}
+
+.doc-subtitle {
+    font-size: 18px;
+    color: var(--text-secondary);
+    margin-bottom: 24px;
+}
+
+.doc-meta {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+.meta-item {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.meta-item strong { color: var(--text-secondary); }
+
+.meta-item a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+.meta-item a:hover {
+    text-decoration: underline;
+}
+
+/* Sections */
+section { margin-bottom: 48px; }
+
+h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 24px;
+}
+
+h2 {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--accent-purple);
+    margin-bottom: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color);
+}
+
+h3 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 24px 0 16px;
+}
+
+h4 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin: 20px 0 12px;
+}
+
+p {
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+}
+
+/* Data Tables */
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 24px;
+    font-size: 14px;
+}
+
+.data-table th {
+    text-align: left;
+    padding: 12px 16px;
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    font-weight: 600;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-secondary);
+}
+
+.data-table tr:hover td {
+    background: rgba(167, 139, 250, 0.03);
+}
+
+.data-table code {
+    background: var(--bg-tertiary);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--accent-purple);
+}
+
+/* Code blocks */
+pre {
+    padding: 16px;
+    overflow-x: auto;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    margin-bottom: 24px;
+}
+
+pre code { background: none; padding: 0; }
+
+/* Inline code */
+code {
+    background: var(--bg-tertiary);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--accent-purple);
+}
+
+/* Lists */
+ul {
+    list-style: none;
+    margin-bottom: 16px;
+}
+
+ul li {
+    padding-left: 20px;
+    position: relative;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+ul li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 10px;
+    width: 6px;
+    height: 6px;
+    background: var(--accent-purple);
+    border-radius: 50%;
+}
+
+ol {
+    margin-bottom: 16px;
+    padding-left: 24px;
+    color: var(--text-secondary);
+}
+
+ol li {
+    margin-bottom: 8px;
+}
+
+/* Blockquote */
+blockquote {
+    border-left: 3px solid var(--accent-purple);
+    padding-left: 20px;
+    margin: 20px 0;
+    font-style: italic;
+    color: var(--text-secondary);
+}
+
+/* Links */
+a {
+    color: var(--accent-purple);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* HR */
+hr {
+    border: none;
+    border-top: 1px solid var(--border-color);
+    margin: 32px 0;
+}
+
+/* Index page specific */
+.doc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px;
+    margin-bottom: 48px;
+}
+
+.doc-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 24px;
+    transition: all 0.15s ease;
+}
+
+.doc-card:hover {
+    border-color: var(--accent-purple);
+    transform: translateY(-2px);
+}
+
+.doc-card h3 {
+    margin: 0 0 8px;
+    color: var(--text-primary);
+}
+
+.doc-card p {
+    margin: 0 0 16px;
+    font-size: 14px;
+}
+
+.doc-card .links {
+    display: flex;
+    gap: 16px;
+    font-size: 13px;
+}
+
+.doc-card .links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.section-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .sidebar { display: none; }
+    .main-content { margin-left: 0; padding: 32px 24px; }
+}
+
+@media print {
+    .sidebar { display: none; }
+    .main-content { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+    <div class="layout">
+        
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h1><a href="../../INDEX.html">Forge</a></h1>
+            <div class="doc-type">Documentation</div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Project</div>
+            
+                <a href="../overview.html" class="nav-link">Forge</a>
+            
+                <a href="../one-pager.html" class="nav-link">Forge: One-Pager</a>
+            
+                <a href="../executive-summary.html" class="nav-link">Forge: Executive Summary</a>
+            
+                <a href="../architecture.html" class="nav-link">Forge Architecture: Go + HTMX + Svelte Islands</a>
+            
+                <a href="../rally-hq.html" class="nav-link">rally-hq Specification</a>
+            
+                <a href="../scope.html" class="nav-link">Scope</a>
+            
+                <a href="../decisions.html" class="nav-link">Stack Decisions</a>
+            
+                <a href="../decision-log.html" class="nav-link">Decision Log</a>
+            
+                <a href="../progress.html" class="nav-link">Progress</a>
+            
+                <a href="../learnings.html" class="nav-link">Learnings</a>
+            
+                <a href="../audit.html" class="nav-link">Engineering Audit</a>
+            
+                <a href="../12-factor-agents.html" class="nav-link">12-Factor Agents</a>
+            
+                <a href="../tool-design.html" class="nav-link">Tool Design for Forge Agents</a>
+            
+                <a href="../build-time-agents.html" class="nav-link">Build-Time Agent Stack</a>
+            
+                <a href="../runtime-agents.html" class="nav-link">Runtime Agent Stack</a>
+            
+                <a href="../ai-integration-levels.html" class="nav-link">AI Integration Levels</a>
+            
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Research (Archived)</div>
+            
+                <a href="context-engineering.html" class="nav-link active">Context Engineering Skills Analysis for Forge</a>
+            
+                <a href="context-implementation.html" class="nav-link">Context Engineering Implementation Summary</a>
+            
+                <a href="thesis.html" class="nav-link">The AI-Native Web Framework Thesis</a>
+            
+                <a href="stack-comparison.html" class="nav-link">Stack Comparison Matrix</a>
+            
+                <a href="red-team.html" class="nav-link">Red Team Analysis: AI-Native Stack</a>
+            
+                <a href="opportunities.html" class="nav-link">Opportunities: What You Could Build</a>
+            
+                <a href="agentic-standard.html" class="nav-link">The Agentic Web Standard</a>
+            
+                <a href="framework-comparison.html" class="nav-link">Forge Framework Comparison Matrix</a>
+            
+        </div>
+    </nav>
+  
+
+        <main class="main-content">
+            <div class="doc-header">
+                <span class="classification">Research Archive</span>
+                <h1>Context Engineering Skills Analysis for Forge</h1>
+                <p class="doc-subtitle">Context engineering patterns adoption analysis</p>
+                <div class="doc-meta">
+                    <span class="meta-item"><strong>Updated:</strong> December 2025</span>
+                    <span class="meta-item"><strong>Source:</strong> <a href="../../research/CONTEXT-ENGINEERING-ANALYSIS.md">research/CONTEXT-ENGINEERING-ANALYSIS.md</a></span>
+                </div>
+            </div>
+
+            <article>
+                <h1>Context Engineering Skills Analysis for Forge</h1>
+<blockquote>
+<p><strong>Source:</strong> <a href="https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering">Agent Skills for Context Engineering</a>
+<strong>Date:</strong> 2025-12-23
+<strong>Purpose:</strong> Evaluate alignment with Forge&#39;s primitive-first, AI-friendly stack hypothesis</p>
+</blockquote>
+<hr>
+<h2>Executive Summary</h2>
+<p><strong>Verdict: HIGHLY ALIGNED — Adopt Core Principles, Adapt Patterns</strong></p>
+<p>The Agent Skills for Context Engineering repository provides production-grade patterns that <strong>directly support Forge&#39;s hypothesis</strong> that simpler primitives produce more reliable AI code generation. Multiple patterns can be adopted with minimal adaptation for the Go + HTMX + Svelte islands stack.</p>
+<p><strong>Key Alignment:</strong></p>
+<ul>
+<li>Emphasis on <strong>primitive exposure</strong> over framework abstractions (Factor 8: Own Your Control Flow)</li>
+<li><strong>Progressive disclosure</strong> via file-system patterns (matches Forge&#39;s file-based discovery)</li>
+<li><strong>Tool consolidation principle</strong> (aligns with finite component registries)</li>
+<li><strong>Context degradation awareness</strong> (supports hypothesis that simpler patterns = better AI code)</li>
+</ul>
+<hr>
+<h2>Repository Overview</h2>
+<h3>What It Is</h3>
+<p>A curated collection of 8 skill categories for managing AI agent context windows effectively:</p>
+<ol>
+<li><strong>context-fundamentals</strong> — Core concepts, attention mechanics</li>
+<li><strong>context-degradation</strong> — Failure patterns (lost-in-middle, poisoning)</li>
+<li><strong>context-compression</strong> — Reduction techniques for extended sessions</li>
+<li><strong>context-optimization</strong> — Efficiency strategies</li>
+<li><strong>multi-agent-patterns</strong> — Orchestration (supervisor, peer-to-peer, hierarchical)</li>
+<li><strong>memory-systems</strong> — Short-term, long-term, knowledge graphs</li>
+<li><strong>tool-design</strong> — Effective agent tool creation</li>
+<li><strong>evaluation</strong> — Assessment frameworks</li>
+</ol>
+<h3>Design Philosophy</h3>
+<ul>
+<li><strong>Platform-agnostic</strong> — Works with Claude Code, Cursor, custom implementations</li>
+<li><strong>Progressive disclosure</strong> — Skills load only when activated to conserve context</li>
+<li><strong>Practical focus</strong> — Python pseudocode examples, &lt;500 lines per skill</li>
+<li><strong>Transparency</strong> — Documented trade-offs for every pattern</li>
+</ul>
+<hr>
+<h2>Direct Alignments with Forge Principles</h2>
+<h3>1. Tool Consolidation Principle → Forge Component Registries</h3>
+<p><strong>Context Engineering:</strong></p>
+<blockquote>
+<p>&quot;If a human engineer cannot definitively say which tool should be used in a given situation, an agent cannot be expected to do better.&quot;</p>
+</blockquote>
+<p><strong>Forge Equivalent:</strong></p>
+<blockquote>
+<p>&quot;AI selects from known components, doesn&#39;t invent&quot; (Finite component registries)</p>
+</blockquote>
+<p><strong>Application:</strong></p>
+<pre><code class="language-go">// Forge pattern: Explicit tool registry (Factor 4)
+var ToolRegistry = map[string]Tool{
+    &quot;get_tournament&quot;: getTournamentTool,
+    &quot;list_matches&quot;:   listMatchesTool,
+    &quot;record_score&quot;:   recordScoreTool,
+}
+
+// NOT: Dynamic tool discovery that confuses AI
+// NOT: 50 overlapping tools for similar tasks
+</code></pre>
+<p><strong>Adoption:</strong> ✅ <strong>Already aligned</strong> — Forge&#39;s finite registries implement this principle</p>
+<hr>
+<h3>2. Primitive Exposure → Go stdlib + HTMX</h3>
+<p><strong>Context Engineering:</strong></p>
+<blockquote>
+<p>&quot;Rather than building specialized tools for every scenario, consider exposing primitive capabilities (file system access, standard utilities). Models understand proven abstractions deeply and can chain primitives flexibly.&quot;</p>
+</blockquote>
+<p><strong>Forge Stack:</strong></p>
+<ul>
+<li>Go <code>net/http</code> (stdlib, not framework)</li>
+<li>HTMX attributes (HTML primitives)</li>
+<li>sqlc (SQL, not ORM abstractions)</li>
+</ul>
+<p><strong>Validation:</strong>
+This <strong>directly validates</strong> Forge&#39;s H1 hypothesis:</p>
+<blockquote>
+<p>&quot;Go + HTMX produces more reliable AI code because the pattern is simpler: request → handler → HTML → browser&quot;</p>
+</blockquote>
+<p><strong>Adoption:</strong> ✅ <strong>Core validation</strong> — Proves Forge&#39;s primitive-first thesis</p>
+<hr>
+<h3>3. Progressive Disclosure → File-System-Based Discovery</h3>
+<p><strong>Context Engineering:</strong></p>
+<blockquote>
+<p>&quot;Use file-system-based access for natural progressive disclosure... Implement compaction triggers at 70-80% utilization.&quot;</p>
+</blockquote>
+<p><strong>Forge Pattern:</strong></p>
+<pre><code>rally-hq/
+├── internal/handler/    # Handlers for HTTP routes
+├── templates/           # Templ templates
+├── islands/src/         # Svelte islands (separate)
+└── internal/db/         # SQL queries
+</code></pre>
+<p><strong>Application:</strong></p>
+<ul>
+<li>AI loads only relevant handlers, not entire codebase</li>
+<li>Templates discovered by file path, not config</li>
+<li>Islands isolated in separate directory (clear boundary)</li>
+</ul>
+<p><strong>Adoption:</strong> ✅ <strong>Already implemented</strong> — Forge&#39;s structure enables natural progressive disclosure</p>
+<hr>
+<h3>4. Context Degradation Patterns → Simpler Patterns Win</h3>
+<p><strong>Context Engineering Insight:</strong></p>
+<blockquote>
+<p>&quot;As context expands, model performance degrades predictably... The goal is identifying the smallest possible set of high-signal tokens.&quot;</p>
+</blockquote>
+<p><strong>Forge Hypothesis (H2):</strong></p>
+<blockquote>
+<p>&quot;HTML responses are simpler than JSON → JS → DOM&quot; (fewer tokens, clearer pattern)</p>
+</blockquote>
+<p><strong>Validation:</strong></p>
+<ul>
+<li>HTMX pattern: <code>&lt;button hx-post=&quot;/match/123/score&quot;&gt;</code> (clear, minimal tokens)</li>
+<li>React equivalent: <code>useState</code>, <code>useEffect</code>, <code>fetch</code>, state management (token-heavy)</li>
+</ul>
+<p><strong>Adoption:</strong> ✅ <strong>Validates hypothesis</strong> — Simpler patterns = less context degradation</p>
+<hr>
+<h2>Patterns to Adopt for Forge</h2>
+<h3>Pattern 1: Forward_Message for Multi-Agent Systems</h3>
+<p><strong>Context Engineering Innovation:</strong></p>
+<blockquote>
+<p>&quot;Rather than all responses flowing through supervisors, a <code>forward_message</code> tool allows sub-agents to pass responses directly to users without supervisor synthesis. This eliminates translation errors that initially caused 50% performance degradation.&quot;</p>
+</blockquote>
+<p><strong>Forge Application:</strong>
+When Forge adds AI-assisted feature generation (Phase 3), implement direct communication:</p>
+<pre><code class="language-go">// internal/ai/orchestrator.go
+
+type AgentMessage struct {
+    FromAgent string
+    ToTarget  string  // &quot;user&quot; or another agent ID
+    Content   string
+    BypassSupervisor bool
+}
+
+func (o *Orchestrator) RouteMessage(msg AgentMessage) error {
+    if msg.ToTarget == &quot;user&quot; &amp;&amp; msg.BypassSupervisor {
+        // Direct response, no supervisor paraphrasing
+        return o.sendToUser(msg.Content)
+    }
+    // Standard routing through supervisor
+    return o.supervisor.Synthesize(msg)
+}
+</code></pre>
+<p><strong>Adoption:</strong> 🟡 <strong>Phase 3</strong> — When adding <code>forge feature</code> generation</p>
+<hr>
+<h3>Pattern 2: File-System-as-Memory (Temporal Knowledge)</h3>
+<p><strong>Context Engineering Pattern:</strong></p>
+<blockquote>
+<p>&quot;File-system memory uses directory hierarchies with structured formats (JSON, YAML) and timestamps for temporal tracking.&quot;</p>
+</blockquote>
+<p><strong>Forge Application:</strong>
+Track AI code generation quality over time (validates H1):</p>
+<pre><code>rally-hq/
+└── .forge/
+    └── ai-generations/
+        ├── 2025-12-23/
+        │   ├── create-tournament-handler.json
+        │   ├── bracket-generation.json
+        │   └── metrics.json
+        └── 2025-12-24/
+            └── ...
+</code></pre>
+<pre><code class="language-go">// internal/forge/memory.go
+
+type GenerationRecord struct {
+    Timestamp     time.Time `json:&quot;timestamp&quot;`
+    Task          string    `json:&quot;task&quot;`
+    AIProvider    string    `json:&quot;ai_provider&quot;`
+    CompileSuccess bool     `json:&quot;compile_success&quot;`
+    ErrorCount    int       `json:&quot;error_count&quot;`
+    Errors        []string  `json:&quot;errors&quot;`
+}
+
+// Track over time to validate H1 hypothesis
+func RecordGeneration(task string, success bool, errors []string) error {
+    date := time.Now().Format(&quot;2006-01-02&quot;)
+    dir := filepath.Join(&quot;.forge&quot;, &quot;ai-generations&quot;, date)
+    os.MkdirAll(dir, 0755)
+
+    record := GenerationRecord{
+        Timestamp:     time.Now(),
+        Task:          task,
+        CompileSuccess: success,
+        ErrorCount:    len(errors),
+        Errors:        errors,
+    }
+
+    filename := filepath.Join(dir, fmt.Sprintf(&quot;%s.json&quot;, sanitize(task)))
+    return saveJSON(filename, record)
+}
+</code></pre>
+<p><strong>Adoption:</strong> ✅ <strong>Immediate</strong> — Implement now to track hypothesis validation</p>
+<hr>
+<h3>Pattern 3: Tool Description Engineering</h3>
+<p><strong>Context Engineering Principle:</strong></p>
+<blockquote>
+<p>&quot;Tool descriptions function as prompt engineering. Effective descriptions answer: What does it do? When to use it? What inputs? What format?&quot;</p>
+</blockquote>
+<p><strong>Current Forge (Implicit):</strong></p>
+<pre><code class="language-go">var getTournamentTool = Tool{
+    Name:        &quot;get_tournament&quot;,
+    Description: &quot;Retrieve tournament details by ID&quot;,
+    ArgsSchema:  []byte(`{&quot;type&quot;:&quot;object&quot;,&quot;properties&quot;:{&quot;id&quot;:{&quot;type&quot;:&quot;string&quot;}}}`),
+    Handler:     getTournamentHandler,
+}
+</code></pre>
+<p><strong>Improved (Explicit):</strong></p>
+<pre><code class="language-go">var getTournamentTool = Tool{
+    Name: &quot;get_tournament&quot;,
+    Description: `Retrieve complete tournament details including name, status, teams, and match bracket.
+
+When to use:
+- User asks about a specific tournament
+- Need to display tournament information
+- Validating tournament exists before operations
+
+Inputs:
+- id (string, required): Tournament UUID from database
+
+Returns:
+- Tournament object with nested teams[] and matches[]
+- Format: JSON
+- Errors: 404 if not found, 403 if no access`,
+
+    ArgsSchema: []byte(`{&quot;type&quot;:&quot;object&quot;,&quot;properties&quot;:{&quot;id&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;format&quot;:&quot;uuid&quot;}},&quot;required&quot;:[&quot;id&quot;]}`),
+    Handler:    getTournamentHandler,
+}
+</code></pre>
+<p><strong>Adoption:</strong> ✅ <strong>Immediate</strong> — Add to all tool definitions</p>
+<hr>
+<h3>Pattern 4: Context Budget Monitoring</h3>
+<p><strong>Context Engineering Recommendation:</strong></p>
+<blockquote>
+<p>&quot;Monitor usage during development... Implement compaction triggers at 70-80% utilization.&quot;</p>
+</blockquote>
+<p><strong>Forge Application:</strong></p>
+<pre><code class="language-go">// internal/ai/context.go
+
+type ContextMonitor struct {
+    maxTokens     int
+    currentTokens int
+    alerts        []Alert
+}
+
+func (cm *ContextMonitor) Track(content string) {
+    tokens := estimateTokens(content)
+    cm.currentTokens += tokens
+
+    utilization := float64(cm.currentTokens) / float64(cm.maxTokens)
+
+    if utilization &gt; 0.7 {
+        cm.alerts = append(cm.alerts, Alert{
+            Level:   &quot;warning&quot;,
+            Message: fmt.Sprintf(&quot;Context at %.0f%% capacity&quot;, utilization*100),
+            Action:  &quot;Consider summarizing message history&quot;,
+        })
+    }
+
+    if utilization &gt; 0.9 {
+        cm.alerts = append(cm.alerts, Alert{
+            Level:   &quot;critical&quot;,
+            Message: &quot;Context near limit, automatic compaction triggered&quot;,
+            Action:  &quot;Compacting oldest messages&quot;,
+        })
+        cm.Compact()
+    }
+}
+
+func (cm *ContextMonitor) Compact() {
+    // Summarize middle 40-60% of context (lost-in-middle region)
+    // Keep system prompt + recent messages
+}
+</code></pre>
+<p><strong>Adoption:</strong> 🟡 <strong>Phase 3</strong> — When AI agents are actively generating code</p>
+<hr>
+<h2>Patterns NOT Applicable to Forge</h2>
+<h3>1. Temporal Knowledge Graphs</h3>
+<p><strong>Why Not:</strong></p>
+<ul>
+<li>Forge is focused on <strong>build-time code generation</strong>, not runtime agent memory</li>
+<li>rally-hq doesn&#39;t need cross-session entity tracking (it&#39;s a tournament app, not a knowledge system)</li>
+<li>Adds complexity that violates Forge&#39;s primitive-first principle</li>
+</ul>
+<p><strong>Exception:</strong>
+If Forge Phase 4 includes multi-project memory (&quot;learned from building rally-hq&quot;), then file-system-as-memory is sufficient.</p>
+<hr>
+<h3>2. Multi-Agent Orchestration (For Now)</h3>
+<p><strong>Current Phase:</strong>
+Forge Phase 1-2 focuses on <strong>proving primitives</strong>, not complex orchestration.</p>
+<p><strong>Future (Phase 3):</strong>
+When <code>forge feature</code> is added, adopt <strong>supervisor pattern</strong> with <code>forward_message</code> for direct user communication.</p>
+<p><strong>Defer until:</strong> Phase 3 (Generation)</p>
+<hr>
+<h2>Recommended Adoption Roadmap</h2>
+<h3>Immediate (Phase 1: Foundation)</h3>
+<ul>
+<li><input checked="" disabled="" type="checkbox"> ✅ <strong>Finite component registries</strong> (already aligned)</li>
+<li><input checked="" disabled="" type="checkbox"> ✅ <strong>Primitive exposure</strong> (Go stdlib + HTMX, already chosen)</li>
+<li><input checked="" disabled="" type="checkbox"> ✅ <strong>File-based discovery</strong> (project structure already supports)</li>
+<li><input disabled="" type="checkbox"> 🔧 <strong>Enhanced tool descriptions</strong> — Add to all tool definitions</li>
+<li><input disabled="" type="checkbox"> 🔧 <strong>File-system-as-memory</strong> — Track AI generation quality for H1 validation</li>
+</ul>
+<h3>Phase 2 (Extraction)</h3>
+<ul>
+<li><input disabled="" type="checkbox"> Document tool design patterns from rally-hq</li>
+<li><input disabled="" type="checkbox"> Formalize <code>forge new</code> tool registry template</li>
+<li><input disabled="" type="checkbox"> Add context monitoring to <code>forge test</code></li>
+</ul>
+<h3>Phase 3 (Generation)</h3>
+<ul>
+<li><input disabled="" type="checkbox"> Implement context budget monitoring for <code>forge feature</code></li>
+<li><input disabled="" type="checkbox"> Add supervisor pattern with <code>forward_message</code></li>
+<li><input disabled="" type="checkbox"> Progressive disclosure for large codebases</li>
+</ul>
+<h3>Phase 4 (Polish)</h3>
+<ul>
+<li><input disabled="" type="checkbox"> Cross-project memory (file-system-based, not knowledge graphs)</li>
+<li><input disabled="" type="checkbox"> Evaluation framework from context-engineering skills</li>
+</ul>
+<hr>
+<h2>Key Insights for Forge Hypotheses</h2>
+<h3>H1: Go + HTMX produces more reliable AI code</h3>
+<p><strong>Context Engineering Support:</strong></p>
+<blockquote>
+<p>&quot;Models understand proven abstractions deeply and can chain primitives flexibly.&quot;</p>
+</blockquote>
+<p><strong>Validation:</strong> Go stdlib + HTMX are proven primitives (20+ years, HTTP/HTML standards). React hooks/effects are framework-specific abstractions (5 years, rapidly changing).</p>
+<p><strong>Tracking:</strong> Implement file-system-as-memory to measure compile success rate.</p>
+<hr>
+<h3>H2: HTML responses are simpler than JSON → JS → DOM</h3>
+<p><strong>Context Engineering Support:</strong></p>
+<blockquote>
+<p>&quot;The goal is identifying the smallest possible set of high-signal tokens.&quot;</p>
+</blockquote>
+<p><strong>Token Comparison:</strong></p>
+<p>HTMX (minimal tokens):</p>
+<pre><code class="language-html">&lt;button hx-post=&quot;/match/123/score&quot; hx-swap=&quot;outerHTML&quot;&gt;Submit&lt;/button&gt;
+</code></pre>
+<p>React (token-heavy):</p>
+<pre><code class="language-javascript">const [score, setScore] = useState(null);
+useEffect(() =&gt; { fetch(&#39;/api/match/123/score&#39;).then(r =&gt; r.json()).then(setScore) }, []);
+</code></pre>
+<p><strong>Validation:</strong> HTMX requires ~50% fewer tokens to express the same interaction.</p>
+<hr>
+<h3>H5: sqlc is more AI-friendly than ORMs</h3>
+<p><strong>Context Engineering Principle:</strong></p>
+<blockquote>
+<p>&quot;Prefer smaller high-signal tokens over exhaustive content.&quot;</p>
+</blockquote>
+<p><strong>SQL (high-signal):</strong></p>
+<pre><code class="language-sql">SELECT * FROM tournaments WHERE id = $1
+</code></pre>
+<p><strong>ORM (abstraction layer adds tokens):</strong></p>
+<pre><code class="language-javascript">await prisma.tournament.findUnique({ where: { id }, include: { teams: true, matches: true } })
+</code></pre>
+<p><strong>Validation:</strong> SQL is universal (50 years). ORM syntax is framework-specific.</p>
+<hr>
+<h2>Implementation Checklist</h2>
+<h3>Immediate Actions</h3>
+<ul>
+<li><input disabled="" type="checkbox"> Add enhanced tool descriptions to all Forge tool definitions</li>
+<li><input disabled="" type="checkbox"> Implement <code>.forge/ai-generations/</code> file-system-as-memory</li>
+<li><input disabled="" type="checkbox"> Create <code>GenerationRecord</code> tracking for H1 validation</li>
+<li><input disabled="" type="checkbox"> Document &quot;Tool Consolidation Principle&quot; in Forge docs</li>
+</ul>
+<h3>Phase 1 Integration</h3>
+<ul>
+<li><input disabled="" type="checkbox"> Add context monitoring utility (<code>internal/ai/context.go</code>)</li>
+<li><input disabled="" type="checkbox"> Create tool registry template for <code>forge new</code></li>
+<li><input disabled="" type="checkbox"> Document progressive disclosure patterns</li>
+</ul>
+<h3>Documentation Updates</h3>
+<ul>
+<li><input disabled="" type="checkbox"> Update <code>12-FACTOR-AGENTS.md</code> with context engineering references</li>
+<li><input disabled="" type="checkbox"> Add &quot;Context Engineering&quot; section to <code>BUILD-TIME-AGENTS.md</code></li>
+<li><input disabled="" type="checkbox"> Create <code>TOOL-DESIGN.md</code> with description engineering guidelines</li>
+</ul>
+<hr>
+<h2>Conclusion</h2>
+<p><strong>The Agent Skills for Context Engineering repository provides production-tested patterns that validate Forge&#39;s core thesis:</strong> simpler primitives reduce context complexity, which improves AI code generation reliability.</p>
+<p><strong>Key Takeaways:</strong></p>
+<ol>
+<li><strong>Tool consolidation</strong> → Finite component registries ✅</li>
+<li><strong>Primitive exposure</strong> → Go stdlib + HTMX ✅</li>
+<li><strong>Progressive disclosure</strong> → File-based structure ✅</li>
+<li><strong>Context degradation</strong> → Validates H1, H2 hypotheses ✅</li>
+</ol>
+<p><strong>Recommendation:</strong> Adopt tool description engineering and file-system-as-memory immediately. Defer multi-agent orchestration until Phase 3.</p>
+<hr>
+<h2>References</h2>
+<ul>
+<li><a href="https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering">Agent Skills for Context Engineering</a></li>
+<li><a href="./12-FACTOR-AGENTS.md">Forge 12-Factor Agents</a></li>
+<li><a href="./ARCHITECTURE.md">Forge Architecture</a></li>
+<li><a href="./PROGRESS.md#key-hypotheses-to-validate">Forge Hypotheses</a></li>
+</ul>
+
+            </article>
+        </main>
+    </div>
+</body>
+</html>

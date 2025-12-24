@@ -413,6 +413,10 @@ hr {
             
                 <a href="overview.html" class="nav-link">Forge</a>
             
+                <a href="one-pager.html" class="nav-link">Forge: One-Pager</a>
+            
+                <a href="executive-summary.html" class="nav-link">Forge: Executive Summary</a>
+            
                 <a href="architecture.html" class="nav-link">Forge Architecture: Go + HTMX + Svelte Islands</a>
             
                 <a href="rally-hq.html" class="nav-link">rally-hq Specification</a>
@@ -431,6 +435,8 @@ hr {
             
                 <a href="12-factor-agents.html" class="nav-link active">12-Factor Agents</a>
             
+                <a href="tool-design.html" class="nav-link">Tool Design for Forge Agents</a>
+            
                 <a href="build-time-agents.html" class="nav-link">Build-Time Agent Stack</a>
             
                 <a href="runtime-agents.html" class="nav-link">Runtime Agent Stack</a>
@@ -441,6 +447,10 @@ hr {
 
         <div class="nav-section">
             <div class="nav-section-title">Research (Archived)</div>
+            
+                <a href="research/context-engineering.html" class="nav-link">Context Engineering Skills Analysis for Forge</a>
+            
+                <a href="research/context-implementation.html" class="nav-link">Context Engineering Implementation Summary</a>
             
                 <a href="research/thesis.html" class="nav-link">The AI-Native Web Framework Thesis</a>
             
@@ -1345,6 +1355,72 @@ func MinimalAgent(ctx context.Context, db *sql.DB, ai *ai.Client, input string) 
 </tr>
 </tbody></table>
 <hr>
+<h2>Context Engineering Integration</h2>
+<p>The 12-Factor Agents framework aligns with <strong>Context Engineering</strong> principles for managing AI agent context windows effectively.</p>
+<h3>Key Alignments</h3>
+<table class="data-table">
+<thead>
+<tr>
+<th>12-Factor Principle</th>
+<th>Context Engineering Pattern</th>
+<th>Forge Implementation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Factor 2: Own Your Prompts</td>
+<td>Prompt versioning, testing</td>
+<td><a href="./TOOL-DESIGN.md">TOOL-DESIGN.md</a> — Description engineering</td>
+</tr>
+<tr>
+<td>Factor 3: Own Your Context</td>
+<td>Progressive disclosure, repo maps</td>
+<td>File-based project structure</td>
+</tr>
+<tr>
+<td>Factor 4: Tools = Structured Output</td>
+<td>Tool consolidation principle</td>
+<td>Finite component registries</td>
+</tr>
+<tr>
+<td>Factor 9: Compact Errors</td>
+<td>Error compaction into actionable hints</td>
+<td>ToolError with hints and retryable flags</td>
+</tr>
+</tbody></table>
+<h3>Context Engineering Practices Adopted</h3>
+<ol>
+<li><p><strong>Tool Consolidation Principle</strong> — &quot;If a human engineer cannot definitively say which tool should be used, an agent cannot be expected to do better.&quot;</p>
+<ul>
+<li>Forge: Finite component registries (10-20 tools per collection)</li>
+<li>See: <a href="./TOOL-DESIGN.md#tool-consolidation-principle">TOOL-DESIGN.md</a></li>
+</ul>
+</li>
+<li><p><strong>Primitive Exposure</strong> — &quot;Models understand proven abstractions deeply and can chain primitives flexibly.&quot;</p>
+<ul>
+<li>Forge: Go stdlib + HTMX + SQL (proven abstractions)</li>
+<li>Validates: H1 hypothesis (primitives → more reliable AI code)</li>
+</ul>
+</li>
+<li><p><strong>Progressive Disclosure</strong> — Load information only when needed</p>
+<ul>
+<li>Forge: File-system-based tool discovery</li>
+<li>Agents load only relevant handlers, not entire codebase</li>
+</ul>
+</li>
+<li><p><strong>File-System-as-Memory</strong> — Temporal tracking using directory hierarchies</p>
+<ul>
+<li>Forge: <code>.forge/ai-generations/YYYY-MM-DD/</code> for hypothesis validation</li>
+<li>See: <a href="./.forge/README.md">.forge/README.md</a></li>
+</ul>
+</li>
+</ol>
+<h3>Context Engineering Resources</h3>
+<ul>
+<li><a href="https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering">Agent Skills for Context Engineering</a> — Collection of reusable skills for context management</li>
+<li><a href="./research/CONTEXT-ENGINEERING-ANALYSIS.md">Context Engineering Analysis</a> — Forge adoption analysis</li>
+<li><a href="./TOOL-DESIGN.md">Tool Design Guide</a> — Context-aware tool creation patterns</li>
+</ul>
+<hr>
 <h2>References</h2>
 <ul>
 <li><a href="https://github.com/humanlayer/12-factor-agents">12-Factor Agents (HumanLayer)</a></li>
@@ -1352,6 +1428,7 @@ func MinimalAgent(ctx context.Context, db *sql.DB, ai *ai.Client, input string) 
 <li><a href="https://12factor.net/">Original 12-Factor App</a></li>
 <li><a href="https://home.mlops.community/public/videos/12-factor-agents-patterns-of-reliable-llm-applications-dexter-horthy-agents-in-production-2025-2025-08-06">Patterns of Reliable LLM Applications (MLOps Community)</a></li>
 <li><a href="https://thenewstack.io/4-data-architecture-decisions-that-make-or-break-agentic-systems/">4 Data Architecture Decisions That Make or Break Agentic Systems</a> (The New Stack)</li>
+<li><a href="https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering">Agent Skills for Context Engineering</a></li>
 </ul>
 
             </article>

@@ -13,6 +13,16 @@ forge deploy           # ships to production
 
 ---
 
+## 📖 Documentation Levels
+
+**Pick your reading level:**
+
+- **[ONE-PAGER.md](./ONE-PAGER.md)** ⚡ — Everything in 60 seconds
+- **[EXECUTIVE-SUMMARY.md](./EXECUTIVE-SUMMARY.md)** 📋 — Comprehensive overview (5 min)
+- **This README** 📖 — Full project documentation
+
+---
+
 ## Project Identity
 
 > **Forge is a personal experiment to test whether opinionated conventions improve AI code generation quality.**
@@ -79,6 +89,7 @@ React-era patterns (hooks, client state, hydration) exceed AI's reasoning capaci
 | Document | Purpose |
 |----------|---------|
 | [12-FACTOR-AGENTS.md](./12-FACTOR-AGENTS.md) | **Start here** — 12 principles for production-ready AI agents |
+| [TOOL-DESIGN.md](./TOOL-DESIGN.md) | Context-aware tool creation patterns (NEW) |
 | [BUILD-TIME-AGENTS.md](./BUILD-TIME-AGENTS.md) | Patterns for AI-assisted development (11 patterns) |
 | [RUNTIME-AGENTS.md](./RUNTIME-AGENTS.md) | Patterns for AI features in running apps (tooling decisions) |
 | [AI-INTEGRATION-LEVELS.md](./AI-INTEGRATION-LEVELS.md) | Decision framework for AI integration depth (4 dimensions) |
@@ -88,6 +99,7 @@ React-era patterns (hooks, client state, hydration) exceed AI's reasoning capaci
 | Document | Purpose |
 |----------|---------|
 | [research/README.md](./research/README.md) | Research index |
+| [research/CONTEXT-ENGINEERING-ANALYSIS.md](./research/CONTEXT-ENGINEERING-ANALYSIS.md) | Context engineering patterns adoption analysis (NEW) |
 | [research/AI-NATIVE-WEB-THESIS.md](./research/AI-NATIVE-WEB-THESIS.md) | Core thesis on AI + web development |
 | [research/RED-TEAM-ANALYSIS.md](./research/RED-TEAM-ANALYSIS.md) | Critical analysis of proposed stack |
 | [research/STACK-COMPARISON.md](./research/STACK-COMPARISON.md) | Framework decision matrices |
@@ -104,6 +116,8 @@ React-era patterns (hooks, client state, hydration) exceed AI's reasoning capaci
 - **What's the success criteria?** → [PROGRESS.md](./PROGRESS.md#success-criteria)
 - **What did the audit find?** → [AUDIT.md](./AUDIT.md)
 - **12 principles for AI agents?** → [12-FACTOR-AGENTS.md](./12-FACTOR-AGENTS.md)
+- **How to design AI-friendly tools?** → [TOOL-DESIGN.md](./TOOL-DESIGN.md)
+- **Context engineering patterns?** → [research/CONTEXT-ENGINEERING-ANALYSIS.md](./research/CONTEXT-ENGINEERING-ANALYSIS.md)
 - **LangChain vs direct SDK?** → [RUNTIME-AGENTS.md](./RUNTIME-AGENTS.md#ai-tooling-decisions)
 
 ---

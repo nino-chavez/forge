@@ -1,0 +1,80 @@
+direction: right
+
+phase1: Phase 1\nFoundation {
+  shape: rectangle
+  style.fill: "#1a1625"
+  style.stroke: "#34d399"
+  style.bold: true
+
+  current: CURRENT {
+    shape: rectangle
+    style.fill: "#1f3d2d"
+    style.stroke: "#34d399"
+  }
+
+  build: Build rally-hq by hand {
+    shape: text
+  }
+
+  track: Track AI generations {
+    shape: text
+  }
+
+  prove: Prove conventions work {
+    shape: text
+  }
+}
+
+phase2: Phase 2\nExtraction {
+  shape: rectangle
+  style.fill: "#1a1625"
+  style.stroke: "#a78bfa"
+
+  extract: Extract forge new/test/deploy {
+    shape: text
+  }
+
+  templates: Templates with conventions {
+    shape: text
+  }
+}
+
+phase3: Phase 3\nGeneration {
+  shape: rectangle
+  style.fill: "#1a1625"
+  style.stroke: "#a78bfa"
+
+  feature: Add forge feature command {
+    shape: text
+  }
+
+  ai: AI generates code {
+    shape: text
+  }
+
+  tests: Tests verify correctness {
+    shape: text
+  }
+}
+
+phase4: Phase 4\nPolish {
+  shape: rectangle
+  style.fill: "#1a1625"
+  style.stroke: "#a78bfa"
+
+  public: Public release {
+    shape: text
+  }
+
+  docs: Documentation {
+    shape: text
+  }
+
+  examples: Example apps {
+    shape: text
+  }
+}
+
+phase1 -> phase2: Extract\npatterns
+phase2 -> phase3: Add AI\ngeneration
+phase3 -> phase4: Make\npublic

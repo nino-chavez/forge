@@ -440,6 +440,8 @@ async function readDocFiles(): Promise<DocFile[]> {
   // Project docs
   const projectDocs = [
     { file: 'README.md', id: 'overview', desc: 'Project overview and thesis' },
+    { file: 'ONE-PAGER.md', id: 'one-pager', desc: 'Everything you need to know in 60 seconds' },
+    { file: 'EXECUTIVE-SUMMARY.md', id: 'executive-summary', desc: 'Comprehensive summary - read this first' },
     { file: 'ARCHITECTURE.md', id: 'architecture', desc: 'Full technical architecture (Go + HTMX + Svelte islands)' },
     { file: 'RALLY-HQ.md', id: 'rally-hq', desc: 'Proof-of-concept app specification' },
     { file: 'SCOPE.md', id: 'scope', desc: 'What we\'re building, what we\'re not' },
@@ -449,6 +451,7 @@ async function readDocFiles(): Promise<DocFile[]> {
     { file: 'LEARNINGS.md', id: 'learnings', desc: 'What worked, what didn\'t, why' },
     { file: 'AUDIT.md', id: 'audit', desc: 'Engineering audit findings and recommendations' },
     { file: '12-FACTOR-AGENTS.md', id: '12-factor-agents', desc: '12 principles for production-ready AI agents' },
+    { file: 'TOOL-DESIGN.md', id: 'tool-design', desc: 'Context-aware tool creation patterns' },
     { file: 'BUILD-TIME-AGENTS.md', id: 'build-time-agents', desc: 'Patterns for AI-assisted development' },
     { file: 'RUNTIME-AGENTS.md', id: 'runtime-agents', desc: 'Patterns for AI features in running apps' },
     { file: 'AI-INTEGRATION-LEVELS.md', id: 'ai-integration-levels', desc: 'Decision framework for AI integration depth' },
@@ -475,6 +478,8 @@ async function readDocFiles(): Promise<DocFile[]> {
 
   // Research docs
   const researchDocs = [
+    { file: 'CONTEXT-ENGINEERING-ANALYSIS.md', id: 'context-engineering', desc: 'Context engineering patterns adoption analysis' },
+    { file: 'CONTEXT-ENGINEERING-IMPLEMENTATION.md', id: 'context-implementation', desc: 'Implementation summary for context engineering' },
     { file: 'AI-NATIVE-WEB-THESIS.md', id: 'thesis', desc: 'Why React is wrong for agentic coding' },
     { file: 'STACK-COMPARISON.md', id: 'stack-comparison', desc: 'Decision matrices for stack choices' },
     { file: 'RED-TEAM-ANALYSIS.md', id: 'red-team', desc: 'Layer-by-layer gap analysis' },
@@ -556,6 +561,8 @@ async function convertMarkdownToHTML(content: string, docId?: string): Promise<s
   // For the overview page (README.md), rewrite .md links to .html
   if (docId === 'overview') {
     // Rewrite project doc links: ./SCOPE.md -> scope.html
+    html = html.replace(/href="\.\/ONE-PAGER\.md"/g, 'href="one-pager.html"');
+    html = html.replace(/href="\.\/EXECUTIVE-SUMMARY\.md"/g, 'href="executive-summary.html"');
     html = html.replace(/href="\.\/ARCHITECTURE\.md"/g, 'href="architecture.html"');
     html = html.replace(/href="\.\/RALLY-HQ\.md"/g, 'href="rally-hq.html"');
     html = html.replace(/href="\.\/SCOPE\.md"/g, 'href="scope.html"');
@@ -565,9 +572,13 @@ async function convertMarkdownToHTML(content: string, docId?: string): Promise<s
     html = html.replace(/href="\.\/LEARNINGS\.md"/g, 'href="learnings.html"');
     html = html.replace(/href="\.\/AUDIT\.md"/g, 'href="audit.html"');
     html = html.replace(/href="\.\/12-FACTOR-AGENTS\.md"/g, 'href="12-factor-agents.html"');
+    html = html.replace(/href="\.\/TOOL-DESIGN\.md"/g, 'href="tool-design.html"');
     html = html.replace(/href="\.\/BUILD-TIME-AGENTS\.md"/g, 'href="build-time-agents.html"');
     html = html.replace(/href="\.\/RUNTIME-AGENTS\.md"/g, 'href="runtime-agents.html"');
     html = html.replace(/href="\.\/AI-INTEGRATION-LEVELS\.md"/g, 'href="ai-integration-levels.html"');
+    // Research links
+    html = html.replace(/href="\.\/research\/CONTEXT-ENGINEERING-ANALYSIS\.md"/g, 'href="research/context-engineering.html"');
+    html = html.replace(/href="\.\/research\/CONTEXT-ENGINEERING-IMPLEMENTATION\.md"/g, 'href="research/context-implementation.html"');
     // Rewrite research folder link to thesis (first research doc)
     html = html.replace(/href="\.\/research\/"/g, 'href="research/thesis.html"');
     // Rewrite research README link (both with and without ./)
@@ -691,22 +702,47 @@ forge deploy                <span class="comment"># ships to production</span></
                 </div>
             </section>
 
-            <!-- Start Here -->
+            <!-- Quick Start -->
             <section class="start-section">
-                <h2>Start Here</h2>
-                <p class="section-intro">New to Forge? Read these in order.</p>
+                <h2>Quick Start</h2>
+                <p class="section-intro">Pick your reading level.</p>
 
                 <div class="journey-path">
-                    <a href="docs/overview.html" class="journey-step">
-                        <span class="step-number">1</span>
+                    <a href="docs/one-pager.html" class="journey-step highlight">
+                        <span class="step-number">⚡</span>
                         <div class="step-content">
-                            <h3>Overview</h3>
-                            <p>What Forge is and why it exists</p>
+                            <h3>One-Pager</h3>
+                            <p>Everything in 60 seconds</p>
                         </div>
                         <span class="step-arrow">→</span>
                     </a>
+                    <a href="docs/executive-summary.html" class="journey-step highlight">
+                        <span class="step-number">📋</span>
+                        <div class="step-content">
+                            <h3>Executive Summary</h3>
+                            <p>Comprehensive overview (5 minutes)</p>
+                        </div>
+                        <span class="step-arrow">→</span>
+                    </a>
+                    <a href="docs/overview.html" class="journey-step">
+                        <span class="step-number">📖</span>
+                        <div class="step-content">
+                            <h3>Full README</h3>
+                            <p>Complete project documentation</p>
+                        </div>
+                        <span class="step-arrow">→</span>
+                    </a>
+                </div>
+            </section>
+
+            <!-- Deep Dive -->
+            <section class="start-section">
+                <h2>Deep Dive</h2>
+                <p class="section-intro">Technical documentation in reading order.</p>
+
+                <div class="journey-path">
                     <a href="docs/architecture.html" class="journey-step">
-                        <span class="step-number">2</span>
+                        <span class="step-number">1</span>
                         <div class="step-content">
                             <h3>Architecture</h3>
                             <p>Go + HTMX + Svelte islands technical design</p>
@@ -714,7 +750,7 @@ forge deploy                <span class="comment"># ships to production</span></
                         <span class="step-arrow">→</span>
                     </a>
                     <a href="docs/rally-hq.html" class="journey-step">
-                        <span class="step-number">3</span>
+                        <span class="step-number">2</span>
                         <div class="step-content">
                             <h3>rally-hq</h3>
                             <p>The proof-of-concept app specification</p>
@@ -722,10 +758,18 @@ forge deploy                <span class="comment"># ships to production</span></
                         <span class="step-arrow">→</span>
                     </a>
                     <a href="docs/decisions.html" class="journey-step">
-                        <span class="step-number">4</span>
+                        <span class="step-number">3</span>
                         <div class="step-content">
                             <h3>Decisions</h3>
                             <p>Stack choices and rationale</p>
+                        </div>
+                        <span class="step-arrow">→</span>
+                    </a>
+                    <a href="docs/12-factor-agents.html" class="journey-step">
+                        <span class="step-number">4</span>
+                        <div class="step-content">
+                            <h3>12-Factor Agents</h3>
+                            <p>Principles for production-ready AI agents</p>
                         </div>
                         <span class="step-arrow">→</span>
                     </a>
@@ -1007,6 +1051,15 @@ function generateIndexCSS(): string {
 .journey-step:hover {
     border-color: var(--accent-purple);
     transform: translateX(4px);
+}
+
+.journey-step.highlight {
+    background: rgba(167, 139, 250, 0.05);
+    border-color: var(--accent-purple);
+}
+
+.journey-step.highlight:hover {
+    background: rgba(167, 139, 250, 0.08);
 }
 
 .step-number {

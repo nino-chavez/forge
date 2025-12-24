@@ -905,6 +905,45 @@ Key alignment:
 
 ---
 
+## Context Engineering Integration
+
+The 12-Factor Agents framework aligns with **Context Engineering** principles for managing AI agent context windows effectively.
+
+### Key Alignments
+
+| 12-Factor Principle | Context Engineering Pattern | Forge Implementation |
+|---------------------|----------------------------|---------------------|
+| Factor 2: Own Your Prompts | Prompt versioning, testing | [TOOL-DESIGN.md](./TOOL-DESIGN.md) — Description engineering |
+| Factor 3: Own Your Context | Progressive disclosure, repo maps | File-based project structure |
+| Factor 4: Tools = Structured Output | Tool consolidation principle | Finite component registries |
+| Factor 9: Compact Errors | Error compaction into actionable hints | ToolError with hints and retryable flags |
+
+### Context Engineering Practices Adopted
+
+1. **Tool Consolidation Principle** — "If a human engineer cannot definitively say which tool should be used, an agent cannot be expected to do better."
+   - Forge: Finite component registries (10-20 tools per collection)
+   - See: [TOOL-DESIGN.md](./TOOL-DESIGN.md#tool-consolidation-principle)
+
+2. **Primitive Exposure** — "Models understand proven abstractions deeply and can chain primitives flexibly."
+   - Forge: Go stdlib + HTMX + SQL (proven abstractions)
+   - Validates: H1 hypothesis (primitives → more reliable AI code)
+
+3. **Progressive Disclosure** — Load information only when needed
+   - Forge: File-system-based tool discovery
+   - Agents load only relevant handlers, not entire codebase
+
+4. **File-System-as-Memory** — Temporal tracking using directory hierarchies
+   - Forge: `.forge/ai-generations/YYYY-MM-DD/` for hypothesis validation
+   - See: [.forge/README.md](./.forge/README.md)
+
+### Context Engineering Resources
+
+- [Agent Skills for Context Engineering](https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering) — Collection of reusable skills for context management
+- [Context Engineering Analysis](./research/CONTEXT-ENGINEERING-ANALYSIS.md) — Forge adoption analysis
+- [Tool Design Guide](./TOOL-DESIGN.md) — Context-aware tool creation patterns
+
+---
+
 ## References
 
 - [12-Factor Agents (HumanLayer)](https://github.com/humanlayer/12-factor-agents)
@@ -912,3 +951,4 @@ Key alignment:
 - [Original 12-Factor App](https://12factor.net/)
 - [Patterns of Reliable LLM Applications (MLOps Community)](https://home.mlops.community/public/videos/12-factor-agents-patterns-of-reliable-llm-applications-dexter-horthy-agents-in-production-2025-2025-08-06)
 - [4 Data Architecture Decisions That Make or Break Agentic Systems](https://thenewstack.io/4-data-architecture-decisions-that-make-or-break-agentic-systems/) (The New Stack)
+- [Agent Skills for Context Engineering](https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering)

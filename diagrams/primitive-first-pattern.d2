@@ -1,0 +1,53 @@
+direction: down
+
+title: Primitive-First Pattern {
+  near: top-center
+  shape: text
+  style: {
+    font-size: 24
+    bold: true
+  }
+}
+
+user_action: User clicks button {
+  shape: rectangle
+  style.fill: "#1a1625"
+  style.stroke: "#34d399"
+}
+
+http_post: HTTP POST to server {
+  shape: rectangle
+  style.fill: "#1a1625"
+  style.stroke: "#34d399"
+}
+
+go_handler: Go handler executes {
+  shape: rectangle
+  style.fill: "#1a1625"
+  style.stroke: "#34d399"
+}
+
+html_response: HTML response {
+  shape: rectangle
+  style.fill: "#1a1625"
+  style.stroke: "#34d399"
+}
+
+browser_render: Browser renders {
+  shape: rectangle
+  style.fill: "#1a1625"
+  style.stroke: "#34d399"
+}
+
+result: AI understands this {
+  shape: rectangle
+  style.fill: "#1f3d2d"
+  style.stroke: "#34d399"
+  style.bold: true
+}
+
+user_action -> http_post
+http_post -> go_handler
+go_handler -> html_response
+html_response -> browser_render
+browser_render -> result
