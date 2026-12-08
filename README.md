@@ -1,5 +1,10 @@
 # Forge
 
+> **Archived (December 2026).** This repo is no longer maintained. Its work continues in
+> [forge-site](https://github.com/nino-chavez/forge-site) (agent-driven client site builds),
+> [forge-brand](https://github.com/nino-chavez/forge-brand) (brand kits and design systems) and
+> [forge-signal](https://github.com/nino-chavez/forge-signal).
+
 [![Docs](https://img.shields.io/badge/docs-forge.signalx.studio-blue)](https://forge.signalx.studio)
 
 **An opinionated toolchain for building applications with coding agents.**
